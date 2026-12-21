@@ -1,9 +1,9 @@
 {
   "kind": "synthetic",
   "note": "Synthetic Gaussian spots with Poisson shot noise and Gaussian read noise. These numbers describe behaviour on synthetic images only. They are not a validation on real microscopy data.",
-  "generated": "2026-12-21T06:08:28.461Z",
+  "generated": "2026-12-01T09:44:15.559Z",
   "node": "v22.23.5",
-  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
   "seeds": [
     1,
     2,
@@ -44,7 +44,7 @@
         80
       ],
       "localisation_rmse_px": 0.068,
-      "mean_ms": 77
+      "mean_ms": 57.3
     },
     {
       "name": "Low intensity, peak about 10x background noise (synthetic)",
@@ -77,7 +77,7 @@
         80
       ],
       "localisation_rmse_px": 0.165,
-      "mean_ms": 61.4
+      "mean_ms": 48.8
     },
     {
       "name": "Very dim, peak about 5x background noise (synthetic)",
@@ -110,7 +110,7 @@
         80
       ],
       "localisation_rmse_px": 0.293,
-      "mean_ms": 66.5
+      "mean_ms": 47.4
     },
     {
       "name": "High background with a gradient, peak about 8x noise (synthetic)",
@@ -144,7 +144,7 @@
         80
       ],
       "localisation_rmse_px": 0.225,
-      "mean_ms": 62.4
+      "mean_ms": 52.1
     },
     {
       "name": "Touching pairs 3 px apart (synthetic)",
@@ -180,7 +180,7 @@
         80
       ],
       "localisation_rmse_px": 0.827,
-      "mean_ms": 65.6
+      "mean_ms": 48.4
     },
     {
       "name": "Mixed spot sizes, sigma 0.8 to 2.0 px (synthetic)",
@@ -216,7 +216,7 @@
         80
       ],
       "localisation_rmse_px": 0.111,
-      "mean_ms": 67.9
+      "mean_ms": 47.7
     },
     {
       "name": "DoG on well separated spots (synthetic)",
@@ -248,7 +248,7 @@
         80
       ],
       "localisation_rmse_px": 0.069,
-      "mean_ms": 67.7
+      "mean_ms": 57.9
     },
     {
       "name": "Threshold method, large separated puncta (synthetic)",
@@ -282,7 +282,7 @@
         40
       ],
       "localisation_rmse_px": 0.075,
-      "mean_ms": 69.5
+      "mean_ms": 50.1
     },
     {
       "name": "Threshold without watershed, touching puncta 6 px apart (synthetic)",
@@ -318,7 +318,7 @@
         50
       ],
       "localisation_rmse_px": 1.182,
-      "mean_ms": 69.8
+      "mean_ms": 45.6
     },
     {
       "name": "Threshold with watershed, touching puncta 6 px apart (synthetic)",
@@ -355,7 +355,7 @@
         50
       ],
       "localisation_rmse_px": 1.256,
-      "mean_ms": 81.2
+      "mean_ms": 49.2
     },
     {
       "name": "Adaptive threshold on a steep gradient (synthetic)",
@@ -392,7 +392,7 @@
         40
       ],
       "localisation_rmse_px": 0.963,
-      "mean_ms": 195.6
+      "mean_ms": 231.7
     },
     {
       "name": "Global threshold on the same steep gradient (synthetic)",
@@ -429,7 +429,7 @@
         40
       ],
       "localisation_rmse_px": null,
-      "mean_ms": 53.8
+      "mean_ms": 30.4
     },
     {
       "name": "Blob detection, spot sigma 0.8 to 3.0 px (synthetic)",
@@ -468,7 +468,7 @@
         60
       ],
       "localisation_rmse_px": 0.069,
-      "mean_ms": 312.5
+      "mean_ms": 290.5
     },
     {
       "name": "Single-scale LoG on the same mixed sizes (synthetic)",
@@ -505,7 +505,7 @@
         60
       ],
       "localisation_rmse_px": 0.227,
-      "mean_ms": 66.1
+      "mean_ms": 43.5
     }
   ]
 }
