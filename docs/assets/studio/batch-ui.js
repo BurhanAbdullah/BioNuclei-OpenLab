@@ -1,6 +1,6 @@
 // Batch panel: choose files, use the settings of Segmentation and Foci, get one table for all.
 
-import { analyseFile, compareGroups, groupOf } from './batch.js?v=e452725022';
+import { analyseFile, compareGroups, groupOf } from './batch.js?v=9ad03b53d8';
 import { readTiff } from './tiff.js?v=25e6e06082';
 import { SOFTWARE } from './stack.js?v=80ede77285';
 import { toCsv } from './export.js?v=489f05db26';

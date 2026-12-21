@@ -1,7 +1,7 @@
 // Tracking panel: follow nuclei through a saved time-lapse. Each frame is outlined with the
 // classical method, then nuclei are linked by position. Offline analysis, not live tracking.
 
-import { frameObjects, trackNuclei, summariseTracks, ctcTable, trackedLabels, TRACK_LIMITS } from './nuclei-track.js?v=af73c3ab70';
+import { frameObjects, trackNuclei, summariseTracks, ctcTable, trackedLabels, TRACK_LIMITS } from './nuclei-track.js?v=3950359e58';
 import { syntheticMovie } from './synthetic-movie.js?v=2d4ec1b600';
 import { lineChart, lineageSvg, colourOf } from './charts.js?v=fe6f932f94';
 import { getPlane, makeStack, SOFTWARE } from './stack.js?v=80ede77285';

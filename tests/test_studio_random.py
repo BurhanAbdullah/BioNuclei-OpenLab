@@ -144,3 +144,28 @@ def test_the_real_recording_record_is_kept_with_its_known_faults():
     assert any("repeat" in w for w in record["studio_warnings"])
     limits = " ".join((ROOT / "docs" / "LIMITATIONS.md").read_text(encoding="utf-8").split())
     assert f"Studio gives {ours:.2f}" in limits and "two populations where there is one kind of bead" in limits
+
+
+def test_real_data_record_and_the_text_that_quotes_it():
+    """Tracking and spots on real public data: the record and the limits page say the same thing."""
+    record = json.loads((ROOT / "results" / "browser" / "real_data.json").read_text(encoding="utf-8"))
+    linking = record["tracking"]["studio_on_challenge_outlines"]
+    assert linking["links_kept"] / linking["links_with_both_nuclei_found"] > 0.99
+    assert linking["wrong_joins"] <= record["tracking"]["trackpy_on_challenge_outlines"]["wrong_joins"]
+    spots = record["foci"]["diameter_24_px"]
+    assert spots["default_sensitivity_5"]["0 Gy"] > 10, "the default overcounts on these images, and the text says so"
+    assert spots["default_warned_images"] == 20
+    low, mid, high = (spots["range_with_chosen"][k] for k in ("0 Gy", "2 Gy", "6 Gy"))
+    assert low[1] < mid[0] and mid[1] < high[0]
+    limits = " ".join((ROOT / "docs" / "LIMITATIONS.md").read_text(encoding="utf-8").split())
+    assert f"kept {linking['links_kept']:,} of the {linking['links_with_both_nuclei_found']:,}" in limits
+    assert f"the means were {spots['with_chosen']['0 Gy']}, {spots['with_chosen']['2 Gy']} and {spots['with_chosen']['6 Gy']}" in limits
+
+
+def test_spot_detection_warns_on_photon_limited_images_only(studio):
+    rng = np.random.default_rng(7)
+    dim = rng.poisson(2.0, (128, 128)).astype(np.float64)
+    bright = rng.normal(500, 10, (128, 128))
+    for plane, warned in ((dim, True), (bright, False)):
+        r = studio("foci_warn", plane=v.b64(plane), w=128, h=128)
+        assert bool(r) is warned

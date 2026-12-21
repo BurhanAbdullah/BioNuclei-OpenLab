@@ -4,10 +4,10 @@
 // similar, smaller nuclei is reported as a division candidate for a person to check.
 // This is offline analysis of a saved file. It is not live tracking.
 
-import { track, trackMetrics } from './lysosome.js?v=3817f0228c';
+import { track, trackMetrics } from './lysosome.js?v=b89a6e6a61';
 
 export const TRACK_LIMITS = [
-  'Tested on synthetic time-lapses only. Accuracy on your images is not known.',
+  'Checked on synthetic time-lapses and on 20 frames of one real HeLa movie. Accuracy on your images is not known.',
   'A division is a candidate from size and position, not a confirmed mitosis.',
   'Errors in the outlines carry over into the tracks. Nuclei that touch or overlap can swap identity.',
   'Cell death, migration type and other biological events are not classified.',

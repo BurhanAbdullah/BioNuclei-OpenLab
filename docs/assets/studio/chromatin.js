@@ -7,8 +7,8 @@
 // marker and the experiment, and is the researcher's interpretation.
 
 import { label, otsu, regions, watershed } from './labels.js?v=069e3be880';
-import { gaussianFilter, localMaxima } from './foci.js?v=f6296a4d71';
-import { distanceTransform } from './morphology.js?v=ca087d5b5f';
+import { gaussianFilter, localMaxima } from './foci.js?v=03caeac824';
+import { distanceTransform } from './morphology.js?v=7299faa9c0';
 import { SOFTWARE } from './stack.js?v=80ede77285';
 
 export const DOMAIN_METHODS = {

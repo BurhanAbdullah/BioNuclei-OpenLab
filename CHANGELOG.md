@@ -4,6 +4,12 @@ Notable changes to the website, Image Studio and the Lab. Science results are re
 
 ## Unreleased
 
+### Checks on real, public data (21 December 2026)
+
+- **Nucleus tracking:** 20 frames of a real HeLa movie with human tracks. Linking kept 1,136 of 1,139 findable links.
+- **Spots:** 20 real gamma-H2AX crops at 0, 2 and 6 Gy. The default threshold counted noise on these photon-limited images. Studio now warns on such images, and setting Sensitivity on untreated controls gave a clear dose response.
+- Record `results/browser/real_data.json`, script `scripts/validate_real_data.py`. The tools stay Experimental.
+
 ### Real data in place of illustrations (17 December 2026)
 
 - **Try it page:** shows one real run of the released model on the public sample, with its five files. The made-up sample numbers and the "Live API" box, which the page's own security policy blocked, are gone.

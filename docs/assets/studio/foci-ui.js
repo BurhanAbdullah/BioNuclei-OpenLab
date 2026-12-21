@@ -1,8 +1,8 @@
 // Foci and puncta panel for Image Studio. Detection, nucleus assignment,
 // manual review and export. Everything runs in this browser tab.
 
-import { detect3d, measureSpot3d } from './foci3d.js?v=b6c2f27ae1';
-import { FOCI_METHODS, detect, measureSpot, assign, perNucleus, summarize } from './foci.js?v=f6296a4d71';
+import { detect3d, measureSpot3d } from './foci3d.js?v=227d4adbe3';
+import { FOCI_METHODS, detect, measureSpot, assign, perNucleus, summarize } from './foci.js?v=03caeac824';
 import { label, otsu, cleanMask } from './labels.js?v=069e3be880';
 import { readTiff } from './tiff.js?v=25e6e06082';
 import { getPlane, SOFTWARE, StudioError } from './stack.js?v=80ede77285';
@@ -216,7 +216,7 @@ export function mount(studio, root) {
         st.selected = null; showInspector();
         st.edits = []; st.stale = false;
         recompute();
-        const warn = channelWarning();
+        const warn = [...(out.warnings || []), channelWarning()].filter(Boolean).join(' ');
         studio.message(`Found ${out.spots.length} spots in ${ms.toFixed(0)} ms. ${warn || 'Review them on the image, then export.'}`, warn ? 'warn' : '');
         root.closest('section')?.scrollIntoView({ block: 'nearest' });
       } catch (e) {

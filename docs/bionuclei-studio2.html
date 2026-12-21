@@ -343,7 +343,7 @@
         <p class="ws-label">Step 10 · Tracking</p>
         <h2 id="trackTitle">Follow nuclei through time</h2>
         <p class="st-status-line"><span class="ws-badge is-plane st-exp" title="Validated on synthetic data only">Experimental</span> <span class="ws-muted">Validated on synthetic data only.</span></p>
-        <details class="st-meaning"><summary>What this result does and does not mean</summary><p>Classical segmentation of each saved frame, then linking by position. It is offline analysis of a finished recording, not live tracking. Checked on synthetic movies only, where it fails when nuclei overlap, move further than their own diameter between frames, or are very dim. A division is a candidate from size and position, not a confirmed mitosis. Not for clinical use.</p></details>
+        <details class="st-meaning"><summary>What this result does and does not mean</summary><p>Classical segmentation of each saved frame, then linking by position. It is offline analysis of a finished recording, not live tracking. Checked on synthetic movies and on 20 frames of one real HeLa movie, where linking kept 1,136 of 1,139 human-marked links between outlined nuclei. On synthetic movies it fails when nuclei overlap, move further than their own diameter between frames, or are very dim. A division is a candidate from size and position, not a confirmed mitosis. Not for clinical use.</p></details>
         <div id="trackMount"><p class="ws-muted">Loading the tracking module.</p></div>
       </section>
 
@@ -449,6 +449,6 @@
 <script src="assets/vendor/UTIF-3.1.0.js?v=b2f326ef7f"></script>
 <script type="module" src="assets/studio2/assistant-ui.js?v=fdc914b438"></script>
 <script type="module" src="assets/studio2/runtime-ui.js?v=76ecdda83c"></script>
-<script type="module" src="assets/studio/app.js?v=407c443d23"></script>
+<script type="module" src="assets/studio/app.js?v=f7817dd524"></script>
 </body>
 </html>

@@ -1,0 +1,111 @@
+{
+ "tracking": {
+  "data": {
+   "movie": "Cell Tracking Challenge Fluo-N2DL-HeLa, sequence 02, frames 1 to 20",
+   "from": "trackastra (BSD-3-Clause) and most-ieeta/Cell-tracking-challenge",
+   "sha256": "f37e65213c76c14fc8c2f34b9861f3437225a5372da3a056344afda6a3b3ad52",
+   "human_markers": 1849,
+   "match_radius_px": 6
+  },
+  "studio_on_challenge_outlines": {
+   "links_in_truth": 1426,
+   "links_with_both_nuclei_found": 1139,
+   "links_kept": 1136,
+   "share_kept": 0.7966,
+   "share_kept_where_found": 0.9974,
+   "wrong_joins": 4,
+   "tracks": 261,
+   "seconds": 0.045
+  },
+  "studio_on_its_own_outlines": {
+   "links_in_truth": 1426,
+   "links_with_both_nuclei_found": 896,
+   "links_kept": 857,
+   "share_kept": 0.601,
+   "share_kept_where_found": 0.9565,
+   "wrong_joins": 5,
+   "tracks": 396,
+   "seconds": 0.047
+  },
+  "trackpy_on_challenge_outlines": {
+   "links_in_truth": 1426,
+   "links_with_both_nuclei_found": 1139,
+   "links_kept": 1136,
+   "share_kept": 0.7966,
+   "share_kept_where_found": 0.9974,
+   "wrong_joins": 18,
+   "trackpy_version": "0.7"
+  }
+ },
+ "foci": {
+  "data": {
+   "images": "FociRad test crops, gamma-H2AX, green channel",
+   "from": "github.com/Khaisang/FociRad, no licence stated",
+   "per_dose": {
+    "0": 10,
+    "2": 5,
+    "6": 5
+   },
+   "sha256": "0d9f6094c1f358fcbced24e7ad00b3ea943639cd8dd4f84ee68e17820ed8b81b"
+  },
+  "rule": "smallest Sensitivity in the grid whose mean count on the 0 Gy controls is at most 1",
+  "diameter_16_px": {
+   "default_sensitivity_5": {
+    "0 Gy": 123.7,
+    "2 Gy": 115.2,
+    "6 Gy": 169.2
+   },
+   "default_warned_images": 20,
+   "chosen_on_controls": 17.5,
+   "with_chosen": {
+    "0 Gy": 0.6,
+    "2 Gy": 16.0,
+    "6 Gy": 34.4
+   },
+   "range_with_chosen": {
+    "0 Gy": [
+     0,
+     3
+    ],
+    "2 Gy": [
+     9,
+     20
+    ],
+    "6 Gy": [
+     15,
+     56
+    ]
+   },
+   "spearman_dose_vs_count": 0.907
+  },
+  "diameter_24_px": {
+   "default_sensitivity_5": {
+    "0 Gy": 52.0,
+    "2 Gy": 40.0,
+    "6 Gy": 55.0
+   },
+   "default_warned_images": 20,
+   "chosen_on_controls": 15,
+   "with_chosen": {
+    "0 Gy": 0.9,
+    "2 Gy": 10.8,
+    "6 Gy": 26.4
+   },
+   "range_with_chosen": {
+    "0 Gy": [
+     0,
+     3
+    ],
+    "2 Gy": [
+     8,
+     15
+    ],
+    "6 Gy": [
+     18,
+     36
+    ]
+   },
+   "spearman_dose_vs_count": 0.927
+  }
+ }
+}

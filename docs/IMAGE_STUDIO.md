@@ -63,7 +63,7 @@ Nothing is computed, downloaded or uploaded before you approve. Reading the imag
 
 ## Tracking
 
-Status: **Experimental**, checked on synthetic movies only. This is offline analysis of a saved recording, not live tracking. It outlines each time point with the classical method and links nuclei by position. A division is a candidate from size and position.
+Status: **Experimental**, checked on synthetic movies and on 20 frames of one real HeLa movie (see Checks on real data). This is offline analysis of a saved recording, not live tracking. It outlines each time point with the classical method and links nuclei by position. A division is a candidate from size and position.
 
 On synthetic movies with clear, separate nuclei, link recall was 0.998 or higher. It fails when nuclei overlap (17 of 30 divisions found, 15 false), when they move further than their own diameter between frames (13 of 20, 9 false), and at very low signal (729 false divisions). All numbers are in `validation/nuclei_tracking_synthetic.json`. Accuracy on real time-lapses is not known.
 
@@ -173,6 +173,13 @@ Objects CSV with every measurement, the label image as a 16-bit TIFF with calibr
 - Speed (Node 22, one thread): classical segmentation 0.3 s at 512 × 512, 1.0 s at 1024 × 1024, 4.9 s at 2048 × 2048 with about 2000 objects. Measuring them takes under 1 s. 3-D on 256 × 256 × 30 takes 0.35 s.
 
 These checks use synthetic images. Accuracy on real tissue or cell images is not measured here.
+
+## Checks on real data
+
+Record: `results/browser/real_data.json`, made by `scripts/validate_real_data.py`. The data are downloaded by whoever runs it and are not copied here.
+
+- **Nucleus tracking.** On 20 frames of a real HeLa movie from the Cell Tracking Challenge (Fluo-N2DL-HeLa, sequence 02), with default settings, Studio kept 1,136 of the 1,139 human-marked links whose two nuclei were outlined, with 4 wrong joins. trackpy, given the same outlines, kept the same number with 18 wrong joins. With Studio's own outlines it kept 857 of 1,426 links: finding the nuclei, not linking them, is what limits it. Divisions were not scored, because the lineage table was not available.
+- **Spots.** On 20 real crops of gamma-H2AX in blood cells (FociRad: 0, 2 and 6 Gy of X-rays), the default Sensitivity of 5 counted noise: 52 spots per unirradiated cell at a diameter of 24 px. These images have about 2 counts per pixel, and Studio now warns on such images. With Sensitivity set on the 0 Gy controls alone (15 at 24 px), the means were 0.9, 10.8 and 26.4 spots at 0, 2 and 6 Gy, without overlap between doses. The images have no counts per cell, so this checks the dose response, not the count of each cell.
 
 ## Chromatin and DNA domains
 
