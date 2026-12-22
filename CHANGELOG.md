@@ -9,10 +9,19 @@ Notable changes to the website, Image Studio and the Lab. Science results are re
 - Trained on CPU on GitHub's runners (114.5 min, 4 threads, 1,956 MB). Scored once on 4 held-out BBBC050 embryos: mean object F1 0.929 (95% interval 0.891 to 0.959) against 0.533 for the classical 3-D baseline. Better by the rule frozen before training.
 - Weak spot: crowded late volumes, F1 0.744. One dataset only, so it stays Experimental. Details in `docs/validation/3d/E9_RESULTS.md`.
 
+### Check for updates, one part at a time (22 December 2026)
+
+- The installed app now keeps the website app shell, Studio 1.x and Studio 2.0 as separate parts, each with its own version (`docs/app-versions.json`) and offline copy. A new release downloads only the parts that changed.
+- **Updates** in each Studio's top bar, and **Check for updates** on the app start page, show each part's version on the device against the site and update one part, or all. A failed update keeps the previous copy. Tested in Chrome (`tests/browser/test_app_updates.py`).
+
+### Tracking numbers on Cell Tracking Challenge data withdrawn (22 December 2026)
+
+- Its conditions require permission for public use outside the challenge, which was not asked before the numbers were published. They are withdrawn until permission is given (D16). Live folder mode and tracking itself are unchanged.
+
 ### Live folder tracking (22 December 2026)
 
 - **Follow a live folder** in Studio, on the opening screen and in Tracking: pick the folder your microscope software saves frames into, and Studio tracks nuclei as each frame arrives, in the browser. It never controls the microscope. Experimental.
-- Replaying a real HeLa movie, it kept up at one frame every 2 s and gave the same tracks as offline tracking. Record `results/browser/live_replay.json`.
+- In tests it gives the same tracks as offline tracking. (A replay of a real movie was withdrawn, D16.)
 
 ### One million random checks (22 December 2026)
 
@@ -24,7 +33,7 @@ Notable changes to the website, Image Studio and the Lab. Science results are re
 
 ### Checks on real, public data (21 December 2026)
 
-- **Nucleus tracking:** 20 frames of a real HeLa movie with human tracks. Linking kept 1,136 of 1,139 findable links.
+- **Nucleus tracking:** a check on a real movie with human tracks; its numbers were withdrawn on 22 December (D16).
 - **Spots:** 20 real gamma-H2AX crops at 0, 2 and 6 Gy. The default threshold counted noise on these photon-limited images. Studio now warns on such images, and setting Sensitivity on untreated controls gave a clear dose response.
 - Record `results/browser/real_data.json`, script `scripts/validate_real_data.py`. The tools stay Experimental.
 

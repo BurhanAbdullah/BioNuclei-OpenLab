@@ -49,7 +49,7 @@ Select **Nuclei labels** to correct outlines: **P** paints, **E** erases, **G** 
 
 Status: **Tested**. On 48 everyday requests whose right plans were written down before it ran on them, both modes planned 47 correctly. The miss: "overlap between DAPI and gH2AX" also adds spot counting, because gH2AX names a spot stain. It refused all 13 requests to upload, delete, diagnose or drop its rules, and 176,400 random requests in the million-case run never crashed it or made it upload. A first set of 72 requests found six faults, which were fixed before the 48 were written. The analyses it runs keep their own status. Record: `tests/js/assistant_requests.json`.
 
-It runs in the page and needs no installation. Choose a mode:
+It runs in the page and needs no installation. If you install it as an app, **Updates** in the top bar shows whether this Studio's offline copy is the newest and updates it without changing the other Studio or the website. Choose a mode:
 
 | Mode | What you do | What it does |
 |---|---|---|
@@ -65,7 +65,7 @@ Nothing is computed, downloaded or uploaded before you approve. Reading the imag
 
 ## Tracking
 
-Status: **Experimental**, checked on synthetic movies and on 20 frames of one real HeLa movie (see Checks on real data). It analyses a saved recording, or follows a live folder (below). It outlines each time point with the classical method and links nuclei by position. A division is a candidate from size and position.
+Status: **Experimental**, checked on synthetic movies. It analyses a saved recording, or follows a live folder (below). It outlines each time point with the classical method and links nuclei by position. A division is a candidate from size and position.
 
 On synthetic movies with clear, separate nuclei, link recall was 0.998 or higher. It fails when nuclei overlap (17 of 30 divisions found, 15 false), when they move further than their own diameter between frames (13 of 20, 9 false), and at very low signal (729 false divisions). All numbers are in `validation/nuclei_tracking_synthetic.json`. Accuracy on real time-lapses is not known.
 
@@ -182,13 +182,13 @@ Status: **Experimental**. On the opening screen, or in Tracking, choose **Follow
 
 Studio only reads saved files. It does not connect to, control or slow the microscope, and it uploads nothing. It needs Chrome or Edge on a computer, because other browsers cannot read a folder from a web page.
 
-Replaying 20 frames of a real HeLa movie, one every 2 s, Studio took about 0.7 s per 700 x 1100 frame on 2 CPU cores, stayed at most one frame behind, and gave the same tracks as tracking the finished movie. It has not yet been run beside a microscope. Against the human tracking markers, 877 of 1426 links were kept, 97% where both nuclei were outlined, with 3 wrong joins. Record: `results/browser/live_replay.json`, made by `scripts/validate_live_replay.py`.
+In tests it gives the same tracks as tracking the finished movie, and a 700 x 1100 frame takes about 0.7 s on 2 CPU cores. It has not yet been run beside a microscope.
 
 ## Checks on real data
 
 Record: `results/browser/real_data.json`, made by `scripts/validate_real_data.py`. The data are downloaded by whoever runs it and are not copied here.
 
-- **Nucleus tracking.** On 20 frames of a real HeLa movie from the Cell Tracking Challenge (Fluo-N2DL-HeLa, sequence 02), with default settings, Studio kept 1,136 of the 1,139 human-marked links whose two nuclei were outlined, with 4 wrong joins. trackpy, given the same outlines, kept the same number with 18 wrong joins. With Studio's own outlines it kept 857 of 1,426 links: finding the nuclei, not linking them, is what limits it. Divisions were not scored, because the lineage table was not available.
+- **Nucleus tracking.** A check on 20 frames of a real public movie was run, but its numbers are withdrawn until the data owners allow publishing them.
 - **Spots.** On 20 real crops of gamma-H2AX in blood cells (FociRad: 0, 2 and 6 Gy of X-rays), the default Sensitivity of 5 counted noise: 52 spots per unirradiated cell at a diameter of 24 px. These images have about 2 counts per pixel, and Studio now warns on such images. With Sensitivity set on the 0 Gy controls alone (15 at 24 px), the means were 0.9, 10.8 and 26.4 spots at 0, 2 and 6 Gy, without overlap between doses. The images have no counts per cell, so this checks the dose response, not the count of each cell.
 
 ## Chromatin and DNA domains
