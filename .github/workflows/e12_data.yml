@@ -27,14 +27,24 @@ jobs:
         if: always()
         run: |
           python - <<'PY'
-          import json
+          import json, collections
           d = json.load(open('data/e12/listing.json'))
           m = d['members']
           print(d['archive_bytes'], 'bytes,', len(m), 'members')
-          for x in m[:60]: print(x['bytes'], x['name'])
+          kinds = collections.Counter()
+          for x in m:
+              parts = x['name'].split('/')
+              kinds[(parts[1] if len(parts) > 1 else '', '/'.join(p for p in parts[2:-1] if not p.startswith('t')) or '-', x['name'].rsplit('.', 1)[-1] if '.' in parts[-1] else 'noext')] += 1
+          for k, n in sorted(kinds.items()): print(n, k)
+          big = sorted((x for x in m if x['bytes'] > 200e6), key=lambda x: x['name'])[:6]
+          for x in big: print('big', x['bytes'], x['name'])
           PY
-          find data/e12/tracks -type f | head -50
-          head -c 1500 data/e12/README.md
+          echo '--- README'; cat data/e12/README.md
+          echo '--- non-nucleus small files'; find data/e12/tracks -type f ! -name 't*-nuclei' | head -20
+          for f in $(find data/e12/tracks -type f ! -name 't*-nuclei' | head -5); do echo "== $f"; head -c 600 "$f"; echo; done
+          for s in s1 s2 s3; do d=data/e12/tracks/mskcc-confocal/mskcc_confocal_$s/tracks/nuclei; echo "== $s: $(ls $d | wc -l) files, $(ls $d | sort | head -1) to $(ls $d | sort | tail -1)"; done
+          f=data/e12/tracks/mskcc-confocal/mskcc_confocal_s1/tracks/nuclei
+          echo "== head t100"; head -5 $f/t100-nuclei; echo "== head t101"; head -5 $f/t101-nuclei; echo "== lines t100 $(wc -l < $f/t100-nuclei)"
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
