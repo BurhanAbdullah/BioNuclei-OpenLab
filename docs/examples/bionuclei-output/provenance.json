@@ -1,10 +1,14 @@
 {
   "command": "predict",
-  "input": "/path/to/my_fluorescence_image.tif",
-  "checkpoint": "/path/to/model.pt",
+  "input": "/tmp/rr/sample_bbbc039.tif",
+  "checkpoint": "/tmp/rr/bionuclei_bbbc039.pt",
   "device": "cpu",
+  "decoder": "seeded",
   "package": "bionuclei-domainrobust",
-  "python": "3.12.x",
-  "timestamp_utc": "2026-09-09T00:00:00+00:00",
-  "notes": "Illustrative provenance schema only; not a benchmark provenance record."
+  "python": "3.13.18",
+  "timestamp_utc": "2026-12-16T19:06:15.549566+00:00",
+  "spatial_calibration": {
+    "available": false,
+    "physical_measurements": "not reported because calibrated pixel dimensions are unavailable"
+  }
 }

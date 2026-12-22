@@ -5,6 +5,7 @@
 import { makeStack, derive, arrayFor, planeIndex, StudioError, typeRange } from './stack.js?v=80ede77285';
 import { record } from './history.js?v=a03a6fac09';
 import { gaussianFilter } from './foci.js?v=f6296a4d71';
+import { driftOf, shiftBetween, shiftPlane } from './align.js?v=9dcf82f95a';
 
 // ---------- axes ----------
 
@@ -248,4 +249,22 @@ export function toType(plane, dtype) {
   const out = arrayFor(dtype, plane.length);
   for (let i = 0; i < plane.length; i++) { const v = plane[i]; out[i] = dtype === 'float32' ? v : Math.min(hi, Math.max(lo, Math.round(v))); }
   return out;
+}
+
+// ---------- alignment ----------
+
+// Put every channel on one reference channel, or every time point on the first. Whole-image shifts only, found by
+// phase correlation. The type of the pixels is kept. Places that moved in from outside are zero.
+export async function align(stack, { what = 'channels', reference = 0, maxShift = 50 } = {}) {
+  const { width: w, height: h, sizeC, sizeZ, sizeT } = stack, r = reference; if (!(r >= 0 && r < sizeC)) throw new StudioError(`Channel ${r + 1} does not exist.`);
+  if (what === 'channels' && sizeC < 2) throw new StudioError('Aligning channels needs at least two channels.'); if (what === 'time' && sizeT < 2) throw new StudioError('Removing drift needs a time-lapse. This image has one time point.');
+  const view = (c, t) => { if (sizeZ === 1) return stack.planes[planeIndex(stack, { c, z: 0, t })]; const m = Float64Array.from(stack.planes[planeIndex(stack, { c, z: 0, t })]); for (let z = 1; z < sizeZ; z++) { const p = stack.planes[planeIndex(stack, { c, z, t })]; for (let i = 0; i < m.length; i++) if (p[i] > m[i]) m[i] = p[i]; } return m; };
+  const shifts = what === 'time' ? driftOf(Array.from({ length: sizeT }, (_, t) => view(r, t)), w, h, { maxShift }) : Array.from({ length: sizeC }, (_, c) => (c === r ? { dx: 0, dy: 0 } : shiftBetween(view(r, 0), view(c, 0), w, h, { maxShift })));
+  // Below this fit the two planes do not clearly show the same thing. Channels are then left where they are.
+  const q = shifts.map(s => { const fit = s.fit == null ? null : +s.fit.toFixed(2); return what === 'channels' && fit != null && fit < 0.3 ? { dx: 0, dy: 0, fit, left_alone: true } : { dx: +s.dx.toFixed(2), dy: +s.dy.toFixed(2), ...(fit == null ? {} : { fit }) }; }), [lo, hi] = typeRange(stack.dtype), planes = [];
+  for (let t = 0; t < sizeT; t++) for (let z = 0; z < sizeZ; z++) for (let c = 0; c < sizeC; c++) {
+    const p = stack.planes[planeIndex(stack, { c, z, t })], s = q[what === 'time' ? t : c]; if (!s.dx && !s.dy) { planes.push(p); continue; }
+    const m = shiftPlane(p, w, h, s.dx, s.dy), out = arrayFor(stack.dtype, w * h); for (let i = 0; i < out.length; i++) out[i] = stack.dtype === 'float32' ? m[i] : Math.max(lo, Math.min(hi, Math.round(m[i]))); planes.push(out);
+  }
+  return record(stack, derive(stack, { planes }), 'align', { what, reference_channel: r, max_shift_px: maxShift, shifts_px: q, method: 'phase correlation, whole-image shift, linear interpolation', empty_edges: 0 });
 }

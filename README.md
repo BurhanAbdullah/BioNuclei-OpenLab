@@ -4,12 +4,12 @@
 
 [Website](https://burhanabdullah.github.io/BioNuclei-OpenLab/) · [Open Studio](https://burhanabdullah.github.io/BioNuclei-OpenLab/bionuclei-studio.html) · [Assistant guide](https://burhanabdullah.github.io/BioNuclei-OpenLab/studio2-guide.html) · [Validation](docs/VALIDATION.md) · [Limitations](docs/LIMITATIONS.md)
 
-![Image Studio with outlined nuclei and the Layers panel](docs/assets/v2/studio-crop.webp)
+![Image Studio with outlined nuclei and the Layers panel](docs/assets/screenshots/studio/layers-panel.webp)
 
 | Tool | What it does | Where it runs | Status |
 |---|---|---|---|
 | **Studio 1.x** | Open TIFF stacks, outline or paint nuclei, measure, export | Your browser | Tested. Foci, chromatin, organelles and tracking are Experimental |
-| **Studio 2.0** | The same, plus an assistant: ask in words, approve the plan, read a summary | Your browser | Experimental |
+| **Studio 2.0** | The same, plus an assistant: ask in words, approve the plan, read a summary | Your browser | Tested. It uses the same analysis tools, with the same statuses |
 | **Local runtime** | Runs the trained model and six BioMCP tools for Studio 2.0 | Your computer | Experimental |
 | **Lab** | Trained model, measurements and a report for one image | Our server, after you agree | Tested |
 | **Command line** | `bionuclei predict` and `evaluate` | Your computer | Tested |
@@ -270,7 +270,7 @@ Run tests:
 python -m pytest
 ```
 
-The website is static and lives in `docs/`. After changing anything in `docs/assets/`, run `python scripts/stamp_assets.py`. A new version of the site is in preparation: see [`docs/WEBSITE_V2.md`](docs/WEBSITE_V2.md).
+The website is static and lives in `docs/`. After changing anything in `docs/assets/`, run `python scripts/stamp_assets.py`.
 
 CPU inference is the default. If the installed PyTorch environment supports CUDA:
 

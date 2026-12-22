@@ -162,6 +162,7 @@ def test_workflow_runs_under_the_content_security_policy(server, browser, tmp_pa
     import time
 
     page = browser.raw.new_page(viewport={"width": 1280, "height": 900})
+    page.add_init_script("localStorage.setItem('bionuclei.studio.tools.v1', '\"all\"')")  # this test uses several panels at once
     violations, errors = [], []
     page.on("console", lambda m: ("Content Security Policy" in m.text and violations.append(m.text)) or (m.type == "error" and errors.append(m.text)))
     page.on("pageerror", lambda e: errors.append(str(e)))

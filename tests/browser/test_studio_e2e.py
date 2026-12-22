@@ -61,7 +61,11 @@ class _CspBypass:
         self.raw = browser
 
     def new_page(self, **kw):
-        return self.raw.new_page(bypass_csp=True, **kw)
+        page = self.raw.new_page(bypass_csp=True, **kw)
+        # These tests use several panels at once, so they run with "All tools" shown.
+        # test_studio_shell.py covers the default, one tool at a time.
+        page.add_init_script("try { localStorage.getItem('bionuclei.studio.tools.v1') || localStorage.setItem('bionuclei.studio.tools.v1', '\"all\"'); } catch {}")
+        return page
 
     def __getattr__(self, name):
         return getattr(self.raw, name)

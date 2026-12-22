@@ -22,8 +22,8 @@ ASSISTANT_CARD = '''
     <section class="ws-card" id="assistantCard" aria-labelledby="asTitle">
       <p class="ws-label">Studio 2.0 · Assistant</p>
       <h2 id="asTitle">Ask in your own words</h2>
-      <p class="st-status-line"><span class="ws-badge is-plane st-exp">Experimental</span> <span class="ws-muted">Nothing to install. Nothing is computed until you say so.</span></p>
-      <details class="st-meaning"><summary>How it works</summary><p>Fixed rules turn your words into Studio steps. It is not a language model, so it understands a limited set of requests and tells you when it does not. The steps press the same controls you can press yourself, in this page. Only the trained model uploads anything: one plane, after you approve it by name.</p></details>
+      <p class="st-status-line"><span class="ws-badge st-tested">Tested</span> <span class="ws-muted">Nothing to install. Nothing is computed until you say so.</span></p>
+      <details class="st-meaning"><summary>How it works</summary><p>Fixed rules turn your words into Studio steps. It is not a language model, so it understands a limited set of requests and tells you when it does not. The steps press the same controls you can press yourself, in this page. Only the trained model uploads anything: one plane, after you approve it by name. Tested means that it does what it says. The tools it runs keep their own status, and most are Experimental.</p></details>
       <div id="assistantMount"><p class="ws-muted">Loading the assistant.</p></div>
     </section>
 '''
@@ -62,7 +62,7 @@ def build(text: str) -> str:
     text = text[:start] + ('<li data-step="assistant"><a href="#assistantCard" title="Ask in words, approve the plan, read a summary">'
                            '<svg class="st-ic"><use href="#i-assistant"/></svg><span>Assistant</span></a></li>\n        '
                            '<li data-step="runtime"><a href="#runtimeCard" title="Local runtime, BioMCP tools and approved runs">'
-                           '<svg class="st-ic"><use href="#i-device"/></svg><span>Local runtime</span></a></li>') + text[end:]
+                           '<svg class="st-ic"><use href="#i-device"/></svg><span>Runtime</span></a></li>') + text[end:]
     swap('    <div id="studioWork" hidden>', ASSISTANT_CARD.lstrip("\n") + RUNTIME_CARD.lstrip("\n") + '\n    <div id="studioWork" hidden>')
     swap('<script type="module" src="assets/studio/app.js',
          '<script type="module" src="assets/studio2/assistant-ui.js"></script>\n<script type="module" src="assets/studio2/runtime-ui.js"></script>\n<script type="module" src="assets/studio/app.js')

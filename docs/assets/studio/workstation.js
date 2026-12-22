@@ -35,7 +35,9 @@ export function mountWorkstation(studio, doc = document) {
   // Tool rail: highlight the tool in view, and briefly mark a tool reached from the rail.
   const links = [...doc.querySelectorAll('#studioSteps a[href^="#"]')];
   const byTarget = new Map(links.map(a => [a.getAttribute('href').slice(1), a.closest('li')]));
-  const setCurrent = id => byTarget.forEach((li, key) => li.classList.toggle('is-current', key === id));
+  // With one tool open at a time, the shell marks the open tool, not the scroll position.
+  const oneTool = () => doc.body.classList.contains('one-tool') && doc.body.classList.contains('has-image') && matchMedia('(min-width:1200px)').matches;
+  const setCurrent = id => { if (!oneTool()) byTarget.forEach((li, key) => li.classList.toggle('is-current', key === id)); };
   // The current tool is the last one whose heading has passed under the top bar. After a click
   // on the rail, scrolling stays with the clicked tool for a moment.
   let pinnedUntil = 0;
@@ -135,7 +137,7 @@ function mountProfessionalShell(studio, doc, { setCurrent, byTarget }) {
   const railBtn = $('railToggle');
   const setRail = collapsed => {
     body.classList.toggle('st-rail-collapsed', collapsed);
-    if (railBtn) { railBtn.setAttribute('aria-expanded', String(!collapsed)); railBtn.title = collapsed ? 'Expand the tool rail' : 'Collapse the tool rail'; }
+    if (railBtn) { railBtn.setAttribute('aria-expanded', String(!collapsed)); railBtn.title = collapsed ? 'Show the tool names' : 'Hide the tool names'; }
   };
   setRail(!!prefs.railCollapsed);
   railBtn?.addEventListener('click', () => { const c = !body.classList.contains('st-rail-collapsed'); setRail(c); writePrefs({ railCollapsed: c }); });

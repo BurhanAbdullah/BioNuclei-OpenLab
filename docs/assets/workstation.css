@@ -288,3 +288,6 @@ body.ws #agentDetails>p,body.ws #agentDetails>.raw-image-profile{grid-column:1/-
 .ws-sample{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:12px 0 4px;font-size:.88rem}
 .ws-sample>span:first-child{font-weight:600}
 .ws-btn.small{height:34px;padding:0 14px;font-size:.84rem}
+
+[data-install-app][hidden]{display:none!important}
+@media (max-width:560px){body:not(.studio) .ws-bar-end [data-install-app]{display:none}}

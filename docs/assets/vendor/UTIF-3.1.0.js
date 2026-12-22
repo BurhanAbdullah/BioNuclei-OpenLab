@@ -1,7 +1,4 @@
-
-
-
-
+// UTIF.js 3.1.0 (MIT, Photopea), with changes by BioNuclei, each marked "BioNuclei change".
 ;(function(){
 var UTIF = {};
 
@@ -89,8 +86,11 @@ UTIF.decode = function(buff)
 	var num = bin.readUshort(data, offset);  offset+=2;
 
 	var ifdo = bin.readUint(data, offset);  offset+=4;
-	var ifds = [];
+	var ifds = [], seen = {};
 	while(true) {
+		// BioNuclei change: a page list that points back to itself or outside the file never ended.
+		if(seen[ifdo] || ifdo+2>data.length) throw new Error("Damaged TIFF page list");
+		seen[ifdo] = true;
 		var noff = UTIF._readIFD(bin, data, ifdo, ifds, 0, false);
 		ifdo = bin.readUint(data, noff);
 		if(ifdo==0) break;
@@ -122,6 +122,8 @@ UTIF.decodeImage = function(buff, img, ifds)
 	var bipl = Math.ceil(img.width*bipp/8)*8;
 	var soff = img["t273"];  if(soff==null) soff = img["t324"];
 	var bcnt = img["t279"];  if(cmpr==1 && soff.length==1) bcnt = [img.height*(bipl>>>3)];  if(bcnt==null) bcnt = img["t325"];
+	// BioNuclei change: refuse sizes no browser tab can hold, before any memory is taken.
+	if(!(img.width>0 && img.height>0 && img.height*bipl/8 < 1.7e9) || (img["t322"]!=null && !(img["t322"][0]>0 && img["t323"][0]>0 && img["t322"][0]*img["t323"][0]*bipp/8 < 1.7e9))) throw new Error("Impossible TIFF image size");
 	var bytes = new Uint8Array(img.height*(bipl>>>3)), bilen = 0;
 
 	if(img["t322"]!=null) // tiled
@@ -159,19 +161,21 @@ UTIF.decode._decompress = function(img,ifds, data, off, len, cmpr, tgt, toff, fo
 	//console.log("compression", cmpr);
 	//var time = Date.now();
 	if(false) {}
-	else if(cmpr==1 || (len==tgt.length && cmpr!=32767)) for(var j=0; j<len; j++) tgt[toff+j] = data[off+j];
+	else if(cmpr==1 || (len==tgt.length && [5,7,8,32767,32773,32946].indexOf(cmpr)==-1)) // BioNuclei change: compressed data that happens to have the image's size is still compressed
+		 for(var j=0; j<len; j++) tgt[toff+j] = data[off+j];
 	else if(cmpr==3) UTIF.decode._decodeG3 (data, off, len, tgt, toff, img.width, fo);
 	else if(cmpr==4) UTIF.decode._decodeG4 (data, off, len, tgt, toff, img.width, fo);
-	else if(cmpr==5) UTIF.decode._decodeLZW(data, off, tgt, toff);
+	else if(cmpr==5) UTIF.decode._decodeLZW(data, off, len, tgt, toff);
 	else if(cmpr==6) UTIF.decode._decodeOldJPEG(img, data, off, len, tgt, toff);
 	else if(cmpr==7) UTIF.decode._decodeNewJPEG(img, data, off, len, tgt, toff);
-	else if(cmpr==8) {  var src = new Uint8Array(data.buffer,off,len);  var bin = pako["inflate"](src);  for(var i=0; i<bin.length; i++) tgt[toff+i]=bin[i];  }
+	else if(cmpr==8 || cmpr==32946) {  // BioNuclei change: 32946 is the older number for Deflate
+		  var src = new Uint8Array(data.buffer,off,len);  var bin = pako["inflate"](src);  for(var i=0; i<bin.length; i++) tgt[toff+i]=bin[i];  }
 	else if(cmpr==32767) UTIF.decode._decodeARW(img, data, off, len, tgt, toff);
 	else if(cmpr==32773) UTIF.decode._decodePackBits(data, off, len, tgt, toff);
 	else if(cmpr==32809) UTIF.decode._decodeThunder (data, off, len, tgt, toff);
 	else if(cmpr==34713) //for(var j=0; j<len; j++) tgt[toff+j] = data[off+j];
 		UTIF.decode._decodeNikon   (img,ifds, data, off, len, tgt, toff);
-	else log("Unknown compression", cmpr);
+	else throw new Error("Unsupported compression "+cmpr);  // BioNuclei change: the original only logged this and returned a blank image
 	
 	//console.log(Date.now()-time);
 	
@@ -818,70 +822,30 @@ UTIF.decode._writeBits = function(bits, tgt, boff)
 	for(var i=0; i<bits.length; i++) tgt[(boff+i)>>>3] |= (bits[i]<<(7-((boff+i)&7)));
 }
 
-UTIF.decode._decodeLZW = function(data, off, tgt, toff)
+// BioNuclei change: rewritten. The original grew codes to 13 bits when the table was full (TIFF stops at 12),
+// so files from encoders that fill the table decoded to wrong pixels, and it never stopped without an end code.
+UTIF.decode._decodeLZW = function(data, off, len, tgt, toff)
 {
-	if(UTIF.decode._lzwTab==null)
+	var prefix = new Uint16Array(4096), suffix = new Uint8Array(4096), size = new Uint32Array(4096);
+	for(var i=0; i<256; i++) {  suffix[i]=i;  size[i]=1;  }
+	var bits = 9, next = 258, old = -1, boff = off*8, bend = (off+len)*8, end = tgt.length;
+	while(boff+bits<=bend && toff<end)
 	{
-		var tb=new Uint32Array(0xffff), tn=new Uint16Array(0xffff), chr=new Uint8Array(2e6);
-		for(var i=0; i<256; i++) { chr[i<<2]=i;  tb[i]=i<<2;  tn[i]=1;  }
-		UTIF.decode._lzwTab = [tb,tn,chr];
-	}
-	var copy = UTIF.decode._copyData;
-	var tab = UTIF.decode._lzwTab[0], tln=UTIF.decode._lzwTab[1], chr=UTIF.decode._lzwTab[2], totl = 258, chrl = 258<<2;
-	var bits = 9, boff = off<<3;  // offset in bits
-
-	var ClearCode = 256, EoiCode = 257;
-	var v = 0, Code = 0, OldCode = 0;
-	while(true)
-	{
-		v = (data[boff>>>3]<<16) | (data[(boff+8)>>>3]<<8) | data[(boff+16)>>>3];
-		Code = ( v>>(24-(boff&7)-bits) )    &   ((1<<bits)-1);  boff+=bits;
-
-		if(Code==EoiCode) break;
-		if(Code==ClearCode)
-		{
-			bits=9;  totl = 258;  chrl = 258<<2;
-
-			v = (data[boff>>>3]<<16) | (data[(boff+8)>>>3]<<8) | data[(boff+16)>>>3];
-			Code = ( v>>(24-(boff&7)-bits) )    &   ((1<<bits)-1);  boff+=bits;
-			if(Code==EoiCode) break;
-			tgt[toff]=Code;  toff++;
-		}
-		else if(Code<totl)
-		{
-			var cd = tab[Code], cl = tln[Code];
-			copy(chr,cd,tgt,toff,cl);  toff += cl;
-
-			if(OldCode>=totl) {  tab[totl] = chrl;  chr[tab[totl]] = cd[0];  tln[totl]=1;  chrl=(chrl+1+3)&~0x03;  totl++;  }
-			else
-			{
-				tab[totl] = chrl;
-				var nit = tab[OldCode], nil = tln[OldCode];
-				copy(chr,nit,chr,chrl,nil);
-				chr[chrl+nil]=chr[cd];  nil++;
-				tln[totl]=nil;  totl++;
-
-				chrl=(chrl+nil+3)&~0x03;
-			}
-			if(totl+1==(1<<bits)) bits++;
-		}
-		else
-		{
-			if(OldCode>=totl) {  tab[totl] = chrl;  tln[totl]=0;  totl++;  }
-			else
-			{
-				tab[totl] = chrl;
-				var nit = tab[OldCode], nil = tln[OldCode];
-				copy(chr,nit,chr,chrl,nil);
-				chr[chrl+nil]=chr[chrl];  nil++;
-				tln[totl]=nil;  totl++;
-
-				copy(chr,chrl,tgt,toff,nil);  toff += nil;
-				chrl=(chrl+nil+3)&~0x03;
-			}
-			if(totl+1==(1<<bits)) bits++;
-		}
-		OldCode = Code;
+		var b = Math.floor(boff/8), sh = 24-(boff%8)-bits;
+		var code = ((data[b]<<16 | (data[b+1]||0)<<8 | (data[b+2]||0)) >> sh) & ((1<<bits)-1);
+		boff += bits;
+		if(code==257) break;
+		if(code==256) {  bits=9;  next=258;  old=-1;  continue;  }
+		if(old==-1) {  if(code>255) throw new Error("Damaged LZW data");  tgt[toff++]=code;  old=code;  continue;  }
+		if(code>next || (code==next && next==4096)) throw new Error("Damaged LZW data");
+		var from = code<next ? code : old, n = size[from], at = toff+n-1, c = from;  // written from the last byte to the first
+		while(c>255) {  if(at<end) tgt[at]=suffix[c];  at--;  c=prefix[c];  }
+		if(at<end) tgt[at]=c;
+		toff += n;
+		if(code==next) {  if(toff<end) tgt[toff]=c;  toff++;  }
+		if(next<4096) {  prefix[next]=old;  suffix[next]=c;  size[next]=size[old]+1;  next++;  }
+		if(next+1>=(1<<bits) && bits<12) bits++;
+		old = code;
 	}
 }
 
@@ -903,6 +867,9 @@ UTIF._readIFD = function(bin, data, offset, ifds, depth, debug)
 		var num  = bin.readUint  (data, offset);    offset+=4;
 		var voff = bin.readUint  (data, offset);    offset+=4;
 		//if(tag==33723) {type=1; num*=4;}//console.log(type,num,voff);//type = 1;  // IPTC/NAA
+
+		// BioNuclei change: a tag cannot hold more data than the file has. Corrupt counts used up all memory.
+		if(num*([0,1,1,2,4,8,1,1,2,4,8,4,8][type]||0) > data.length) throw new Error("Damaged TIFF tag "+tag);
 
 		var arr = [];
 		//ifd["t"+tag+"-"+UTIF.tags[tag]] = arr;

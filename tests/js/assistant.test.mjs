@@ -14,7 +14,7 @@ test('plain requests lead to the right steps', () => {
     [done, 'how many nuclei are there', 'results'], [done, 'what is the median area?', 'results'], [done, 'count the nuclei again', 'inspect nuclei'],
     [done, 'Show nuclei larger than 800 px', 'filter'], [done, 'save the table', 'save'], [one, 'export nuclei areas to csv', 'inspect nuclei save'],
     [two, 'count CENP-A foci in each nucleus', 'inspect nuclei foci'], [two, 'measure dapi texture', 'inspect nuclei chromatin'],
-    [one, 'Is the image saturated?', 'inspect'], [movie, 'track the nuclei over time', 'track'], [done, 'summarise the results', 'results'],
+    [one, 'Is the image saturated?', 'inspect'], [movie, 'track the nuclei over time', 'track'], [movie, 'track single molecules', 'molecules'], [movie, 'what is the diffusion coefficient', 'molecules'], [movie, 'remove the drift', 'align'], [two, 'align the channels', 'align'], [two, 'measure the colocalisation', 'coloc'], [done, 'are the nuclei clustered?', 'spatial'], [done, 'summarise the results', 'results'],
   ]) assert.equal(ids(text, ctx), want, text);
 });
 
@@ -58,9 +58,9 @@ test('the summary repeats the tools\' numbers and flags what can mislead', () =>
 
 test('the agent picks only tools that fit the image, and never uploads', () => {
   const go = (t, c) => agentPlan(t, c).steps.map(s => s.id).join(' ');
-  assert.equal(go('Analyse this image', one), 'inspect nuclei chromatin');
-  assert.equal(go('analyse everything', two), 'inspect nuclei foci chromatin');
-  assert.equal(go('full analysis', movie), 'inspect nuclei chromatin track');
+  assert.equal(go('Analyse this image', one), 'inspect nuclei chromatin spatial');
+  assert.equal(go('analyse everything', two), 'inspect nuclei foci chromatin spatial coloc');
+  assert.equal(go('full analysis', movie), 'inspect nuclei chromatin spatial track');
   assert.equal(go('hello', one), '');
   const p = agentPlan('count nuclei with the trained model', server);
   assert.ok(p.steps.every(s => !s.args.model) && /never uploads/.test(p.notes.join(' ')));
@@ -73,4 +73,11 @@ test('the agent corrects at most once, only for a clear reason', () => {
   assert.equal(agentCheck(step, got(Array(20).fill(400))), null, 'a good result is left alone');
   assert.equal(agentCheck(step, got([]), AGENT_LIMITS.corrections), null, 'no second correction');
   assert.equal(agentCheck({ id: 'nuclei', args: { minArea: 50 } }, got([])), null, 'a limit the person gave is never changed');
+});
+
+test('the small network runs in the page, so it is never marked as an upload, and the agent may use it', () => {
+  const p = planRequest('count the nuclei with the small network', one), a = agentPlan('count the nuclei', { ...one, model: 'small-net' });
+  assert.equal(p.steps.find(s => s.id === 'nuclei').args.model, 'small-net');
+  assert.equal(a.steps.find(s => s.id === 'nuclei').args.model, 'small-net');
+  assert.ok(/Nothing is uploaded/.test(p.steps.find(s => s.id === 'nuclei').reason));
 });

@@ -1,22 +1,28 @@
 WEBVTT
 
-00:00:00.000 --> 00:00:04.000
-1. Open a TIFF stack, or use the sample. Nothing is uploaded.
+00:00:00.000 --> 00:00:04.200
+1. Open a TIFF, or use the sample. Nothing is uploaded.
 
-00:00:04.000 --> 00:00:09.840
-2. Outline the nuclei. This method is classical, not machine learning.
+00:00:04.200 --> 00:00:06.800
+2. Choose a tool at the top. One opens at a time. Presets fill in settings.
 
-00:00:09.840 --> 00:00:15.800
-3. Sort and filter the measurements of every nucleus.
+00:00:06.800 --> 00:00:14.720
+3. Outline the nuclei. This small network runs here and uploads nothing.
 
-00:00:15.800 --> 00:00:23.640
-4. Measure chromatin inside each nucleus (Experimental).
+00:00:14.720 --> 00:00:19.800
+4. Click a nucleus. The Object tab shows it with its measurements.
 
-00:00:23.640 --> 00:00:34.520
-5. Two channels and Z: count foci per nucleus. Synthetic test stack.
+00:00:19.800 --> 00:00:32.480
+5. Phenotype: drag two gates. Diagrams and Raw data show every nucleus.
 
-00:00:34.520 --> 00:00:43.880
-6. See the stack in 3-D and record it as video or GIF.
+00:00:32.480 --> 00:00:40.520
+6. Spatial: distances, neighbours and clustering.
 
-00:00:43.880 --> 00:00:50.320
-7. Export images, tables, figures and the list of every step.
+00:00:40.520 --> 00:00:48.840
+7. Regions: draw a line or shape and read the pixels under it.
+
+00:00:48.840 --> 00:00:56.600
+8. Z-stacks: turn the volume in 3-D. This is a synthetic test stack.
+
+00:00:56.600 --> 00:01:01.280
+9. Export images, tables, figures and the list of every step.

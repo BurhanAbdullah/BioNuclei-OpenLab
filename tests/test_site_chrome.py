@@ -59,7 +59,7 @@ def test_homepage_passes_the_deploy_time_website_check() -> None:
 
 def test_how_it_works_recordings_are_real_files_with_posters_and_captions() -> None:
     """Recordings exist, stay small, never autoplay, and each has a poster and a caption."""
-    pages = {"index.html": 2, "bionuclei.html": 2, "bionuclei-lab.html": 1, "studio2-guide.html": 2}
+    pages = {"index.html": 3, "bionuclei.html": 4, "bionuclei-lab.html": 1, "studio2-guide.html": 5}
     for page, expected in pages.items():
         html = (DOCS / page).read_text(encoding="utf-8")
         videos = re.findall(r"<video[^>]*>.*?</video>", html, re.S)
@@ -99,3 +99,22 @@ def test_sitemap_lists_only_pages_that_exist() -> None:
     missing = [u for u in urls if not (DOCS / (u.removeprefix(base) or "index.html")).is_file()]
     assert not missing, missing
     assert {base + p for p in ("bionuclei-studio.html", "bionuclei-studio2.html", "studio2-guide.html", "bionuclei-lab.html")} <= set(urls)
+
+
+def test_try_it_page_shows_one_real_run_with_its_files() -> None:
+    """No made-up numbers: the page, the example files and the retained record agree."""
+    import csv
+    import json as _json
+
+    run = DOCS / "examples" / "bionuclei-output"
+    html = (DOCS / "bionuclei-demo.html").read_text(encoding="utf-8")
+    record = _json.loads((DOCS / "assets" / "showcase" / "showcase.json").read_text(encoding="utf-8"))["image"]
+    found = _json.loads((run / "results.json").read_text(encoding="utf-8"))["n_instances"]
+    with open(run / "measurements.csv", encoding="utf-8", newline="") as handle:
+        rows = len(list(csv.DictReader(handle)))
+    assert found == rows == record["n_pred"]
+    assert f'<b id="instances">{found}</b>' in html and f'<b>{record["n_true"]}</b>' in html
+    for name in ("segmentation_mask.tif", "overlay.tif", "measurements.csv", "results.json", "provenance.json"):
+        assert (run / name).is_file() and f'href="examples/bionuclei-output/{name}"' in html
+    script = (DOCS / "assets" / "page-demo.js").read_text(encoding="utf-8")
+    assert "illustration" not in html.lower() and "instances:42" not in script

@@ -197,3 +197,24 @@ def test_fit_needs_no_scrollbar_and_the_bar_does_not_overlap(server, browser, wi
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     brand, switch = (page.locator(s).bounding_box() for s in (".ws-brand span", ".st-verswitch"))
     assert brand["x"] + brand["width"] <= switch["x"]
+
+
+@pytest.mark.parametrize("width", [1440, 1000, 390])
+def test_zoom_keeps_the_shape_of_the_image(server, browser, width):
+    """Zooming in once squeezed the image sideways, because the page limits canvas width."""
+    page = browser.new_page(viewport={"width": width, "height": 900}, color_scheme="dark")
+    page.goto(f"{server}/bionuclei-studio.html")
+    page.click("#studioSample")
+    page.wait_for_function("document.getElementById('channelList').children.length >= 1")
+    stretch = """() => ['studioCanvas', 'overlayCanvas'].map(id => { const c = document.getElementById(id), r = c.getBoundingClientRect();
+        return (r.width / c.width) / (r.height / c.height); })"""
+    for _ in range(4):
+        page.click("#zoomIn")
+        assert page.evaluate(stretch) == pytest.approx([1, 1], abs=0.01)
+    a, b = page.evaluate("['studioCanvas', 'overlayCanvas'].map(id => { const r = document.getElementById(id).getBoundingClientRect(); return [r.x, r.y, r.width, r.height]; })")
+    assert a == pytest.approx(b, abs=1), "the outlines sit on the image"
+    wrap = page.evaluate("(() => { const w = document.getElementById('canvasWrap'); return [w.scrollWidth, w.clientWidth]; })()")
+    assert wrap[0] > wrap[1], "a zoomed image can be scrolled sideways"
+    # Dark theme: the Export button has readable text.
+    assert page.evaluate("(() => { const c = getComputedStyle(document.getElementById('barExport')); return c.color !== c.backgroundColor; })()")
+    page.close()

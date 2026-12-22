@@ -24,7 +24,7 @@ body.studio h3{font-size:.95rem;margin:14px 0 6px}
 .st-viewer-head h2{margin:0}
 .st-viewer-tools{display:flex;gap:8px}
 .st-canvas-wrap{position:relative;background:#05070a;border-radius:12px;overflow:auto;max-height:72vh;display:flex;justify-content:safe center;align-items:flex-start}
-.st-canvas-wrap canvas{display:block;image-rendering:pixelated;flex:none}
+.st-canvas-wrap canvas{display:block;image-rendering:pixelated;flex:none;max-width:none}
 .st-zoom{min-width:3.2em;text-align:center;font-variant-numeric:tabular-nums}
 #overlayCanvas{position:absolute;pointer-events:none}
 .st-canvas-wrap.is-cropping{cursor:crosshair}
@@ -196,3 +196,6 @@ body.studio .ws-rail{max-height:calc(100vh - 56px - 48px)}
 .v3-split{display:inline-flex;flex-wrap:wrap;gap:8px;align-items:center}
 .v3-split input{width:5.5em;margin-left:6px}
 .v3-convmsg{min-height:1.2em;margin:4px 0 0}
+
+[data-install-app][hidden],[data-install-row][hidden]{display:none!important}
+body.studio.has-image [data-install-row]{display:none}

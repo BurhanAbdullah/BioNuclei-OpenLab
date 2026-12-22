@@ -19,10 +19,10 @@ from pathlib import Path
 
 DOCS = Path(__file__).resolve().parents[1] / "docs"
 SW = DOCS / "sw.js"
-SHELL_PAGES = ["app.html", "bionuclei-studio.html", "offline.html"]
+SHELL_PAGES = ["app.html", "bionuclei-studio.html", "bionuclei-studio2.html", "offline.html"]
 EXTRA = ["manifest.webmanifest", "favicon.ico", "assets/logo-mark.svg", "assets/favicon-32.png",
          "assets/apple-touch-icon.png", "assets/icon-192.png", "assets/icon-512.png",
-         "assets/icon-maskable-512.png", "assets/showcase/sample_bbbc039.tif"]
+         "assets/icon-maskable-512.png", "assets/showcase/sample_bbbc039.tif", "assets/models/nuclei-small-e11.json", "assets/models/nuclei-small-e11.bin"]
 REF = re.compile(r'(?:href|src)="(assets/[^"#]+)"')
 CSS_URL = re.compile(r'url\(\s*["\']?([^"\')]+)["\']?\s*\)')
 
@@ -39,8 +39,9 @@ def precache() -> list[str]:
     urls: set[str] = set(SHELL_PAGES) | set(EXTRA)
     for page in SHELL_PAGES:
         urls |= set(REF.findall((DOCS / page).read_text(encoding="utf-8")))
-    for mod in sorted((DOCS / "assets" / "studio").glob("*.js")):
-        urls.add(f"assets/studio/{mod.name}?v={fp(mod)}")
+    for folder in ("studio", "studio2"):
+        for mod in sorted((DOCS / "assets" / folder).glob("*.js")):
+            urls.add(f"assets/{folder}/{mod.name}?v={fp(mod)}")
     for css in [u for u in list(urls) if u.split("?")[0].endswith(".css")]:
         base = file_of(css).parent
         for ref in CSS_URL.findall(file_of(css).read_text(encoding="utf-8")):

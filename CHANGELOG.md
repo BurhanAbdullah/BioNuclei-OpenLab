@@ -4,6 +4,58 @@ Notable changes to the website, Image Studio and the Lab. Science results are re
 
 ## Unreleased
 
+### Real data in place of illustrations (17 December 2026)
+
+- **Try it page:** shows one real run of the released model on the public sample, with its five files. The made-up sample numbers and the "Live API" box, which the page's own security policy blocked, are gone.
+- **Example output:** the files in `docs/examples/bionuclei-output` are now from that run.
+- **Single molecules:** checked on a real recording of beads in water. Studio now warns when steps repeat earlier steps.
+- The menu and README no longer call Studio 2.0 Experimental. Each tool keeps its own status.
+- Random checks read text as UTF-8 on Windows.
+
+### Studio 2.0 available: single molecules, regions, quality, batch (16 December 2026)
+
+- **Studio 2.0 is now marked Available.** The assistant is marked Tested: it does what it says. Each analysis tool keeps its own status, and most are Experimental until real annotated data exists.
+- **Small network in the page** (Experimental, E11): trained on 402 open images, 133 kB, offline, no upload. On 50 real test images F1 0.87, against 0.73 for the classical method.
+- **New workbench layout** on wide screens: view buttons with channel colours, project tree, toolbar under the image, and side tabs for Tool, Diagrams, Images and Raw data.
+- **Pipeline** in Batch: switch steps on, save it as a file, run it on many images. **Ring around each nucleus**: cytoplasm stand-in and nucleus-to-ring ratio.
+- The assistant can also align, measure colocalisation and spacing, and use the small network.
+- Studio 2.0 and the small network work offline in the installed app.
+- **Single molecules** (Experimental): localise, link, diffusion coefficient, one or two populations, MSD. With a simulated movie whose answers are known. The assistant can run it.
+- **Regions** (Tested): rectangle, ellipse, free shape and line, with statistics and profiles.
+- **Image quality** (Tested): saturation, zero pixels, noise, signal to noise and uneven background.
+- **Teach by painting** (Experimental): paint examples and a random forest outlines the rest, the idea of ilastik. Same accuracy as scikit-learn on the same strokes.
+- **Align** (Tested): put channels on one another or remove drift, by whole-image shift.
+- **Colocalisation** (Tested): Pearson, Manders, Costes, Li, and a shuffled control. **Kymograph** along any line in a time-lapse.
+- **Batch** (Experimental): many files with one set of settings, and a comparison of two groups with files as samples.
+
+
+### TIFF reading, found by 15,400 random tests (16 December 2026)
+
+Fixed in Image Studio and the Lab previews:
+
+- **Some LZW-compressed TIFFs opened with wrong pixel values and no message.** Files written by Python's `tifffile` with LZW were affected when a strip held more than about 4 kB of data. Files written by libtiff were read correctly. If you measured such a file in Studio before this date, open it again and repeat the measurement. The analysis server and the `bionuclei` command use another reader and were not affected.
+- TIFFs with a compression the Studio cannot read (ZSTD, LZMA, JPEG 2000, WebP, LERC) opened as a blank or wrong image. They are now refused with a reason. The older number for Deflate is now read.
+- A damaged TIFF could freeze the tab or use up its memory. Sizes, page lists and tags are now checked first.
+- A carriage return inside a cell broke the row in CSV files.
+
+Added: `scripts/validate_studio_random.py` compares the Studio with SciPy, scikit-image, NumPy, tifffile and Python's csv on random inputs. Record: `docs/validation/studio_random.json`.
+
+### Install app, in every browser (16 December 2026)
+
+- The **Install app** button was shown only when Chrome or Edge offered it, so people on Safari, iPhone and Firefox never saw it, and Studio and the Lab had none. It now shows on every page until BioNuclei runs as an installed app. Where the browser has no install window, it lists the clicks that do it.
+
+### Studio: workstation layout, phenotype gates, spatial statistics (16 December 2026)
+
+Added:
+
+- **One tool at a time** on wide screens, from a numbered toolbar. "All tools" brings back the long list. Small screens are unchanged.
+- **Phenotype** (Experimental): two gates on any two measurements, live counts, classes painted on the image, CSV and JSON.
+- **Spatial** (Experimental): nearest distance, neighbours, Clark-Evans ratio and whether classes mix. Checked against SciPy.
+- **Object** and **Project** tabs beside the image, a small map while zoomed in, and an image-only view (I).
+- **Presets** for Segmentation and Foci, and your own, kept in this browser. Starting points, not validated settings.
+- Ctrl and the mouse wheel zoom at the pointer, and zooming keeps the middle in place.
+
+
 ### Studio: assistant without installing, tracking, layers, layout (16 December 2026)
 
 Added (all Experimental):
@@ -16,6 +68,8 @@ Added (all Experimental):
 
 Fixed:
 
+- **Zooming in squeezed the image sideways**, because a page rule limited the canvas width. Distances and shapes on screen were wrong while zoomed in. Measurements were never affected: they use the pixels, not the view.
+- The Export button in the top bar had no readable text in the dark theme. A table row under the pointer had the same problem, on every page.
 - **Spots from one image stayed drawn over the next image you opened**, and were matched to its nuclei if you segmented it. Both could mislead. They no longer happen, and a browser test covers them.
 - When per-nucleus counts use nuclei outlined on another file, the Foci panel now says which file.
 - Contrast of the version switch in the dark theme.
@@ -26,15 +80,13 @@ Corrected on the website:
 - The science page described agents that do not exist as if they did. They are now marked as planned.
 - The BioMCP page listed three finished milestones as under review. One is on its main branch and two are in development branches.
 - The E5 page said E6 was blocked. E6 and E7 are complete.
+- Boxes no longer touch the cards above them, on nine pages. Headings that only insiders would follow are in plain words.
+- While the free server wakes up, Studio says so and counts the seconds. If it stays unavailable, it says what to do next.
 
 Changed:
 
 - One layout for every form in the tool panels. Each panel's main button stands out. The file name has more room.
 - Clearer wording: "Segmentation" is used everywhere instead of "Morphology", and counts read as words ("2 channels", not "2 channel(s)").
-
-### Website V2 preview (16 December 2026)
-
-- A new site in `docs/v2/`, marked as a preview and not linked from the current site. See `docs/WEBSITE_V2.md`.
 
 ### Website, videos and the Studio 2.0 assistant (16 December 2026)
 

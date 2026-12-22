@@ -3,9 +3,9 @@
 
 import { frameObjects, trackNuclei, summariseTracks, ctcTable, trackedLabels, TRACK_LIMITS } from './nuclei-track.js?v=af73c3ab70';
 import { syntheticMovie } from './synthetic-movie.js?v=2d4ec1b600';
-import { lineChart, lineageSvg, colourOf } from './charts.js?v=ba9a846976';
+import { lineChart, lineageSvg, colourOf } from './charts.js?v=fe6f932f94';
 import { getPlane, makeStack, SOFTWARE } from './stack.js?v=80ede77285';
-import { writeTiff, toCsv } from './export.js?v=d660ddb481';
+import { writeTiff, toCsv } from './export.js?v=489f05db26';
 
 const UM = { 'µm': 1, 'μm': 1, um: 1, micron: 1, microns: 1, nm: 1e-3, mm: 1e3 };
 

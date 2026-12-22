@@ -5,8 +5,8 @@
 // model runs on the server, so using it uploads one plane. That never happens
 // without the user's explicit opt-in for that run.
 
-import { writeTiff } from './export.js?v=d660ddb481';
-import { readTiff } from './tiff.js?v=e6e2950350';
+import { writeTiff } from './export.js?v=489f05db26';
+import { readTiff } from './tiff.js?v=25e6e06082';
 import { makeStack, StudioError } from './stack.js?v=80ede77285';
 
 export const MODELS = [
@@ -14,6 +14,11 @@ export const MODELS = [
     id: 'classical', name: 'Classical: threshold and watershed', kind: 'classical image processing',
     runs: 'In this browser', available: true,
     note: 'Gaussian smoothing, Otsu threshold, holes filled, small objects removed, touching objects split on the distance transform. Not machine learning.',
+  },
+  {
+    id: 'small-net', name: 'Small network: learned, in this page', kind: 'small trained neural network',
+    runs: 'In this browser, offline', available: true,
+    note: 'Trained on 402 open fluorescence images with expert outlines (BBBC038). Nothing is uploaded. It is smaller than the BioNuclei model on the server. For fluorescent nuclei only.',
   },
   {
     id: 'bionuclei-unet', name: 'BioNuclei trained nuclei model', kind: 'trained deep learning model',

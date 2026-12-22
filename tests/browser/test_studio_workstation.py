@@ -30,7 +30,7 @@ def test_viewer_stays_in_view_and_rail_follows_the_tools(server, browser):
     page.evaluate("window.scrollTo(0, document.documentElement.scrollHeight)")
     page.wait_for_timeout(600)
     current = page.eval_on_selector("#studioSteps li.is-current", "li => li.dataset.step")
-    assert current in ("view3d", "export"), current
+    assert current in ("view3d", "batch", "export"), current  # the last tools on the page
     assert not errors, errors
 
 

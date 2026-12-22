@@ -49,7 +49,7 @@
   "screenshots": [
     {
       "src": "assets/app-screenshot-studio.jpg",
-      "sizes": "1280x760",
+      "sizes": "1440x900",
       "type": "image/jpeg",
       "form_factor": "wide",
       "label": "Image Studio analysing nuclei"

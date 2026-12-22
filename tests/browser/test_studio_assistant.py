@@ -243,3 +243,20 @@ def test_changing_a_setting_never_moves_a_button_from_under_a_click(server, brow
       }
       return out; }""")
     assert moved == []
+
+
+def test_a_sleeping_server_shows_progress_and_then_a_way_on(server, browser):  # noqa: F811
+    page = browser.new_page(service_workers="block", viewport={"width": 1440, "height": 900})
+    waiting = []
+    page.route("**/health", lambda route: waiting.append(route))
+    page.goto(f"{server}/bionuclei-studio.html", wait_until="networkidle")
+    page.click("#studioSample")
+    page.wait_for_selector("#studioWork:not([hidden])", timeout=60000)
+    page.select_option("#morphModel", "bionuclei-unet")
+    page.wait_for_selector("#morphServerStatus:has-text('waking up')", timeout=10000)
+    assert page.is_disabled("#morphRun") and "checking" in page.inner_text("#chipModel")
+    waiting[0].abort()
+    page.wait_for_selector("#morphServerStatus:has-text('use the classical method now')", timeout=10000)
+    assert "unavailable" in page.inner_text("#chipModel")
+    page.select_option("#morphModel", "classical")
+    assert page.is_enabled("#morphRun")

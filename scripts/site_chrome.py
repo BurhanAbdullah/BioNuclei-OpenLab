@@ -23,7 +23,7 @@ MENUS = [
     ("Platform", [
         ("bionuclei.html", "Overview", "What BioNuclei does and how"),
         ("bionuclei-studio.html", "Image Studio", "Studio 1.x: analyse images in your browser"),
-        ("bionuclei-studio2.html", "Studio 2.0", "Experimental: ask in words, approve the plan"),
+        ("bionuclei-studio2.html", "Studio 2.0", "Ask in words, approve the plan"),
         ("studio2-guide.html", "Assistant guide", "Set up and use the Studio 2.0 assistant"),
         ("bionuclei-lab.html", "Lab", "Trained nuclei model on the server"),
         ("bionuclei-analysis.html", "Analyses", "Every measurement"),

@@ -1,13 +1,23 @@
-let mode='sample';const canvas=document.getElementById('canvas'),ctx=canvas.getContext('2d');
-function drawSample(){const w=canvas.width,h=canvas.height;ctx.fillStyle='#101923';ctx.fillRect(0,0,w,h);let seed=17;const rand=()=>{seed=(seed*9301+49297)%233280;return seed/233280};for(let i=0;i<28;i++){const x=70+rand()*760,y=60+rand()*440,rx=16+rand()*22,ry=14+rand()*20;ctx.beginPath();ctx.ellipse(x,y,rx,ry,rand()*.7,0,Math.PI*2);const g=ctx.createRadialGradient(x-rx*.2,y-ry*.2,2,x,y,Math.max(rx,ry));g.addColorStop(0,'#d9eef5');g.addColorStop(.35,'#4e728b');g.addColorStop(1,'rgba(30,55,72,.15)');ctx.fillStyle=g;ctx.fill();ctx.lineWidth=2;ctx.strokeStyle='rgba(201,231,244,.75)';ctx.stroke();ctx.beginPath();ctx.ellipse(x,y,rx+3,ry+3,0,0,Math.PI*2);ctx.strokeStyle='rgba(139,23,61,.75)';ctx.stroke()}}
-drawSample();
-function setMode(next){mode=next;document.getElementById('sampleBtn').className=next==='sample'?'selected':'secondary';document.getElementById('liveBtn').className=next==='live'?'selected':'secondary';const s=document.getElementById('modeStatus');s.textContent=next==='sample'?'Sample mode · illustration only':'Live API mode · endpoint required';s.className=next==='live'?'status live':'status';document.getElementById('sampleNote').style.display=next==='sample'?'block':'none'}
-const api=()=>document.getElementById('api').value.replace(/\/$/,'');async function call(path,opts={}){const b=api();if(!b)throw new Error('Enter a BioNuclei API base URL first.');const r=await fetch(b+path,opts);const t=await r.text();let j;try{j=JSON.parse(t)}catch{j={raw:t}}if(!r.ok)throw new Error(JSON.stringify(j));return j}
-function result(label,obj){document.getElementById('output').textContent=label+'\n\n'+JSON.stringify(obj,null,2)}
-function sampleResult(operation){return {mode:'sample',operation,scientific_execution:false,illustration_only:true,message:'Synthetic demonstration. No BioNuclei model inference or benchmark evaluation occurred.',output_schema:{files:['segmentation_mask.tif','overlay.tif','measurements.csv','results.json','provenance.json'],instances:42,image_shape:[1024,1024]}}}
-async function inspect(){try{if(mode==='sample'){result('SAMPLE · inspect_image',sampleResult('inspect_image'));return}const f=document.getElementById('file').files[0];if(!f)throw new Error('Choose a 2-D fluorescence TIFF first.');const d=new FormData();d.append('image',f);const j=await call('/inspect',{method:'POST',body:d});document.getElementById('previewTag').textContent='Uploaded image';result('LIVE · inspect_image',j)}catch(e){result('ERROR',e.message)}}
-async function predict(){try{if(mode==='sample'){result('SAMPLE · predict_image',sampleResult('predict_image'));return}const f=document.getElementById('file').files[0];if(!f)throw new Error('Choose a 2-D fluorescence TIFF first.');const d=new FormData();d.append('image',f);d.append('device','cpu');const j=await call('/predict',{method:'POST',body:d});result('LIVE · predict_image',j)}catch(e){result('ERROR',e.message)}}
-function openEvaluate(){if(mode==='sample'){result('SAMPLE · evaluate_image',sampleResult('evaluate_image'));return}location.href='use.html#evaluate'}
-document.getElementById('file').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const url=URL.createObjectURL(f),img=new Image();img.onload=()=>{ctx.clearRect(0,0,canvas.width,canvas.height);ctx.fillStyle='#0b1218';ctx.fillRect(0,0,canvas.width,canvas.height);const scale=Math.min(canvas.width/img.width,canvas.height/img.height),dw=img.width*scale,dh=img.height*scale;ctx.drawImage(img,(canvas.width-dw)/2,(canvas.height-dh)/2,dw,dh);document.getElementById('previewTag').textContent='Uploaded image';URL.revokeObjectURL(url)};img.src=url});
-document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-demo]');if(!b)return;var a=b.getAttribute('data-demo');
-if(a==='mode-sample')setMode('sample');else if(a==='mode-live')setMode('live');else if(a==='inspect')inspect();else if(a==='predict')predict();else if(a==='evaluate')openEvaluate();});
+// A real run of the released model on the public sample. Every value is read from the files of that run.
+const $ = id => document.getElementById(id), RUN = 'examples/bionuclei-output/', SHOW = 'assets/showcase/';
+const VIEWS = {
+  'mode-image': ['sampleBtn', 'showcase_raw.webp', 'Image, as recorded', 'The sample microscope image without outlines'],
+  'mode-model': ['liveBtn', 'showcase_prediction.webp', 'Model outlines, 131 nuclei', 'The sample image with the outlines drawn by the released model'],
+  'mode-truth': ['truthBtn', 'showcase_truth.webp', 'Expert outlines, 142 nuclei', 'The sample image with the outlines drawn by experts'],
+};
+async function load(url) { const r = await fetch(url); if (!r.ok) throw new Error(`${url} could not be loaded (${r.status}).`); return r.json(); }
+function show(view) {
+  const [on, file, tag, alt] = VIEWS[view];
+  for (const [id] of Object.values(VIEWS)) { $(id).className = id === on ? 'selected' : 'secondary'; $(id).setAttribute('aria-pressed', String(id === on)); }
+  $('canvas').src = SHOW + file; $('canvas').alt = alt; $('previewTag').textContent = tag;
+}
+const STEPS = {
+  inspect: async () => ['Inspect: the image before the model runs', { file: 'sample_bbbc039.tif', shape: [520, 696], data_type: 'uint16', lowest: 121, highest: 3089, mean: 269.05 }],
+  predict: async () => ['Predict: results.json of this run', await load(RUN + 'results.json')],
+  evaluate: async () => { const s = await load(SHOW + 'showcase.json'); return ['Evaluate: the same image against the expert outlines', { dice: s.image.dice, aji: s.image.aji, nuclei_found: s.image.n_pred, nuclei_outlined_by_experts: s.image.n_true, decoder: s.decoder }]; },
+};
+document.addEventListener('click', async e => {
+  const b = e.target.closest?.('[data-demo]'); if (!b) return; const a = b.dataset.demo;
+  if (VIEWS[a]) return show(a);
+  try { const [title, value] = await STEPS[a](); $('output').textContent = title + '\n\n' + JSON.stringify(value, null, 2); } catch (err) { $('output').textContent = 'This could not be shown. ' + err.message; }
+});

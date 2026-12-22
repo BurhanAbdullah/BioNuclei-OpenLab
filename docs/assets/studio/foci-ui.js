@@ -4,9 +4,9 @@
 import { detect3d, measureSpot3d } from './foci3d.js?v=b6c2f27ae1';
 import { FOCI_METHODS, detect, measureSpot, assign, perNucleus, summarize } from './foci.js?v=f6296a4d71';
 import { label, otsu, cleanMask } from './labels.js?v=069e3be880';
-import { readTiff } from './tiff.js?v=e6e2950350';
+import { readTiff } from './tiff.js?v=25e6e06082';
 import { getPlane, SOFTWARE, StudioError } from './stack.js?v=80ede77285';
-import { toCsv } from './export.js?v=d660ddb481';
+import { toCsv } from './export.js?v=489f05db26';
 
 const SPOT_COLUMNS = ['id', 'source', 'x', 'y', 'z', 'x_um', 'y_um', 'z_um', 'peak_x', 'peak_y', 'peak_z', 'nucleus_id', 'assignment', 'radial_position', 'volume_voxels', 'volume_um3', 'scale_diameter_px', 'area_px', 'area_um2', 'equivalent_diameter_px', 'equivalent_diameter_um', 'mean_intensity', 'max_intensity', 'integrated_intensity', 'integrated_intensity_bg_corrected', 'local_background', 'signal_to_noise', 'eccentricity', 'response'];
 const NUCLEUS_COLUMNS = ['nucleus_id', 'centroid_x', 'centroid_y', 'nucleus_area_px', 'nucleus_area_um2', 'spot_count', 'spots_per_100_px2', 'spots_per_um2', 'mean_spot_intensity', 'total_spot_integrated_intensity_bg_corrected', 'mean_spot_radial_position'];

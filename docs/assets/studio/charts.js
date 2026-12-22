@@ -1,4 +1,4 @@
-// Small SVG charts for tracking results, in Studio and the temporal workspace. Colour never carries meaning alone.
+// Small SVG charts for tracking results, in Studio. Colour never carries meaning alone.
 export function colourOf(id) { const h = (id * 137.508) % 360, f = n => { const k = (n + h / 30) % 12; return Math.round(255 * (0.64 - 0.32 * Math.max(-1, Math.min(k - 3, 9 - k, 1)))); }; return [f(0), f(8), f(4)]; }
 const nice = v => { const p = 10 ** Math.floor(Math.log10(v || 1)), m = v / p; return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 5 ? 5 : 10) * p; };
 export function lineChart({ title, values, from0 = false, xLabel = '' }) {

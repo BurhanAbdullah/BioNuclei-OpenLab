@@ -1,18 +1,20 @@
 // Image Studio page controller. Wires the interface to the tested engine
 // modules. All processing happens in this browser tab.
 
-import { readTiff } from './tiff.js?v=e6e2950350';
+import { readTiff } from './tiff.js?v=25e6e06082';
 import { getPlane, planeStats, describe, StudioError, typeRange, SOFTWARE, plural } from './stack.js?v=80ede77285';
-import { mountTour } from './tour.js?v=87a59a6e31';
-import { mountLayers } from './layers.js?v=ab569551fd';
-import { mountPalette } from './palette.js?v=e35e31f893';
-import { mountWorkstation } from './workstation.js?v=4af4be1834';
-import { buildSession, parseSession, replaySession } from './session.js?v=f33b2979f6';
-import { runTask } from './offload.js?v=a07536522e';
-import { crop, cropZT, splitChannel, mergeChannels, reinterpretPages, project, backgroundPreview, BACKGROUND_METHODS, estimateSeconds } from './ops.js?v=773b21e56b';
+import { mountTour } from './tour.js?v=682f8f082e';
+import { mountLayers } from './layers.js?v=ac3b2478cc';
+import { mountPalette } from './palette.js?v=8fb32f4bdc';
+import { mountShell } from './shell.js?v=ed5c1ab650';
+import { mountBench } from './bench.js?v=a9fe62def5';
+import { mountWorkstation } from './workstation.js?v=aa04ce41c3';
+import { buildSession, parseSession, replaySession } from './session.js?v=1cb969d6fe';
+import { runTask } from './offload.js?v=fea0b42838';
+import { crop, cropZT, splitChannel, mergeChannels, reinterpretPages, project, backgroundPreview, BACKGROUND_METHODS, estimateSeconds } from './ops.js?v=6f50852205';
 import { renderComposite, histogram, autoRange, windowFromBC, bcFromWindow } from './display.js?v=62d025bec9';
 import { renderFigure } from './figure.js?v=e120c97f7a';
-import { writeTiff, provenanceJson } from './export.js?v=d660ddb481';
+import { writeTiff, provenanceJson } from './export.js?v=489f05db26';
 
 const $ = id => document.getElementById(id);
 const state = { original: null, current: null, versions: [], redo: [], compare: false, compareDisplay: null, display: [], z: 0, t: 0, zoom: null, cropping: false, sel: null, bgPreview: false, previewCache: null, listeners: [] };
@@ -30,7 +32,7 @@ export const studio = {
   zoomListeners: [],
   onZoom(fn) { this.zoomListeners.push(fn); },
   // Apply a recorded operation to the current image, with undo, history and status messages.
-  apply: (label, fn) => applyOp(label, fn),
+  apply: (label, fn, options) => applyOp(label, fn, options),
   // Run a heavy task from tasks.js in a Web Worker with a Cancel button. Resolves to the
   // result, or to null after a cancel or an error (the status line then says which).
   task: (label, op, args) => busy(label, signal => runTask(op, args, { signal }), { cancellable: true }),
@@ -91,7 +93,7 @@ async function busy(label, work, { cancellable = false } = {}) {
 
 function setStep(step) {
   document.querySelectorAll('#studioSteps li').forEach(li => {
-    const order = ['open', 'inspect', 'process', 'morph', 'foci', 'chromatin', 'organelles', 'tracking', 'view3d', 'export'];
+    const order = ['open', 'inspect', 'process', 'regions', 'morph', 'foci', 'chromatin', 'organelles', 'tracking', 'molecules', 'phenotype', 'spatial', 'view3d', 'batch', 'export'];
     li.classList.toggle('is-active', li.dataset.step === step);
     const at = order.indexOf(li.dataset.step); // tools outside the step order are never "done"
     li.classList.toggle('is-done', at >= 0 && at < order.indexOf(step));
@@ -243,6 +245,14 @@ new ResizeObserver(entries => {
   const width = Math.round(entries[0].contentRect.width);
   if (width && width !== lastWrapWidth) { lastWrapWidth = width; if (state.current && state.zoom == null) applyZoom(); }
 }).observe($('canvasWrap'));
+// Zoom by a factor and keep one place still: the pointer, or the middle of the viewer.
+function zoomBy(factor, at = null) {
+  const wrap = $('canvasWrap'), canvas = $('studioCanvas'), w = wrap.getBoundingClientRect(), x = at ? at.x - w.left : wrap.clientWidth / 2, y = at ? at.y - w.top : wrap.clientHeight / 2;
+  const a = canvas.getBoundingClientRect(), fx = (x + w.left - a.left) / a.width, fy = (y + w.top - a.top) / a.height;
+  state.zoom = Math.max(0.05, Math.min(32, currentScale() * factor)); applyZoom();
+  const b = canvas.getBoundingClientRect();
+  wrap.scrollLeft += b.left + fx * b.width - w.left - x; wrap.scrollTop += b.top + fy * b.height - w.top - y;
+}
 function applyZoom() {
   if (!state.current) return;
   const scale = currentScale(), canvas = $('studioCanvas'), v = viewStack();
@@ -467,6 +477,8 @@ function wire() {
   mountWorkstation(studio);
   mountLayers(studio);
   mountPalette(studio);
+  mountShell(studio);
+  mountBench(studio);
   // A TIFF dropped anywhere on the page opens, as on the drop area.
   const isFile = e => [...(e.dataTransfer?.types || [])].includes('Files');
   addEventListener('dragover', e => { if (isFile(e)) e.preventDefault(); });
@@ -484,8 +496,9 @@ function wire() {
   window.addEventListener('resize', () => { if (state.current) { applyZoom(); drawOverlay(); } });
   $('fitView').addEventListener('click', () => { state.zoom = null; applyZoom(); });
   $('zoomActual')?.addEventListener('click', () => { state.zoom = 1; applyZoom(); });
-  $('zoomIn').addEventListener('click', () => { state.zoom = Math.min(32, currentScale() * 1.5); applyZoom(); });
-  $('zoomOut').addEventListener('click', () => { state.zoom = Math.max(0.05, currentScale() / 1.5); applyZoom(); });
+  $('zoomIn').addEventListener('click', () => zoomBy(1.5));
+  $('zoomOut').addEventListener('click', () => zoomBy(1 / 1.5));
+  $('canvasWrap').addEventListener('wheel', e => { if (!(e.ctrlKey || e.metaKey) || !state.current) return; e.preventDefault(); zoomBy(Math.exp(-Math.max(-60, Math.min(60, e.deltaY)) / 150), { x: e.clientX, y: e.clientY }); }, { passive: false });
 
   const canvas = $('studioCanvas');
   canvas.addEventListener('mousemove', e => {
@@ -624,26 +637,43 @@ wire();
 setStep('open');
 document.documentElement.dataset.studio = SOFTWARE;
 // Morphology mounts first so that its objects can feed the foci panel.
-import('./morph-ui.js?v=9dcdd2ad0e').then(m => m.mount(studio, $('morphMount'))).catch(e => {
+import('./morph-ui.js?v=03ede560ae').then(m => m.mount(studio, $('morphMount'))).catch(e => {
   $('morphMount').innerHTML = '<p class="st-note">The morphology module could not be loaded. Reload the page to try again.</p>';
   console.error(e);
-}).finally(() => import('./foci-ui.js?v=dcf7753ebd').then(m => m.mount(studio, $('fociMount'))).catch(e => {
+}).finally(() => import('./foci-ui.js?v=51ac095759').then(m => m.mount(studio, $('fociMount'))).catch(e => {
   $('fociMount').innerHTML = '<p class="st-note">The foci module could not be loaded. Reload the page to try again.</p>';
   console.error(e);
 }));
-import('./chromatin-ui.js?v=237716b94c').then(m => m.mount(studio, $('chromatinMount'))).catch(e => {
+import('./chromatin-ui.js?v=731f8220d8').then(m => m.mount(studio, $('chromatinMount'))).catch(e => {
   $('chromatinMount').innerHTML = '<p class="st-note">The chromatin module could not be loaded. Reload the page to try again.</p>';
   console.error(e);
 });
-import('./organelle-ui.js?v=9cca4cf160').then(m => m.mount(studio, $('organelleMount'))).catch(e => {
+import('./organelle-ui.js?v=516b736357').then(m => m.mount(studio, $('organelleMount'))).catch(e => {
   $('organelleMount').innerHTML = '<p class="st-note">The organelle module could not be loaded. Reload the page to try again.</p>';
   console.error(e);
 });
-import('./track-ui.js?v=70f6419cb7').then(m => m.mount(studio, $('trackMount'))).catch(e => {
+import('./molecule-ui.js?v=515bbf9a7a').then(m => m.mount(studio, $('moleculeMount'))).catch(e => {
+  $('moleculeMount').innerHTML = '<p class="st-note">The single-molecule module could not be loaded. Reload the page to try again.</p>';
+  console.error(e);
+});
+import('./regions-ui.js?v=970dba2db4').then(m => m.mount(studio, $('regionMount'), $('qualityMount'))).catch(e => {
+  $('regionMount').innerHTML = '<p class="st-note">The region module could not be loaded. Reload the page to try again.</p>';
+  console.error(e);
+});
+import('./batch-ui.js?v=4bdd6c28c9').then(m => m.mount(studio, $('batchMount'))).catch(e => {
+  $('batchMount').innerHTML = '<p class="st-note">The batch module could not be loaded. Reload the page to try again.</p>';
+  console.error(e);
+});
+import('./extra-ui.js?v=073be51043').then(m => { m.mountAlign(studio); m.mountColoc(studio, $('colocMount')); m.mountTeach(studio, $('teachMount')); }).catch(console.error);
+import('./track-ui.js?v=5d13b76c46').then(m => m.mount(studio, $('trackMount'))).catch(e => {
   $('trackMount').innerHTML = '<p class="st-note">The tracking module could not be loaded. Reload the page to try again.</p>';
   console.error(e);
 });
-import('./view3d-ui.js?v=bfd1c87aa3').then(m => m.mount(studio, $('view3dMount'))).catch(e => {
+import('./pheno-ui.js?v=d032fb08bd').then(m => m.mountPhenotype(studio, $('phenoMount'), $('spatialMount'))).catch(e => {
+  for (const id of ['phenoMount', 'spatialMount']) $(id).innerHTML = '<p class="st-note">This module could not be loaded. Reload the page to try again.</p>';
+  console.error(e);
+});
+import('./view3d-ui.js?v=5c5090b6c5').then(m => m.mount(studio, $('view3dMount'))).catch(e => {
   $('view3dMount').innerHTML = '<p class="st-note">The 3-D module could not be loaded. Reload the page to try again.</p>';
   console.error(e);
 });

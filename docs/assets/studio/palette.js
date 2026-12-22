@@ -15,7 +15,7 @@ export function rank(query, items) {
 export function mountPalette(studio, doc = document) {
   const $ = id => doc.getElementById(id), dlg = $('paletteDialog'); if (!dlg) return;
   const input = $('paletteInput'), list = $('paletteList'); let items = [], at = 0;
-  const press = id => () => $(id)?.click();
+  const press = id => () => { const b = $(id), card = b?.closest('.ws-card'); if (card?.id) doc.dispatchEvent(new CustomEvent('studio-show-tool', { detail: card.id })); b?.click(); };
   const go = href => () => doc.querySelector(`#studioSteps a[href="${href}"]`)?.click();
   const B = (label, id, words = '', keys = '') => ({ label, words, keys, run: press(id), off: () => { const b = $(id); return !b || b.disabled || !!b.closest('[hidden]'); } });
   const L = (label, run, words = '', keys = '', need = () => !!studio.stack) => ({ label, words, keys, run, off: () => !need() });
@@ -27,7 +27,7 @@ export function mountPalette(studio, doc = document) {
     L('Labels: fill', () => studio.labelLayer.setTool('fill'), 'bucket', 'G'), L('Labels: undo last edit', () => studio.labelLayer.undo(), '', '', () => !!studio.labelLayer?.state.canUndo),
     B('Segment nuclei', 'morphRun', 'outline objects morphology'), B('Detect spots', 'fociRun', 'foci puncta'), B('Analyse chromatin', 'chRun', 'domains texture'), B('Build the 3-D view', 'v3Build', 'volume render'),
     B('Fit image to the viewer', 'fitView', 'zoom home', 'F'), B('Actual size', 'zoomActual', 'zoom 1:1', '1'), B('Zoom in', 'zoomIn', '', '+'), B('Zoom out', 'zoomOut', '', '-'), B('Full screen', 'viewFull', '', 'Shift F'),
-    B('Show or hide overlays', 'overlayToggle', 'outlines', 'O'), B('Select a crop area', 'cropMode', '', 'C'), B('Compare with the previous version', 'compareBtn', '', 'B'),
+    ...($('barInstall') && !$('barInstall').hidden ? [B('Install app', 'barInstall', 'offline desktop')] : []), B('Show or hide overlays', 'overlayToggle', 'outlines', 'O'), B('Image only', 'imageOnly', 'hide panels', 'I'), B('One tool or all tools', 'toolsMode', 'panels list'), B('Select a crop area', 'cropMode', '', 'C'), B('Compare with the previous version', 'compareBtn', '', 'B'),
     B('Play Z planes', 'zPlay', 'stop animate'), B('Play time points', 'tPlay', 'stop animate movie'),
     B('Undo image step', 'undoBtn', '', 'Ctrl Z'), B('Redo image step', 'redoBtn', '', 'Ctrl Shift Z'), B('Reset to the original image', 'resetBtn'),
     B('Save session', 'sessionSave', 'export steps'), B('Export objects table (CSV)', 'morphCsv', 'measurements'), B('Export label image (TIFF)', 'morphMask', 'mask'), B('Export current image (TIFF)', 'expTiff'), B('Export figure (PNG)', 'expFig', 'scale bar'), B('Export provenance (JSON)', 'expProv', 'history steps'),

@@ -3,13 +3,14 @@
 // their shape, correct them by hand and export the results.
 
 import { paintLine, fillAt } from './paint.js?v=8e370e8593';
-import { MODELS, checkServer, runServerModel } from './models.js?v=bc269f7737';
-import { segmentClassical, segment3d, measureObjects, measureObjects3d, deleteObject, mergeObjects, splitObject, relabel, SHAPE_DEFINITIONS } from './morphology.js?v=ca087d5b5f';
+import { MODELS, checkServer, runServerModel } from './models.js?v=b5a34e414f';
+import { addRing } from './cells.js?v=f6b2852f06';
+import { removeBorder, segmentClassical, segment3d, measureObjects, measureObjects3d, deleteObject, mergeObjects, splitObject, relabel, SHAPE_DEFINITIONS } from './morphology.js?v=ca087d5b5f';
 import { label } from './labels.js?v=069e3be880';
-import { readTiff } from './tiff.js?v=e6e2950350';
+import { readTiff } from './tiff.js?v=25e6e06082';
 import { getPlane, makeStack, SOFTWARE, StudioError, plural } from './stack.js?v=80ede77285';
-import { toCsv, writeTiff } from './export.js?v=d660ddb481';
-import { parseFilter, sortRows, toCsv as rowsToCsv } from './results-table.js?v=0e506f9d61';
+import { toCsv, writeTiff } from './export.js?v=489f05db26';
+import { parseFilter, sortRows, toCsv as rowsToCsv } from './results-table.js?v=776b9b9720';
 
 const html = String.raw;
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -31,6 +32,7 @@ export function mount(studio, root) {
             <label>Channel <select id="morphChannel"></select></label>
           </div>
           <p class="ws-muted" id="morphNote"></p>
+          <details class="st-details" id="ringBox"><summary>Also measure the cell around each nucleus</summary><p class="ws-muted">A ring just outside the nucleus stands in for the cytoplasm. The table gets its mean in every channel, and nucleus divided by ring.</p><div class="st-row"><label><input type="checkbox" id="ringOn"> Measure the ring</label><label>Ring width (px) <input id="ringWidth" type="number" min="1" max="60" value="5"></label><label>Gap to the nucleus (px) <input id="ringGap" type="number" min="0" max="20" value="1"></label></div></details>
           <div id="morphClassical">
             <div class="st-row">
               <label title="Gaussian blur before the threshold">Smoothing (px) <input id="morphSmooth" type="number" min="0" max="10" step="0.5" value="1"></label>
@@ -46,6 +48,7 @@ export function mount(studio, root) {
               <label>Min volume (voxels) <input id="morphMinVol" type="number" min="1" step="50" value="200"></label>
             </div>
           </div>
+          <div id="morphNet" hidden><div class="st-row"><label title="The network knows nuclei of about 10 to 60 pixels across. Larger ones are shrunk first">Nuclei are <select id="netShrink"><option value="1">up to 60 px across</option><option value="2">60 to 120 px across</option><option value="4">wider than 120 px</option></select></label><label>Min area (px) <input id="netMin" type="number" min="1" value="20"></label></div></div>
           <div id="morphServer" hidden>
             <p class="ws-muted" id="morphServerStatus">Checking the server.</p>
             <label class="st-consent"><input type="checkbox" id="morphConsent"> Send this one plane to the BioNuclei server for this run. Nothing else leaves this tab. The server deletes the upload after the run and this page deletes the job when it has the result.</label>
@@ -107,7 +110,7 @@ export function mount(studio, root) {
   async function showModel() {
     const m = model(), spec = opts.find(o => o.id === m);
     q('#morphNote').textContent = `${spec.kind[0].toUpperCase()}${spec.kind.slice(1)}. Runs: ${spec.runs}. ${spec.note}`;
-    q('#morphClassical').hidden = m !== 'classical';
+    q('#morphClassical').hidden = m !== 'classical'; q('#morphNet').hidden = m !== 'small-net';
     q('#morphServer').hidden = m !== 'bionuclei-unet';
     q('#morphFileRow').hidden = m !== 'file';
     q('#morphRun').hidden = m === 'file';
@@ -115,10 +118,15 @@ export function mount(studio, root) {
     if (m === 'bionuclei-unet') {
       q('#morphRun').disabled = true;
       q('#morphServerStatus').textContent = 'Checking whether the trained model is loaded on the server. No image is sent for this check.';
-      st.server = await checkServer();
+      // The free server sleeps when idle. Say so while it wakes, so the wait does not look like a fault.
+      const t0 = Date.now(), wait = setInterval(() => {
+        const sec = Math.round((Date.now() - t0) / 1000);
+        if (sec >= 3) q('#morphServerStatus').textContent = `Checking the server. It sleeps when idle and is waking up: ${sec} s, usually under a minute. No image is sent for this check.`;
+      }, 1000);
+      try { st.server = await checkServer(); } finally { clearInterval(wait); }
       q('#morphServerStatus').textContent = st.server.available
-        ? `The trained model is loaded on the server. Uploads up to ${Math.round(st.server.maxUploadBytes / 2 ** 20)} MiB. Input retention: ${st.server.inputRetention}. Results kept at most ${st.server.retentionHours} h.`
-        : st.server.reason;
+        ? `The trained model is loaded on the server. A run usually takes about a minute. Uploads up to ${Math.round(st.server.maxUploadBytes / 2 ** 20)} MiB. Input retention: ${st.server.inputRetention}. Results kept at most ${st.server.retentionHours} h.`
+        : `${st.server.reason} Choose another method and then this one to check again, or use the classical method now.`;
       // Another method may have been chosen while the server was waking: leave its button alone.
       if (model() === m) q('#morphRun').disabled = !st.server.available;
     } else q('#morphRun').disabled = false;
@@ -132,6 +140,7 @@ export function mount(studio, root) {
       st.rows = measureObjects3d(st.labels, st.count, s.width, s.height, s.calibration);
     } else {
       st.rows = measureObjects(st.labels, st.count, s.width, s.height, { planes: s.channels.map((_, c) => planeOf(c)), channelNames: s.channels.map(ch => ch.name), calibration: s.calibration });
+      st.ring = q('#ringOn').checked ? addRing(st.rows, st.labels, s.width, s.height, s.channels.map((_, c) => planeOf(c)), s.channels.map(ch => ch.name), { width: Math.max(1, num('#ringWidth', 5)), gap: Math.max(0, num('#ringGap', 1)) }) : null;
       studio.setObjects({ labels: st.labels, count: st.count, width: s.width, height: s.height, source: st.source, image: s.source?.name || null });
     }
     render(); studio.redraw();
@@ -159,6 +168,12 @@ export function mount(studio, root) {
         const r = relabel(out.labels);
         finish({ labels: r.labels, count: r.count, parameters: { ...out.parameters, channel: c } }, 'the trained BioNuclei model (server)');
       } catch (e) { studio.message(e.message, 'error'); } finally { q('#morphRun').disabled = false; q('#morphConsent').checked = false; }
+      return;
+    }
+    if (m === 'small-net') {
+      const k = +q('#netShrink').value, out = await studio.task('Outlining with the small network…', 'segmentSmall', [planeOf(c), s.width, s.height, { minArea: num('#netMin', 20), shrink: k }]);
+      if (out && st.netBorder) { Object.assign(out, removeBorder(out.labels, s.width, s.height)); out.parameters.edge_objects_dropped = true; } st.netBorder = false;
+      if (out) finish({ ...out, parameters: { ...out.parameters, channel: c } }, 'the small network in this page (experiment E11)');
       return;
     }
     // Runs in a Web Worker with a Cancel button. null means cancelled or failed, and the status line says which.
@@ -345,7 +360,7 @@ export function mount(studio, root) {
     if (studio.clickOwner !== 'morph' || !st.labels || st.is3d) return;
     const { x, y } = studio.canvasToImage(ev), id = st.labels[Math.floor(y) * studio.stack.width + Math.floor(x)] || null;
     if (st.merging && id && st.selected && id !== st.selected) { const a = st.selected; edit('merge', () => mergeObjects(st.labels, a, id), { objects: [a, id] }); return; }
-    st.selected = id; st.merging = false; render(); studio.redraw();
+    st.selected = id; st.merging = false; render(); studio.redraw(); studio.phenotype?.redraw();
   }
 
   studio.overlays.push(ctx => {
@@ -354,9 +369,12 @@ export function mount(studio, root) {
     const L = st.is3d ? st.labels[Math.min(studio.z, st.labels.length - 1)] : st.labels, w = s.width, h = s.height;
     if (!L || L.length !== w * h) return;
     if (st.showOutlines) {
-      const img = ctx.createImageData(w, h), d = img.data;
+      const img = ctx.createImageData(w, h), d = img.data, ring = st.ring?.length === L.length ? st.ring : null;
       for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-        const i = y * w + x, l = L[i]; if (!l) continue;
+        const i = y * w + x, l = L[i];
+        if (!l) { // the outer edge of the ring, faint
+          const q = ring && ring[i]; if (q && [i - 1, i + 1, i - w, i + w].some(j => ring[j] !== q && L[j] !== q)) { d[i * 4] = d[i * 4 + 1] = d[i * 4 + 2] = 255; d[i * 4 + 3] = 110; } continue;
+        }
         if (st.filled || x === 0 || y === 0 || x === w - 1 || y === h - 1 || L[i - 1] !== l || L[i + 1] !== l || L[i - w] !== l || L[i + w] !== l) {
           const sel = l === st.selected, hue = (l * 137.508) % 360, k = 1 - Math.abs(((hue / 60) % 2) - 1);
           const [r, g, b] = sel ? [255, 255, 255] : hue < 60 ? [255, 255 * k, 80] : hue < 120 ? [255 * k, 255, 80] : hue < 180 ? [80, 255, 255 * k] : hue < 240 ? [80, 255 * k, 255] : hue < 300 ? [255 * k, 80, 255] : [255, 80, 255 * k];
@@ -414,7 +432,7 @@ export function mount(studio, root) {
     get result() { return st.labels && !st.stale && !st.is3d ? { count: st.count, rows: st.rows, shown: st.shownRows.length, filter: st.filter, source: st.source, parameters: st.params, edits: st.edits.length, channel: st.at.channel } : null; },
     async run({ model: m = 'classical', channel = null, minArea = null, excludeBorder = null, consent = false } = {}) {
       q('#morphModel').value = m; if (channel != null) q('#morphChannel').value = String(channel);
-      if (minArea != null) q('#morphMinArea').value = String(minArea);
+      if (minArea != null) q(m === 'small-net' ? '#netMin' : '#morphMinArea').value = String(minArea); st.netBorder = m === 'small-net' && excludeBorder === true;
       if (excludeBorder != null) q('#morphBorder').checked = excludeBorder;
       q('#morph3d').checked = false;
       await showModel();
@@ -425,12 +443,14 @@ export function mount(studio, root) {
       const before = st.labels; await run();
       return st.labels !== before ? this.result : null;
     },
+    select(id) { st.selected = id; st.merging = false; render(); studio.redraw(); studio.phenotype?.redraw(); },
     filter(text) { q('#morphFilter').value = text; st.filter = text; render(); return { shown: st.shownRows.length, of: st.rows.length, error: q('#morphFilterErr').textContent }; },
     save(shownOnly) { q(shownOnly ? '#morphCsvShown' : '#morphCsv').click(); },
   };
 
   // ---------- wiring ----------
   q('#morphModel').addEventListener('change', showModel);
+  for (const id of ['#ringOn', '#ringWidth', '#ringGap']) q(id).addEventListener('change', () => { if (st.labels && !st.is3d && !st.stale) measure(); });
   q('#morphRun').addEventListener('click', run);
   q('#morphFile').addEventListener('change', e => { const f = e.target.files[0]; if (f) loadFile(f); e.target.value = ''; });
   q('#morphShowOutlines').addEventListener('change', e => { st.showOutlines = e.target.checked; studio.redraw(); });
@@ -451,7 +471,7 @@ export function mount(studio, root) {
       if (st.sortKey === k) st.sortDir = st.sortDir === 'asc' ? 'desc' : 'asc'; else { st.sortKey = k; st.sortDir = 'asc'; }
       render(); q(`#morphTable button[data-sort="${k}"]`)?.focus(); return;
     }
-    const tr = e.target.closest('tr[data-id]'); if (!tr || st.is3d) return; st.selected = +tr.dataset.id; render(); studio.redraw();
+    const tr = e.target.closest('tr[data-id]'); if (!tr || st.is3d) return; st.selected = +tr.dataset.id; render(); studio.redraw(); studio.phenotype?.redraw();
   });
   q('#morphFilter').addEventListener('input', e => { st.filter = e.target.value; render(); });
   q('#morphCols').addEventListener('change', e => { const k = e.target.dataset.col; if (!k) return; if (e.target.checked) st.hidden.delete(k); else st.hidden.add(k); render(); });

@@ -10,8 +10,8 @@ import { analyseMitochondria, mitoDynamics, analyseCristae, cristaeDynamics, MIT
 import { analyseER, analyseGolgi, ER_DEFINITIONS, GOLGI_DEFINITIONS } from './ergolgi.js?v=4bad9847cc';
 import { analyseCytoskeleton, CYTO_PRESETS, CYTO_DEFINITIONS } from './cytoskeleton.js?v=2c4db7b4ae';
 import { getPlane, SOFTWARE, plural } from './stack.js?v=80ede77285';
-import { readTiff } from './tiff.js?v=e6e2950350';
-import { toCsv } from './export.js?v=d660ddb481';
+import { readTiff } from './tiff.js?v=25e6e06082';
+import { toCsv } from './export.js?v=489f05db26';
 
 const html = String.raw;
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);

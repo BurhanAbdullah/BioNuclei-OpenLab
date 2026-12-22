@@ -18,6 +18,8 @@ Every compute-heavy step, measured on CPU. A number appears here only after it w
 | Lab server load test, 1000 users open the Lab at once | 3000 requests (health, algorithm list, guest session), one address per user | all 3000 answered 200 in 9.6 s, p95 3.8 s | 1049 MB server peak, includes PyTorch and 2 running analyses | 1 uvicorn process, load generator on the same 2 cores | Linux, 2-core Xeon, 7 GB, `scripts/load_test_lab.py` | 15 Dec 2026 |
 | Lab server load test, 1000 simultaneous uploads | BBBC039 sample (0.7 MB) each, production limits | 8 accepted and completed in 37 s, 992 refused with 429 and Retry-After within 8.3 s, health p95 138 ms, 0 failures | 1049 MB (2417 MB before the upload gate) | same | same | 15 Dec 2026 |
 | Lab server load test, 200 simultaneous large uploads | 3200 × 3200 uint16 (19 MB) each | 4 accepted, 196 refused at once, health p95 9 ms; each accepted analysis about 2 to 4 min | 1367 MB with 2 analyses running | same | same | 15 Dec 2026 |
+| Lab server load test after Studio 2.0, 1000 simultaneous uploads | BBBC039 sample each, production limits | 8 accepted and completed in 28.5 s, the rest refused with 429 and Retry-After, health p95 123 ms, 0 failures | 1056 MB | 1 uvicorn process, load generator on the same 2 cores | Linux, 2 cores, 8 GB, `scripts/load_test_lab.py` | 17 Dec 2026 |
+| Single molecules on a real recording | 300 frames of 640 x 424, 166,718 spots | 106.5 s | not measured | 1 Node process | Linux, 2 cores, 8 GB, `scripts/validate_molecules_real.py` | 17 Dec 2026 |
 | Studio nucleus tracking, in the page | Synthetic time-lapse, 320 × 240, 24 frames, 14 to 18 nuclei | 3.8 s | not measured | 1 worker (Chrome) | Linux, 2-core test machine | 16 Dec 2026 |
 | BioMCP workflow, segmentation step | BBBC039 sample, 696 × 520, trained model | 3.6 s | not measured | CPU, default threads | same | 16 Dec 2026 |
 
@@ -32,8 +34,16 @@ python -m pip install -e .
 bionuclei predict --input sample.tif --checkpoint bionuclei_bbbc039.pt --output out/
 ```
 
+## Studio spatial statistics
+
+Node on 2 CPU cores, 1 thread, 2048 x 2048 field, 60 px neighbour distance, 500 shuffles of four classes: 500 nuclei 0.02 s, 5,000 nuclei 0.23 s, 20,000 nuclei 5.2 s (525,963 pairs). The page waits while it runs.
+
+## E11, the small network in the page
+
+Training: 402 images, 30 epochs, 2 CPU cores, 2 threads, 12.6 minutes (about 22 s an epoch), peak memory 2.2 GB. Running it in Node on 1 thread: median 1.0 s for a test image (256 x 256 to 520 x 696).
+
 ## Not yet measured
 
 - Seconds per 2-D image at 1024² and 2048² on the reference laptop.
 - Any 3-D model step (M4). The Studio's classical 3-D organelle steps are measured above.
-- Training minutes per epoch (no training run in this programme so far).
+- Training minutes per epoch of the larger released model.

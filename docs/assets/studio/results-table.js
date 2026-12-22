@@ -47,6 +47,6 @@ export function sortRows(rows, key, dir = 'asc') {
 }
 
 export function toCsv(rows, columns) {
-  const cell = v => { if (v == null) return ''; const s = String(v); return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
+  const cell = v => { if (v == null) return ''; const s = String(v); return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
   return [columns.map(([k]) => cell(k)).join(','), ...rows.map(r => columns.map(([k]) => cell(r[k])).join(','))].join('\n') + '\n';
 }

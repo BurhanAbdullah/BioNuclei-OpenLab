@@ -1,0 +1,302 @@
+{
+  "what": "Image Studio's own JavaScript on random inputs, against independent references",
+  "seed": 20261216,
+  "cases": 23600,
+  "agree": 23600,
+  "exact": {
+    "shape": {
+      "cases": 400,
+      "agree": 400,
+      "reference": "scikit-image and NumPy",
+      "seconds": 2.5,
+      "failures": []
+    },
+    "components": {
+      "cases": 1000,
+      "agree": 1000,
+      "reference": "SciPy",
+      "seconds": 0.4,
+      "failures": []
+    },
+    "filters": {
+      "cases": 1000,
+      "agree": 1000,
+      "reference": "SciPy",
+      "seconds": 0.9,
+      "failures": []
+    },
+    "distance": {
+      "cases": 1000,
+      "agree": 1000,
+      "reference": "SciPy",
+      "seconds": 0.8,
+      "failures": []
+    },
+    "opening": {
+      "cases": 500,
+      "agree": 500,
+      "reference": "SciPy",
+      "seconds": 0.3,
+      "failures": []
+    },
+    "texture": {
+      "cases": 500,
+      "agree": 500,
+      "reference": "scikit-image",
+      "seconds": 0.3,
+      "failures": []
+    },
+    "groups": {
+      "cases": 1500,
+      "agree": 1500,
+      "reference": "SciPy",
+      "seconds": 1.9,
+      "failures": []
+    },
+    "tiff": {
+      "cases": 1500,
+      "agree": 1500,
+      "reference": "tifffile, read and written back",
+      "seconds": 2.2,
+      "failures": []
+    },
+    "damaged": {
+      "cases": 3000,
+      "agree": 3000,
+      "reference": "opens with the right size, or refuses with a reason",
+      "seconds": 2.3,
+      "failures": []
+    },
+    "table": {
+      "cases": 1000,
+      "agree": 1000,
+      "reference": "Python csv",
+      "seconds": 0.3,
+      "failures": []
+    },
+    "sentences": {
+      "cases": 4000,
+      "agree": 4000,
+      "reference": "assistant rules: no crash, no unasked upload",
+      "seconds": 0.5,
+      "failures": []
+    },
+    "spatial": {
+      "cases": 1000,
+      "agree": 1000,
+      "reference": "SciPy",
+      "seconds": 1.4,
+      "failures": []
+    },
+    "gates": {
+      "cases": 1000,
+      "agree": 1000,
+      "reference": "NumPy",
+      "seconds": 0.2,
+      "failures": []
+    },
+    "region": {
+      "cases": 1500,
+      "agree": 1500,
+      "reference": "NumPy and SciPy",
+      "seconds": 1.1,
+      "failures": []
+    },
+    "quality": {
+      "cases": 600,
+      "agree": 600,
+      "reference": "NumPy and SciPy",
+      "seconds": 0.5,
+      "failures": []
+    },
+    "spot_fit": {
+      "cases": 600,
+      "agree": 600,
+      "reference": "SciPy least_squares",
+      "seconds": 1.2,
+      "failures": []
+    },
+    "covariance": {
+      "cases": 1000,
+      "agree": 1000,
+      "reference": "NumPy",
+      "seconds": 0.4,
+      "failures": []
+    },
+    "ring": {
+      "cases": 600,
+      "agree": 600,
+      "reference": "scikit-image expand_labels",
+      "seconds": 1.7,
+      "failures": []
+    },
+    "alignment": {
+      "cases": 600,
+      "agree": 600,
+      "reference": "NumPy, SciPy, and known shifts",
+      "seconds": 23.4,
+      "failures": []
+    },
+    "overlap": {
+      "cases": 1000,
+      "agree": 1000,
+      "reference": "SciPy, scikit-image and NumPy",
+      "seconds": 1.8,
+      "failures": []
+    },
+    "populations": {
+      "cases": 300,
+      "agree": 300,
+      "reference": "known mixtures: never split one, find two",
+      "seconds": 7.8,
+      "failures": []
+    }
+  },
+  "measured_on_synthetic_images": {
+    "pixel_classifier": {
+      "images": 40,
+      "accuracy": {
+        "p5": 0.8788,
+        "median": 0.95,
+        "p95": 0.9857
+      },
+      "scikit_learn_accuracy": {
+        "p5": 0.8736,
+        "median": 0.9513,
+        "p95": 0.9856
+      },
+      "difference": {
+        "p5": -0.016,
+        "median": 0.0009,
+        "p95": 0.0121
+      }
+    },
+    "nuclei_apart": {
+      "images": 400,
+      "f1_iou50": {
+        "p5": 0.8889,
+        "median": 1.0,
+        "p95": 1.0
+      },
+      "count_error": {
+        "p5": 0.0,
+        "median": 0.0,
+        "p95": 0.1111
+      }
+    },
+    "nuclei_touching": {
+      "images": 400,
+      "f1_iou50": {
+        "p5": 0.9121,
+        "median": 1.0,
+        "p95": 1.0
+      },
+      "count_error": {
+        "p5": 0.0,
+        "median": 0.0,
+        "p95": 0.1053
+      }
+    },
+    "foci": {
+      "images": 400,
+      "f1": {
+        "p5": 0.9615,
+        "median": 0.9898,
+        "p95": 1.0
+      },
+      "recall": {
+        "p5": 0.9286,
+        "median": 0.98,
+        "p95": 1.0
+      },
+      "precision": {
+        "p5": 1.0,
+        "median": 1.0,
+        "p95": 1.0
+      }
+    },
+    "molecules_slow": {
+      "images": 30,
+      "D_over_truth": {
+        "p5": 0.9453,
+        "median": 1.0307,
+        "p95": 1.2044
+      },
+      "recall": {
+        "p5": 0.9557,
+        "median": 0.9969,
+        "p95": 1.0
+      },
+      "precision": {
+        "p5": 0.9874,
+        "median": 0.999,
+        "p95": 1.0
+      },
+      "median_error_um": {
+        "p5": 0.0062,
+        "median": 0.0065,
+        "p95": 0.0071
+      }
+    },
+    "molecules_fast": {
+      "images": 30,
+      "D_over_truth": {
+        "p5": 0.8587,
+        "median": 0.9657,
+        "p95": 1.0741
+      },
+      "recall": {
+        "p5": 0.966,
+        "median": 0.9885,
+        "p95": 0.9971
+      },
+      "precision": {
+        "p5": 0.9957,
+        "median": 0.999,
+        "p95": 1.0
+      },
+      "median_error_um": {
+        "p5": 0.0063,
+        "median": 0.0066,
+        "p95": 0.0068
+      }
+    },
+    "molecules_blurred": {
+      "images": 30,
+      "D_over_truth": {
+        "p5": 0.9185,
+        "median": 0.9749,
+        "p95": 1.056
+      },
+      "recall": {
+        "p5": 0.9643,
+        "median": 0.9906,
+        "p95": 1.0
+      },
+      "precision": {
+        "p5": 0.9973,
+        "median": 1.0,
+        "p95": 1.0
+      },
+      "median_error_um": {
+        "p5": 0.0072,
+        "median": 0.0078,
+        "p95": 0.0082
+      }
+    }
+  },
+  "limits": [
+    "Inputs are random or drawn, not real microscopy.",
+    "Agreement with SciPy or scikit-image shows the arithmetic is right, not that a measurement is biologically valid.",
+    "Accuracy figures describe these synthetic images only."
+  ],
+  "versions": {
+    "python": "3.13.18",
+    "numpy": "2.5.3",
+    "scipy": "1.18.1",
+    "scikit-image": "0.26.0",
+    "tifffile": "2026.9.20",
+    "node": "v22.23.5"
+  },
+  "seconds": 192
+}

@@ -3,7 +3,7 @@
 // runs on the main thread, with the same code.
 
 import { StudioError } from './stack.js?v=80ede77285';
-import { TASKS } from './tasks.js?v=0f21db558f';
+import { TASKS } from './tasks.js?v=a0b9ed6701';
 
 export class CancelledError extends Error {
   constructor() { super('Cancelled. Nothing was changed.'); this.name = 'CancelledError'; }
@@ -20,7 +20,7 @@ export async function runTask(op, args, { signal } = {}) {
     return TASKS[op](...args);
   }
   return new Promise((resolve, reject) => {
-    const worker = new Worker(new URL('./worker.js?v=05752017ea', import.meta.url), { type: 'module' });
+    const worker = new Worker(new URL('./worker.js?v=6243f6abde', import.meta.url), { type: 'module' });
     const stop = () => { worker.terminate(); signal?.removeEventListener('abort', onAbort); };
     const onAbort = () => { stop(); reject(new CancelledError()); };
     signal?.addEventListener('abort', onAbort, { once: true });

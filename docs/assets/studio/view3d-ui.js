@@ -507,7 +507,7 @@ export function mount(studio, root) {
   async function convert(kind) {
     const s = studio.stack; if (!s) return;
     const n = s.planes.length, C = s.sizeC, say = t => { const m = q('.v3-convmsg'); if (m) m.textContent = t; };
-    const { reinterpretPages } = await import('./ops.js?v=773b21e56b');
+    const { reinterpretPages } = await import('./ops.js?v=6f50852205');
     let sizes;
     if (kind === 't2z') sizes = { sizeC: C, sizeZ: s.sizeT * s.sizeZ, sizeT: 1 };
     else if (kind === 'c2z') sizes = { sizeC: 1, sizeZ: C * s.sizeZ, sizeT: 1 };

@@ -22,7 +22,7 @@ test('Node has no Worker, so tasks run inline', () => {
 });
 
 test('every task in the table is reachable through runTask', () => {
-  assert.deepEqual(Object.keys(TASKS).sort(), ['detect', 'detect3d', 'segment3d', 'segmentClassical', 'subtractBackground']);
+  assert.deepEqual(Object.keys(TASKS).sort(), ['align', 'classifyPixels', 'detect', 'detect3d', 'localiseFrames', 'segment3d', 'segmentClassical', 'segmentSmall', 'subtractBackground']);
 });
 
 test('inline background subtraction equals the direct call, pixel for pixel', async () => {

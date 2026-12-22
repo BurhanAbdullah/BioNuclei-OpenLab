@@ -222,6 +222,7 @@ table{width:100%;border-collapse:collapse;font-size:var(--fs-sm);background:#fff
 th,td{padding:10px 12px;text-align:left;vertical-align:top;border-bottom:1px solid var(--rule)}
 th{color:var(--ink);font-weight:600;border-bottom:2px solid var(--ink);white-space:nowrap}
 tbody tr:hover td{background:#fafbfc}
+html[data-theme="dark"] tbody tr:hover td{background:#ffffff0d}
 .table-wrap,.biomcp-table-wrap{overflow-x:auto;border:1px solid var(--rule);border-radius:var(--radius-md)}
 .table-wrap table th:first-child,.table-wrap table td:first-child{padding-left:var(--space-4)}
 .biomcp-table{width:100%}
@@ -419,7 +420,9 @@ body .site-hero::before,body .site-hero::after{display:none}
 .offline-main h1{margin:24px 0 8px}
 .site-nav .nav-install{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.5);border-radius:999px;padding:6px 14px;font:inherit;font-size:var(--fs-sm);cursor:pointer}
 .site-nav .nav-install:hover,.site-nav .nav-install:focus-visible{background:rgba(255,255,255,.1);border-color:#fff}
-.site-nav .nav-install[hidden]{display:none}
+[data-install-app][hidden],[data-install-row][hidden]{display:none!important}
+.site-nav .nav-install{white-space:nowrap}
+@media(max-width:480px){.site-nav .nav-install{padding:5px 10px}.site-nav .brand{flex:none}}
 .install-app{margin:var(--space-6) 0;padding:var(--space-5) var(--space-6);border-radius:12px;background:#f6ebef}
 .install-app h2{margin-top:0}
 .install-app ul{margin:0;padding-left:1.2em}
@@ -484,3 +487,11 @@ main.page>.section.alt{padding-inline:clamp(20px,4vw,64px);border:1px solid var(
 /* Section heads inside a panel (Lab progress): one column, so heading and text never share a cell. */
 body.ws .section-head{display:block}
 body.ws .section-head>*{margin:0 0 6px}
+
+/* A box that follows cards, a table or a figure never touches it. */
+:is(.grid,.flow,.facts,.agents,.outputs,.page-grid,.guide-scroll,.table-scroll,.biomcp-grid,.biomcp-flow,.biomcp-architecture,.notice,.note,.howto-clip,.lab-howto)+:is(.note,.notice,.card,.cta,.boundary,.section-cta,.grid,.biomcp-grid,.biomcp-highlight,.guide-steps,.lab-grid,p){margin-top:20px}
+.hero h1+p{margin-top:14px}
+.metric{margin-top:8px}
+.biomcp-flow{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
+.guide-table td:first-child b{white-space:nowrap}
+section.section>.wrap>.note:last-child,main>.wrap>.note:last-child{margin-bottom:8px}

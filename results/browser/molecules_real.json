@@ -1,0 +1,56 @@
+{
+ "recording": {
+  "name": "bulk_water, trackpy-examples",
+  "url": "https://github.com/soft-matter/trackpy-examples",
+  "licence": "BSD-3-Clause or CC BY 3.0",
+  "frames": 300,
+  "size": [
+   424,
+   640
+  ],
+  "sha256_of_frames": "570661e7cdc42973396817767d6d8950f47eea1049ae43630105caf22a8ba0a3"
+ },
+ "settings": {
+  "pixel_um": 0.3508771929824561,
+  "frames_per_second": 24,
+  "spot_width_px": 4.7,
+  "spot_width_source": "median fitted width on the first frame",
+  "trackpy_window_px": 11,
+  "furthest_jump_px": 5,
+  "dark_frames": 3,
+  "source": "the recording's own walkthrough notebook, except the spot width"
+ },
+ "expected_um2_per_s": {
+  "20 C": 0.4288,
+  "22 C": 0.453,
+  "25 C": 0.4907
+ },
+ "studio": {
+  "frames": 300,
+  "localisations": 166718,
+  "per_frame": 555.7266666666667,
+  "median_precision": 0.03129249964825537,
+  "tracks": 2951,
+  "tracks_used": 1954,
+  "jumps": 160176,
+  "diffusion_coefficient": 0.392605972581339,
+  "step_repeat": 0.08039632860241994,
+  "localisation_error": 0,
+  "msd_exponent": 1.208192995646672,
+  "populations": 2,
+  "slow_share": 0.5268773733271129,
+  "slow_diffusion_coefficient": 0.04420053461275172,
+  "fast_diffusion_coefficient": 0.573386598717613
+ },
+ "studio_warnings": [
+  "Steps tend to repeat earlier steps, which free diffusion does not do. Drift, directed motion or compressed video can cause this. Do not trust the two populations, and record without compression."
+ ],
+ "studio_spots_per_frame": 555.7266666666667,
+ "trackpy_spots_per_frame": 611.7133333333334,
+ "trackpy_um2_per_s": {
+  "trackpy": 0.4524638806272683,
+  "trackpy, drift removed": 0.4115183156461893
+ },
+ "trackpy_version": "0.7",
+ "studio_seconds": 106.5
+}

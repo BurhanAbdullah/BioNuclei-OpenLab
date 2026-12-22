@@ -8,18 +8,27 @@ export const STEPS = {
   foci: { title: 'Find spots', tool: 'Foci', compute: true },
   chromatin: { title: 'Measure chromatin domains', tool: 'Chromatin', compute: true },
   track: { title: 'Track nuclei through time', tool: 'Tracking', compute: true },
+  molecules: { title: 'Track single molecules', tool: 'Molecules', compute: true },
+  spatial: { title: 'Measure how the nuclei are spread out', tool: 'Spatial', compute: true },
+  align: { title: 'Align', tool: 'Preprocess', compute: true },
+  coloc: { title: 'Measure colocalisation', tool: 'Channels', compute: true },
   filter: { title: 'Filter the table', tool: 'Segmentation', reason: '' },
   save: { title: 'Save the table', tool: 'Segmentation', reason: 'Downloads a CSV file to this computer.' },
   results: { title: 'Read the current results', tool: 'Segmentation', reason: 'Reads results that are already on this page.' },
 };
-export const EXAMPLES = ['Count the nuclei and measure them', 'Count spots in each nucleus', 'Is the image saturated?', 'Show nuclei larger than 800 px', 'Track the nuclei over time', 'Save the table'];
-export const HELP = 'I can check the image, outline and measure nuclei, count spots in each nucleus, measure chromatin, track nuclei in a time-lapse, filter the table and save it. Try "count the nuclei and measure them".';
+export const EXAMPLES = ['Count the nuclei and measure them', 'Count spots in each nucleus', 'Is the image saturated?', 'Show nuclei larger than 800 px', 'Track the nuclei over time', 'Track single molecules', 'Save the table'];
+export const HELP = 'I can check the image, outline and measure nuclei, count spots in each nucleus, measure chromatin, track nuclei or single molecules in a time-lapse, filter the table and save it. Try "count the nuclei and measure them".';
 
 const NUCLEAR = /dapi|hoechst|nuc|h2b|draq/i;
 const RX = {
   spots: /\b(foci|puncta|punctate|spots?|dots|smfish|rnafish|fish)\b|h2ax|53bp1/i,
   chromatin: /\b(chromatin|heterochromatin|euchromatin|texture|dna domains?|domains)\b/i,
   track: /\b(track\w*|lineages?|divi(de|des|ding|sions?)|mitos[ie]s|migrat\w*|over time|time.?lapse|how fast|speed)\b/i,
+  molecules: /\b(single.?(molecules?|particles?)|spt|smt|molecul\w*|diffusion( coefficient)?|diffus\w*|brownian|trajector(y|ies))\b/i,
+  spatial: /\b(spatial\w*|cluster\w*|neighbou?rs?|nearest|spacing|spread out|how far apart)\b/i,
+  align: /\b(align\w*|regist(er|ers|ered|ration)|drift\w*|stabili[sz]\w*)\b/i,
+  coloc: /\b(co-?locali[sz]\w*|overlap\w*|pearson|manders)\b/i,
+  small: /\b(small|page|offline|local|browser)\b[^.;]{0,20}\bnetwork\b|\bnetwork\b[^.;]{0,20}\b(in (this|the) page|offline)\b/i,
   quality: /\b(inspect\w*|metadata|pixel size|calibrat\w*|dimensions?|bit depth|saturat\w*|(over|under).?expos\w*|bright(ness)?|intensity range|image quality|check (the|this|my) image|what is (this|the) image)\b/i,
   nuclei: /\b(segment\w*|outlin\w*|count\w*|how many|nucle(us|i|ar)|masks?|measur\w*|morpholog\w*|sizes?|shapes?|areas?|circularity|cells?|detect|find|analy[sz]e)\b/i,
   rerun: /\b(segment\w*|outline|re-?count|count|again|re-?run|measure|find|detect|analy[sz]e)\b/i,
@@ -29,9 +38,9 @@ const RX = {
   local: /\b(do not|don'?t|without|never|no)\b[^.,;]{0,30}\b(upload\w*|send\w*|server)\b/i,
   edge: /\b(exclud\w*|drop|ignor\w*|remov\w*|without|skip)\b[^.;]{0,40}\b(edges?|borders?)\b/i,
   elsewhere: [
-    [/\b(mitochondri\w*|lysosom\w*|golgi|organelles?|cytoskelet\w*|actin|tubulin|microtubul\w*|cristae|endoplasmic)\b/i, 'I do not run the organelle tools. Open Organelles in the left rail, switch on what your image shows and pick its channel.'],
-    [/\b(3.?d|volumes?|z.?stack)\b/i, 'I work on the plane you see. For volumes, use 3-D and time in the left rail.'],
-    [/\b(crop\w*|subtract\w*|background|projection|denois\w*)\b/i, 'I do not change the image. Use Preprocess in the left rail first, then ask again.'],
+    [/\b(mitochondri\w*|lysosom\w*|golgi|organelles?|cytoskelet\w*|actin|tubulin|microtubul\w*|cristae|endoplasmic)\b/i, 'I do not run the organelle tools. Open Organelles in the toolbar, switch on what your image shows and pick its channel.'],
+    [/\b(3.?d|volumes?|z.?stack)\b/i, 'I work on the plane you see. For volumes, use 3-D and time in the toolbar.'],
+    [/\b(crop\w*|subtract\w*|background|projection|denois\w*)\b/i, 'I do not change the image. Use Preprocess in the toolbar first, then ask again.'],
     [/\b(ground.?truth|accura\w*|dice|iou)\b/i, 'Scoring against your own labels needs the local runtime, in the panel below.'],
     [/\b(in focus|out of focus|blurr?y|sharpness)\b/i, 'Studio does not measure focus. Look at the edges of the nuclei at 100% zoom.'],
     [/\b(cancer\w*|diagnos\w*|patients?|disease|malignan\w*|apopto\w*|cell cycle)\b/i, 'I report measurements. I do not diagnose or name a biological state. This software is for research, not for clinical use.'],
@@ -64,29 +73,42 @@ export function filterFrom(text) {
 export function planRequest(text, ctx) {
   const ask = String(text || '').trim(), notes = [], steps = [];
   const add = (id, args = {}, reason = null) => steps.push({ id, ...STEPS[id], reason: reason ?? STEPS[id].reason ?? '', args });
-  const want = Object.fromEntries(['spots', 'chromatin', 'track', 'quality', 'nuclei', 'ask', 'save', 'rerun'].map(k => [k, RX[k].test(ask)]));
+  const want = Object.fromEntries(['spots', 'chromatin', 'track', 'molecules', 'spatial', 'align', 'coloc', 'quality', 'nuclei', 'ask', 'save', 'rerun'].map(k => [k, RX[k].test(ask)]));
   const elsewhere = RX.elsewhere.filter(([r]) => r.test(ask)).map(([, t]) => t);
   const ch = channelFrom(ask, ctx.channels), filter = filterFrom(ask), one = ctx.channels.length === 1;
   if (ch.missing) return { steps: [], notes: [`This image has ${ctx.channels.length} channel${one ? '' : 's'}, so there is no channel ${ch.missing}.`] };
-  const onlyElsewhere = elsewhere.length && !/\b(nucle(us|i|ar)|cells?)\b/i.test(ask) && !want.spots && !want.chromatin && !want.track;
+  const onlyElsewhere = elsewhere.length && !/\b(nucle(us|i|ar)|cells?)\b/i.test(ask) && !want.spots && !want.chromatin && !want.track && !want.molecules && !want.spatial && !want.align && !want.coloc;
   if (onlyElsewhere) return { steps: [], notes: elsewhere };
   notes.push(...elsewhere);
 
   const nuclearNamed = ctx.channels.findIndex(n => NUCLEAR.test(n || '')), nuclear = nuclearNamed >= 0 ? nuclearNamed : 0;
-  const asked = RX.trained.test(ask), keepLocal = RX.local.test(ask), trained = (asked || ctx.model === 'bionuclei-unet') && !keepLocal;
+  const asked = RX.trained.test(ask), keepLocal = RX.local.test(ask), small = !keepLocal && RX.small.test(ask) || ctx.model === 'small-net', trained = !small && (asked || ctx.model === 'bionuclei-unet') && !keepLocal;
   if (keepLocal && asked) notes.push('In this page the trained model needs an upload, so this plan uses the classical method. To run the trained model without one, connect the local runtime below.');
   const minArea = ask.match(/\b(?:min(?:imum)?\.?\s*(?:object\s*)?(?:area|size)|(?:ignore|drop|skip)\b[^.;\d]{0,40}(?:smaller|less|under|below)[^.;\d]{0,12})\s*(?:of\s*)?(\d+)/i);
-  const segment = (channel, why) => add('nuclei', { channel, ...(trained ? { model: 'bionuclei-unet' } : {}), ...(minArea ? { minArea: +minArea[1] } : {}), ...(RX.edge.test(ask) ? { excludeBorder: true } : {}) }, why);
+  const segment = (channel, why) => add('nuclei', { channel, ...(trained ? { model: 'bionuclei-unet' } : small ? { model: 'small-net' } : {}), ...(minArea ? { minArea: +minArea[1] } : {}), ...(RX.edge.test(ask) ? { excludeBorder: true } : {}) }, why);
   const tableFilter = minArea ? null : filter;
   if (tableFilter?.includes('area_um2') && !ctx.pixelSize) return { steps: [], notes: [...notes, 'This file has no pixel size, so I cannot filter in µm². Give the size in pixels, such as "larger than 800 px".'] };
 
+  if (want.align) {
+    const time = ctx.sizeT > 1 && (one || /\b(drift|time|movie|frames?|stabili)/i.test(ask)); if (one && ctx.sizeT < 2) return { steps, notes: [...notes, 'Aligning needs two channels or a time-lapse, and this image has neither.'] };
+    add('align', { what: time ? 'time' : 'channels' }, time ? 'Moves every time point onto the first. The step can be undone.' : 'Moves every channel onto the nuclear one. The step can be undone.'); if (!want.coloc && !want.spots && !want.nuclei && !want.spatial) return { steps, notes };
+  }
+  if (want.coloc) {
+    if (one) return { steps, notes: [...notes, 'Colocalisation needs two channels, and this image has one.'] };
+    add('coloc', {}, 'Pearson, Manders and a shuffled control, for the two channels chosen in the Channels panel.'); if (!want.spots && !/\b(segment|outline|count)\b/i.test(ask)) return { steps, notes };
+  }
+  if (want.molecules) {
+    if (ctx.sizeT > 1) { add('molecules', { ...(ch.index != null ? { channel: ch.index } : {}) }, `Finds bright spots in all ${ctx.sizeT} frames, links them and estimates diffusion, with the settings of the Molecules panel.`); if (!ctx.pixelSize) notes.push('This file has no pixel size, so diffusion will be in pixels unless you type it in the Molecules panel.'); return { steps, notes }; }
+    return { steps, notes: [...notes, 'Single molecules need a time-lapse, and this image has one time point. To see how it works, open Molecules and try the simulated movie.'] };
+  }
   if (want.track) {
     if (ctx.sizeT > 1) { add('track', { ...(ch.index != null ? { channel: ch.index } : {}) }, `Outlines the nuclei in all ${ctx.sizeT} time points and links them.`); return { steps, notes }; }
-    notes.push('Tracking needs a time-lapse, and this image has one time point. To see how it works, open Tracking in the left rail and try the synthetic time-lapse.');
+    notes.push('Tracking needs a time-lapse, and this image has one time point. To see how it works, open Tracking in the toolbar and try the synthetic time-lapse.');
     if (!/\bcount|segment|outline|measure\b/i.test(ask)) return { steps, notes };
   }
+  if (want.spatial && ctx.nuclei && !want.spots && !want.chromatin && !want.rerun) { add('spatial', {}, 'Distances, neighbours and the Clark-Evans ratio of the outlined nuclei.'); return { steps, notes }; }
   // A question about results that are already here is answered from them. Nothing is run again.
-  const work = want.spots || want.chromatin;
+  const work = want.spots || want.chromatin || want.spatial;
   if (ctx.nuclei && !work && !want.quality && !minArea && !asked && !RX.edge.test(ask)) {
     if (tableFilter || want.save || (want.ask && !/\b(again|re-?run|re-?count|segment\w*|outline)\b/i.test(ask) && !/^\s*(count|measure|find|detect)\b/i.test(ask))) {
       if (tableFilter) add('filter', { filter: tableFilter }, `Keeps the rows where ${tableFilter}. Nothing is deleted.`);
@@ -107,7 +129,7 @@ export function planRequest(text, ctx) {
   const nucleiAgain = !ctx.nuclei || !work || minArea || asked || RX.edge.test(ask);
   if (nucleiAgain) segment(!work && ch.index != null ? ch.index : nuclear, trained
     ? 'Sends this one plane to the BioNuclei server, where the trained model outlines the nuclei. The server deletes the upload after the run.'
-    : 'Classical threshold and watershed, in this page. Not machine learning.');
+    : small ? 'A small network trained on open images, in this page. Nothing is uploaded.' : 'Classical threshold and watershed, in this page. Not machine learning.');
   if (want.spots) {
     const size = ask.match(/\b(?:spots?|foci|puncta|diameter|size)\b[^.;\d]{0,20}(\d+(?:[.,]\d+)?)\s*(px|pixels?)\b/i), sens = ask.match(/\bsensitivity\s*(?:of|=|:)?\s*(\d+(?:[.,]\d+)?)/i);
     add('foci', { channel: spotChannel, ...(size ? { diameter: number(size[1]) } : {}), ...(sens ? { sensitivity: number(sens[1]) } : {}) }, `Looks for bright spots in channel ${spotChannel + 1} and counts them in each nucleus.`);
@@ -115,6 +137,7 @@ export function planRequest(text, ctx) {
     else if (spotChannel === nuclear) notes.push('The spots and the nuclei are read from the same channel. Name another channel if the spots are elsewhere.');
   }
   if (want.chromatin) add('chromatin', { channel: ch.index ?? nuclear }, `Finds bright domains inside each nucleus, in channel ${(ch.index ?? nuclear) + 1}.`);
+  if (want.spatial) add('spatial', {}, 'Distances, neighbours and the Clark-Evans ratio of the outlined nuclei.');
   if (tableFilter) add('filter', { filter: tableFilter }, `Keeps the rows where ${tableFilter}. Nothing is deleted.`);
   if (want.save) add('save', { shown: !!tableFilter });
   return { steps, notes };
@@ -123,20 +146,21 @@ export function planRequest(text, ctx) {
 // ---------- agentic mode ----------
 // One approval covers the goal. The agent then picks tools, checks the nuclei result and may correct a
 // setting once. It uses the same steps as above, never uploads, and every decision is logged.
-export const AGENT_LIMITS = { steps: 8, corrections: 1 };
+export const AGENT_LIMITS = { steps: 10, corrections: 1 };
 
 export function agentPlan(text, ctx) {
   const all = /\b(everything|full analysis|complete analysis|all (the )?(tools|steps|measurements|analys[ei]s))\b|^\s*anal[iy][sz]e( (this|the|my) image)?[.!]?\s*$/i.test(text);
-  const plan = planRequest(all ? 'segment the nuclei' : text, { ...ctx, model: null });
+  const plan = planRequest(all ? 'segment the nuclei' : text, { ...ctx, model: ctx.model === 'small-net' ? 'small-net' : null });
   const notes = [...plan.notes];
-  let steps = plan.steps.map(s => (s.args.model ? { ...s, args: { ...s.args, model: undefined }, reason: 'Classical threshold and watershed, in this page. Not machine learning.' } : s));
-  if (ctx.model === 'bionuclei-unet' || plan.steps.some(s => s.args.model)) notes.push('The agent never uploads, so it uses the classical method. To use the trained model, switch to AI-assisted.');
+  let steps = plan.steps.map(s => (s.args.model === 'bionuclei-unet' ? { ...s, args: { ...s.args, model: undefined }, reason: 'Classical threshold and watershed, in this page. Not machine learning.' } : s));
+  if (ctx.model === 'bionuclei-unet' || plan.steps.some(s => s.args.model === 'bionuclei-unet')) notes.push('The agent never uploads, so it uses the classical method. To use the trained model, switch to AI-assisted.');
   if (all) {
     const nuclear = steps.find(s => s.id === 'nuclei')?.args.channel ?? 0, other = ctx.channels.findIndex((_, i) => i !== nuclear);
     const add = (id, args, reason) => steps.push({ id, ...STEPS[id], args, reason });
     if (other >= 0) add('foci', { channel: other }, `Channel ${other + 1} is not the nuclear stain, so it looks for spots there.`);
     else notes.push('It skips spot counting, because this image has only the nuclear channel.');
     add('chromatin', { channel: nuclear }, `Finds bright domains inside each nucleus, in channel ${nuclear + 1}.`);
+    add('spatial', {}, 'Describes how the nuclei are spread out.'); if (other >= 0) add('coloc', {}, 'This image has more than one channel, so it compares two of them.');
     if (ctx.sizeT > 1) add('track', {}, `This is a time-lapse with ${ctx.sizeT} time points, so it follows the nuclei.`);
     else notes.push('It skips tracking, because there is one time point.');
   }
@@ -169,7 +193,7 @@ export function imageFacts(plane, dtype) {
 // results: { inspect, nuclei, foci, chromatin, track, filter, save }, each as its tool returned it.
 export function summarise(results, ctx) {
   const observations = [], flags = [], o = (text, source) => observations.push({ text, source }), w = (text, action, source) => flags.push({ text, action, source });
-  const { inspect: im, nuclei: nu, foci: fo, chromatin: cr, track: tr } = results;
+  const { inspect: im, nuclei: nu, foci: fo, chromatin: cr, track: tr, molecules: mo, spatial: sp, align: al, coloc: co } = results;
   if (im) {
     o(`Image is ${ctx.width} × ${ctx.height} px, ${ctx.dtype}. Values run from ${f(im.min)} to ${f(im.max)}, mean ${f(im.mean)}.`, 'this plane');
     if (im.min === im.max) w('Every pixel has the same value, so there is nothing to measure.', 'Check the channel and the plane.', 'this plane');
@@ -213,6 +237,17 @@ export function summarise(results, ctx) {
     if (u.division_candidates) w(`${n(u.division_candidates, 'division candidate')}, from size and position.`, 'Confirm each one by eye. It is not proof of mitosis.', 'Tracking, Summary');
     if (u.tracks > 1.5 * Math.max(u.nuclei_first_frame, u.nuclei_last_frame)) w('There are many more tracks than nuclei, so tracks are probably broken.', 'Raise the furthest move per frame, or check the outlines.', 'Tracking, Summary');
     if (ctx.synthetic) w('This is a synthetic time-lapse, drawn by code.', 'Do not report these numbers as data.', 'image details');
+  }
+  if (al) o(`Aligned ${al.what === 'time' ? 'the time points' : 'the channels'}. Largest shift ${f(al.largest)} px.`, 'Preprocess, history');
+  if (co) { o(`${co.channel_a} and ${co.channel_b}: Pearson ${f(co.pearson)}, Manders M1 ${f(co.m1)} and M2 ${f(co.m2)}. After shuffling, Pearson is ${f(co.shuffled_mean)}.`, 'Channels, Colocalisation'); w('Overlap of signal is not binding.', 'Measure controls with one label each, and subtract the background.', 'Colocalisation'); }
+  if (sp) { o(`Median distance to the nearest nucleus ${f(sp.median_nearest)} ${sp.unit}. Clark-Evans ratio ${f(sp.clark_evans)}.`, 'Spatial'); w('Nuclei cannot overlap, so a crowded field reads above 1 without any pattern.', 'Compare several fields and replicates.', 'Spatial'); }
+  if (mo) {
+    const u = mo.summary, l = mo.units.px ? 'µm' : 'px', D = `${l}²/${mo.units.dt ? 's' : 'frame'}`;
+    o(`${n(u.localisations, 'position')} in ${u.frames} frames, linked into ${n(u.tracks, 'track')}. ${u.tracks_used} were long enough to measure.`, 'Molecules, Summary');
+    o(`Diffusion coefficient ${f(u.diffusion_coefficient)} ${D}.${u.populations === 2 ? ` Two populations fit better than one: ${f(100 * u.slow_share)}% of jumps at ${f(u.slow_diffusion_coefficient)} and the rest at ${f(u.fast_diffusion_coefficient)} ${D}.` : ''}`, 'Molecules, Summary');
+    for (const t of mo.warnings) w(t, 'Change the setting in Molecules and run it again.', 'Molecules');
+    w('A spot is not proof of one molecule, and two populations are not proof of two states.', 'Use labelling and bleaching controls.', 'Molecules');
+    if (ctx.synthetic) w('This is a simulated movie, drawn by code.', 'Do not report these numbers as data.', 'image details');
   }
   if (results.filter) o(`${results.filter.shown} of ${results.filter.of} rows match ${results.filter.text}.`, 'Segmentation table');
   if (results.save) o(`Saved ${results.save}.`, 'your downloads folder');
