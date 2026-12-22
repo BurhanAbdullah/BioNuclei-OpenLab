@@ -1,0 +1,22 @@
+title: Image Analysis Studio
+description: Two workspaces for fluorescence microscopy. Studio 1.x runs in your browser. Studio 2.0 adds an assistant, and can run the trained model on your own computer.
+
+<section class="intro"><div class="wrap"><h1>Image Analysis Studio</h1><p class="lead">One workstation, two editions. Both open the same files, keep the same history and export the same tables. Choose by where you want the trained model to run.</p>
+<div class="acts"><a class="btn" href="../bionuclei-studio.html">Open Studio 1.x</a><a class="btn alt" href="../bionuclei-studio2.html">Open Studio 2.0</a></div></div></section>
+<section class="sec" style="padding-top:0;border:0"><div class="wrap"><figure class="scope"><img src="../assets/v2/studio.webp" width="1440" height="860" alt="Image Studio with layers on the left, the image in the middle and analysis tools on the right"></figure></div></section>
+<section class="sec"><div class="wrap"><div class="head"><h2>Which edition?</h2></div><div class="tw"><table><thead><tr><th scope="col"></th><th scope="col">Studio 1.x {{available}}</th><th scope="col">Studio 2.0 {{experimental}}</th></tr></thead><tbody>
+<tr><th scope="row">Install</th><td>Nothing</td><td>Nothing. The local runtime is optional</td></tr>
+<tr><th scope="row">Trained nuclei model</th><td>On our server, after you agree to send one plane</td><td>The same, or on your computer with the runtime</td></tr>
+<tr><th scope="row">Assistant</th><td>No</td><td>Ask in words, approve each plan. Nothing to install</td></tr>
+<tr><th scope="row">BioMCP tools</th><td>No</td><td>Six, with the runtime. You approve the ones that compute</td></tr>
+<tr><th scope="row">Everything else</th><td colspan="2">The same. If the runtime is off, Studio 2.0 works like 1.x.</td></tr></tbody></table></div></div></section>
+<section class="sec"><div class="wrap"><div class="head"><h2>From image to result</h2></div><div class="cards">
+<div class="card"><h3>See it {{available}}</h3><p>TIFF, ImageJ and OME-TIFF stacks with channels, Z and time. Every channel is a layer with its own colour, contrast and opacity. Display settings never change pixel values.</p></div>
+<div class="card"><h3>Outline it {{available}}</h3><p>A classical method in the browser, the trained model, or your own label image.</p></div>
+<div class="card"><h3>Correct it {{available}}</h3><p>Paint, erase, fill, merge and split. Measurements update after each stroke, and each edit is recorded.</p></div>
+<div class="card"><h3>Measure shape {{experimental}}</h3><p>Area, perimeter, circularity, solidity, axes and neighbours, in µm when the file records a pixel size. Formulas match scikit-image.</p></div>
+<div class="card"><h3>Measure fluorescence {{experimental}}</h3><p>Foci per nucleus, chromatin domains and texture, and organelles. Intensities stay in detector units.</p></div>
+<div class="card"><h3>Export it {{available}}</h3><p>Tables, label images, figures with a scale bar, and a JSON record of every step with checksums.</p></div></div></div></section>
+<section class="sec"><div class="wrap two"><figure class="scope"><video controls muted playsinline preload="none" width="1280" height="760" poster="../assets/video/v2-manual-labels.jpg" aria-describedby="vCorr"><source src="../assets/video/v2-manual-labels.mp4" type="video/mp4"><track kind="captions" src="../assets/video/v2-manual-labels.en.vtt" srclang="en" label="English"></video></figure>
+<div class="stack"><h2>Correct what the computer got wrong</h2><p class="lead" id="vCorr">Layers sit beside the image. Pick one, then paint round a missed nucleus, fill it, erase debris and undo a stroke.</p><p>Press <code>Ctrl K</code> to find any command by name.</p></div></div></section>
+<section class="sec"><div class="wrap"><div class="head"><h2>Not here yet</h2></div><ul class="list"><li>Live images from a microscope. Studio opens saved files.</li><li>Nikon ND2 in Studio. The Lab reads it.</li><li>Cellpose and StarDist are listed in Studio but not installed.</li><li>OME-Zarr and whole-slide images.</li></ul></div></section>
