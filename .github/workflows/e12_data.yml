@@ -1,4 +1,4 @@
-name: E12 data, read the lineage files only
+name: E12 tracking, data, train and score
 
 # Reads only the small lineage files of a CC BY 4.0 tracking archive (Zenodo 6460303) with HTTP range
 # requests; the 26 GB of images are never downloaded. CPU only. Runs on a push of its files, or by hand.
@@ -6,6 +6,9 @@ on:
   push:
     paths:
       - 'scripts/fetch_e12_tracks.py'
+      - 'scripts/run_e12.py'
+      - 'src/bionuclei/tracking/**'
+      - 'configs/tracking/e12.json'
       - '.github/workflows/e12_data.yml'
   workflow_dispatch:
 
@@ -15,39 +18,29 @@ permissions:
 jobs:
   data:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 240
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: '3.11'
+      - name: Install CPU PyTorch and dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install numpy scipy
+          python -c "import torch; assert not torch.cuda.is_available(); print(torch.__version__)"
+          nproc; free -m
       - name: Read the archive's listing and its small files
         run: python scripts/fetch_e12_tracks.py --to data/e12
-      - name: Show what was found
-        if: always()
-        run: |
-          python - <<'PY'
-          import json, collections
-          d = json.load(open('data/e12/listing.json'))
-          m = d['members']
-          print(d['archive_bytes'], 'bytes,', len(m), 'members')
-          kinds = collections.Counter()
-          for x in m:
-              parts = x['name'].split('/')
-              kinds[(parts[1] if len(parts) > 1 else '', '/'.join(p for p in parts[2:-1] if not p.startswith('t')) or '-', x['name'].rsplit('.', 1)[-1] if '.' in parts[-1] else 'noext')] += 1
-          for k, n in sorted(kinds.items()): print(n, k)
-          big = sorted((x for x in m if x['bytes'] > 200e6), key=lambda x: x['name'])[:6]
-          for x in big: print('big', x['bytes'], x['name'])
-          PY
-          echo '--- README'; cat data/e12/README.md
-          echo '--- non-nucleus small files'; find data/e12/tracks -type f ! -name 't*-nuclei' | head -20
-          for f in $(find data/e12/tracks -type f ! -name 't*-nuclei' | head -5); do echo "== $f"; head -c 600 "$f"; echo; done
-          for s in s1 s2 s3; do d=data/e12/tracks/mskcc-confocal/mskcc_confocal_$s/tracks/nuclei; echo "== $s: $(ls $d | wc -l) files, $(ls $d | sort | head -1) to $(ls $d | sort | tail -1)"; done
-          f=data/e12/tracks/mskcc-confocal/mskcc_confocal_s1/tracks/nuclei
-          echo "== head t100"; head -5 $f/t100-nuclei; echo "== head t101"; head -5 $f/t101-nuclei; echo "== lines t100 $(wc -l < $f/t100-nuclei)"
+      - name: E12, tune on s2, train on s1, score once on s3
+        run: set -o pipefail; /usr/bin/time -v python scripts/run_e12.py data/e12/tracks/mskcc-confocal --out results/tracking/E12 2>&1 | tee e12_run.log
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: e12-lineages
-          path: data/e12
+          name: e12-results
+          path: |
+            results/tracking/E12
+            e12_run.log
+            data/e12/listing.json
           retention-days: 90
