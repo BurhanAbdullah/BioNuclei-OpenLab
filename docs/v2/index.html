@@ -29,7 +29,7 @@
 <section class="sec"><div class="wrap"><div class="head"><h2>Three tools that work alone or together</h2></div>
 <article class="prod"><div><h3>Studio 1.x <span class="tag is-ok">Available</span></h3><p>The microscopy workstation in your browser. Open a TIFF or OME-TIFF stack, adjust channels, outline nuclei or paint them by hand, and measure. Nothing to install and nothing uploaded.</p><div class="acts"><a class="btn" href="../bionuclei-studio.html">Open Studio 1.x</a><a class="btn alt" href="studio.html">What it does</a></div></div>
 <figure class="scope"><img src="../assets/v2/studio-crop.webp" width="1520" height="940" loading="lazy" alt="The layers panel beside outlined nuclei in Image Studio"></figure></article>
-<article class="prod"><div><h3>Studio 2.0 <span class="tag is-exp">Experimental</span></h3><p>The same workstation with an assistant. Ask in words, approve the plan and read a summary. Nothing to install. To run the trained model on your own computer, add the BioMCP runtime.</p><div class="acts"><a class="btn" href="../bionuclei-studio2.html">Open Studio 2.0</a><a class="btn alt" href="ai.html">How the assistant works</a></div></div>
+<article class="prod"><div><h3>Studio 2.0 <span class="tag is-ok">Available</span></h3><p>The same workstation with an assistant. Ask in words, approve the plan and read a summary. Nothing to install. To run the trained model on your own computer, add the BioMCP runtime.</p><div class="acts"><a class="btn" href="../bionuclei-studio2.html">Open Studio 2.0</a><a class="btn alt" href="ai.html">How the assistant works</a></div></div>
 <figure class="scope"><img src="../assets/v2/assistant-crop.webp" width="1480" height="916" loading="lazy" alt="Studio 2.0 after an approved run, with 131 outlined nuclei and the assistant's summary"></figure></article>
 <article class="prod"><div><h3>BioMCP <span class="tag is-exp">Experimental</span></h3><p>The connection layer. It gives scientific programs one typed interface, so an assistant or a script can find them, call them with checked inputs and keep the record. It also works without BioNuclei.</p><div class="acts"><a class="btn" href="biomcp.html">Explore BioMCP</a><a class="btn alt" href="https://github.com/BurhanAbdullah/BioMCP">Source code</a></div></div>
 <figure><pre tabindex="0"><code>$ bionuclei-runtime
@@ -43,15 +43,17 @@ load_result_summary       read
 read_provenance           read</code></pre><figcaption>The six BioMCP tools that Studio 2.0 can call.</figcaption></figure></article>
 </div></section>
 
-<section class="sec"><div class="wrap"><div class="head"><h2>What you can do today</h2><p>Each capability carries its real status. Experimental means it runs and is tested, but not yet on annotated real images.</p></div>
+<section class="sec"><div class="wrap"><div class="head"><h2>What you can do today</h2><p>Each capability carries its real status. Experimental means it runs and is tested, but its evidence on real images is still small. Tested means it is checked against independent references or answers written in advance.</p></div>
 <div class="tw" tabindex="0" role="region" aria-label="Capabilities"><table><thead><tr><th scope="col">Capability</th><th scope="col">Where</th><th scope="col">Status</th></tr></thead><tbody>
 <tr><th scope="row">Find and measure nuclei with the trained model</th><td>Lab, Studio 2.0</td><td><span class="tag is-ok">Available</span> Scored on two public datasets</td></tr>
 <tr><th scope="row">Open multichannel, Z and time stacks, adjust and export</th><td>Studio</td><td><span class="tag is-ok">Available</span></td></tr>
 <tr><th scope="row">Paint, erase, merge and split outlines by hand</th><td>Studio</td><td><span class="tag is-ok">Available</span></td></tr>
-<tr><th scope="row">Foci, chromatin, organelles</th><td>Studio</td><td><span class="tag is-exp">Experimental</span> Synthetic images only</td></tr>
-<tr><th scope="row">Track nuclei and divisions in a time-lapse</th><td>Studio, <a href="track.html">Temporal workspace</a></td><td><span class="tag is-exp">Experimental</span> Synthetic images only</td></tr>
-<tr><th scope="row">Ask in words, approve, get a sourced summary</th><td>Studio 2.0</td><td><span class="tag is-exp">Experimental</span></td></tr>
-<tr><th scope="row">Live microscope input, learned 3-D model</th><td></td><td><span class="tag is-plan">Planned</span></td></tr>
+<tr><th scope="row">Foci</th><td>Studio</td><td><span class="tag is-exp">Experimental</span> Synthetic images, and a dose response on 20 real gamma-H2AX images</td></tr>
+<tr><th scope="row">Chromatin, organelles</th><td>Studio</td><td><span class="tag is-exp">Experimental</span> Synthetic images only</td></tr>
+<tr><th scope="row">Track nuclei and divisions in a time-lapse</th><td>Studio, <a href="track.html">Temporal workspace</a></td><td><span class="tag is-exp">Experimental</span> Synthetic movies, and 20 frames of a real HeLa movie against human tracks</td></tr>
+<tr><th scope="row">Track nuclei live, from the folder your microscope software saves into</th><td>Studio</td><td><span class="tag is-exp">Experimental</span> Replay of a real HeLa movie. Not yet run beside a microscope</td></tr>
+<tr><th scope="row">Ask in words, approve, get a sourced summary</th><td>Studio 2.0</td><td><span class="tag is-ok">Tested</span> Right plan for 47 of 48 requests written in advance. The analyses it runs keep their own status</td></tr>
+<tr><th scope="row">Direct microscope control, learned 3-D model</th><td></td><td><span class="tag is-plan">Planned</span></td></tr>
 </tbody></table></div></div></section>
 
 <section class="sec"><div class="wrap two top-al"><div class="stack"><h2>Scores, including the weak ones</h2><p class="lead">The trained model does well on images like its training set and clearly worse on varied ones. We publish both.</p><p><a href="validation.html">See every benchmark and how it was run</a></p></div>
@@ -70,7 +72,7 @@ read_provenance           read</code></pre><figcaption>The six BioMCP tools that
 <div><b>Project</b><a href="https://github.com/BurhanAbdullah/BioNuclei-OpenLab">GitHub</a><a href="../team.html">People</a><a href="https://github.com/BurhanAbdullah/BioNuclei-OpenLab/blob/main/docs/LIMITATIONS.md">Limitations</a><a href="https://github.com/BurhanAbdullah/BioNuclei-OpenLab/blob/main/SECURITY.md">Security</a><a href="https://github.com/BurhanAbdullah/BioNuclei-OpenLab/blob/main/docs/LICENSES_AND_THIRD_PARTY.md">Licences</a></div>
 </div></footer>
 <script src="../assets/vendor/pako_inflate-1.0.11.min.js?v=2ca27e9a8d"></script>
-<script src="../assets/vendor/UTIF-3.1.0.js?v=e3e76115f4"></script>
-<script type="module" src="../assets/v2/try.js?v=65b4987f8a"></script>
+<script src="../assets/vendor/UTIF-3.1.0.js?v=77017a6c82"></script>
+<script type="module" src="../assets/v2/try.js?v=30b273a854"></script>
 </body>
 </html>

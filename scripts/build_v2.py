@@ -30,7 +30,7 @@ CSP = ("default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline';
        "font-src 'self'; connect-src 'self'; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'")
 IMPORT = re.compile(r"""((?:\bfrom\s*|\bimport\s*\(\s*)['"])(\.{1,2}/[\w./-]+\.js)(?:\?v=[0-9a-f]+)?(['"])""")
 LINK = re.compile(r'((?:href|src)=")(\.\./assets/[\w./-]+\.(?:css|js))(?:\?v=[0-9a-f]+)?(")')
-TAGS = {"available": ("ok", "Available"), "experimental": ("exp", "Experimental"), "planned": ("plan", "Planned"), "external": ("ext", "External")}
+TAGS = {"available": ("ok", "Available"), "experimental": ("exp", "Experimental"), "planned": ("plan", "Planned"), "tested": ("ok", "Tested"), "external": ("ext", "External")}
 
 
 def fp(path: Path) -> str:
