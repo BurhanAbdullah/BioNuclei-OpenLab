@@ -4,9 +4,9 @@
   "note": "Synthetic time-lapses of ellipses with noise, drawn by code, with known tracks and divisions. These numbers describe behaviour on synthetic images only. They are not a validation on real microscopy data. Scenarios named Hard are included because the method partly or wholly fails on them.",
   "method": "classical segmentation (Gaussian, Otsu, watershed), centroid linking by minimum-cost assignment, division candidates from size and position",
   "match_radius_px": 8,
-  "generated": "2026-12-16T10:53:26.547Z",
+  "generated": "2026-12-22T06:25:05.732Z",
   "node": "v22.23.5",
-  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
   "threads": 1,
   "seeds": [
     1,
@@ -29,7 +29,7 @@
       "divisions_true": 20,
       "divisions_found": 20,
       "divisions_correct": 20,
-      "ms_per_frame": 28.7
+      "ms_per_frame": 41.5
     },
     {
       "name": "Dense",
@@ -50,7 +50,7 @@
       "divisions_true": 30,
       "divisions_found": 30,
       "divisions_correct": 30,
-      "ms_per_frame": 35.9
+      "ms_per_frame": 49.5
     },
     {
       "name": "Fast (moves about half a nucleus per frame)",
@@ -68,7 +68,7 @@
       "divisions_true": 20,
       "divisions_found": 20,
       "divisions_correct": 20,
-      "ms_per_frame": 22.3
+      "ms_per_frame": 31.1
     },
     {
       "name": "Low signal",
@@ -86,7 +86,7 @@
       "divisions_true": 20,
       "divisions_found": 20,
       "divisions_correct": 20,
-      "ms_per_frame": 23.5
+      "ms_per_frame": 32.7
     },
     {
       "name": "Hard: nuclei touch and overlap",
@@ -107,7 +107,7 @@
       "divisions_true": 30,
       "divisions_found": 32,
       "divisions_correct": 17,
-      "ms_per_frame": 28.7
+      "ms_per_frame": 40.5
     },
     {
       "name": "Hard: moves more than its own diameter per frame",
@@ -125,7 +125,7 @@
       "divisions_true": 20,
       "divisions_found": 22,
       "divisions_correct": 13,
-      "ms_per_frame": 22.9
+      "ms_per_frame": 35.9
     },
     {
       "name": "Hard: very low signal",
@@ -143,7 +143,7 @@
       "divisions_true": 20,
       "divisions_found": 732,
       "divisions_correct": 3,
-      "ms_per_frame": 44.3
+      "ms_per_frame": 66.9
     }
   ]
 }

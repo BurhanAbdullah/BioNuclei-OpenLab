@@ -176,4 +176,9 @@ def test_damaged_tiffs_found_in_the_million_case_run_no_longer_hang(studio, case
     """A damaged rows-per-strip tag made the decoder loop for minutes, and a page claiming 182 samples per
     pixel was unpacked (660 MB) before being refused. Each case must now finish within the usual time limit."""
     family = list(v.EXACT).index("damaged")
-    v.EXACT["damaged"][0](studio, np.random.default_rng([20261216, family, case]))
+    try:
+        v.EXACT["damaged"][0](studio, np.random.default_rng([20261216, family, case]))
+    except KeyError as error:  # the case writes its file with LZW or PackBits, which tifffile needs imagecodecs for
+        if "imagecodecs" not in str(error):
+            raise
+        pytest.skip("this case needs the optional imagecodecs package to write its file")
