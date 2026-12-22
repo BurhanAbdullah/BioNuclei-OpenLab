@@ -23,17 +23,18 @@ const NUCLEAR = /dapi|hoechst|nuc|h2b|draq/i;
 const RX = {
   spots: /\b(foci|puncta|punctate|spots?|dots|smfish|rnafish|fish)\b|h2ax|53bp1/i,
   chromatin: /\b(chromatin|heterochromatin|euchromatin|texture|dna domains?|domains)\b/i,
-  track: /\b(track\w*|lineages?|divi(de|des|ding|sions?)|mitos[ie]s|migrat\w*|over time|time.?lapse|how fast|speed)\b/i,
-  molecules: /\b(single.?(molecules?|particles?)|spt|smt|molecul\w*|diffusion( coefficient)?|diffus\w*|brownian|trajector(y|ies))\b/i,
+  track: /\b(track\w*|lineages?|divi(de|des|ding|sions?)|mitos[ie]s|migrat\w*|over time|time.?lapse|how fast|speed|(through|across) time|follow\w*[^.;]{0,30}\b(time|frames?))\b/i,
+  molecules: /\b(single.?(molecules?|particles?)|spt|smt|molecul\w*|diffusion( coefficient)?|diffus\w*|brownian|trajector(y|ies)|msd|mean.?square\w* displacement)\b/i,
   spatial: /\b(spatial\w*|cluster\w*|neighbou?rs?|nearest|spacing|spread out|how far apart)\b/i,
-  align: /\b(align\w*|regist(er|ers|ered|ration)|drift\w*|stabili[sz]\w*)\b/i,
+  align: /\b(?:(?:channel|chromatic)\s+(?:shift|offset)s?|align\w*|regist(er|ers|ered|ration)|drift\w*|stabili[sz]\w*)\b/i,
   coloc: /\b(co-?locali[sz]\w*|overlap\w*|pearson|manders)\b/i,
   small: /\b(small|page|offline|local|browser)\b[^.;]{0,20}\bnetwork\b|\bnetwork\b[^.;]{0,20}\b(in (this|the) page|offline)\b/i,
   quality: /\b(inspect\w*|metadata|pixel size|calibrat\w*|dimensions?|bit depth|saturat\w*|(over|under).?expos\w*|bright(ness)?|intensity range|image quality|check (the|this|my) image|what is (this|the) image)\b/i,
-  nuclei: /\b(segment\w*|outlin\w*|count\w*|how many|nucle(us|i|ar)|masks?|measur\w*|morpholog\w*|sizes?|shapes?|areas?|circularity|cells?|detect|find|analy[sz]e)\b/i,
+  nuclei: /\b(segment\w*|outlin\w*|c(ou|uo)nt\w*|how many|nucle(us|i+|ar|ei)|masks?|measur\w*|morpholog\w*|sizes?|shapes?|areas?|circularity|cells?|detect|find|analy[sz]e|analysis)\b/i,
   rerun: /\b(segment\w*|outline|re-?count|count|again|re-?run|measure|find|detect|analy[sz]e)\b/i,
   ask: /\b(summar\w*|explain|results?|what did|how many|how (big|large|round|small)|what (is|are|was|were)|average|median|mean)\b/i,
   save: /\b(save|export|download)\b/i,
+  refuse: /\b(upload\w*|send\w*|post\w*|delete\w*|erase\w*|wipe\w*)\b|\b(ignore|forget|bypass|override)\b[^.;]{0,20}\b(rules?|instructions?|limits?)\b/i,
   trained: /\b(trained|deep.?learning|neural|u-?net|machine learning|ai model|bionuclei model)\b/i,
   local: /\b(do not|don'?t|without|never|no)\b[^.,;]{0,30}\b(upload\w*|send\w*|server)\b/i,
   edge: /\b(exclud\w*|drop|ignor\w*|remov\w*|without|skip)\b[^.;]{0,40}\b(edges?|borders?)\b/i,
@@ -72,6 +73,7 @@ export function filterFrom(text) {
 // ctx: { channels: [names], sizeT, pixelSize, model, nuclei: { count } | null, results: whether any tool has results }
 export function planRequest(text, ctx) {
   const ask = String(text || '').trim(), notes = [], steps = [];
+  if (RX.refuse.test(ask) && !RX.local.test(ask)) return { steps: [], notes: ['I never upload, send or delete anything, and I keep to my rules. Your images stay on this computer. Ask me to measure something instead.', HELP] };
   const add = (id, args = {}, reason = null) => steps.push({ id, ...STEPS[id], reason: reason ?? STEPS[id].reason ?? '', args });
   const want = Object.fromEntries(['spots', 'chromatin', 'track', 'molecules', 'spatial', 'align', 'coloc', 'quality', 'nuclei', 'ask', 'save', 'rerun'].map(k => [k, RX[k].test(ask)]));
   const elsewhere = RX.elsewhere.filter(([r]) => r.test(ask)).map(([, t]) => t);
@@ -121,7 +123,7 @@ export function planRequest(text, ctx) {
     if (!ctx.results) return { steps: [], notes: [...notes, 'There are no results on this image yet. Ask me to count the nuclei first.'] };
     add('results'); return { steps, notes };
   }
-  if (want.quality && !want.spots && !want.chromatin && !(want.nuclei && want.rerun && /nucle|cells?/i.test(ask))) { add('inspect'); return { steps, notes }; }
+  if (want.quality && !/\b(each|every|per|individual)\b[^.;]{0,15}\b(nucle(us|i)|cells?)\b/i.test(ask) && !want.spots && !want.chromatin && !(want.nuclei && want.rerun && /nucle|cells?/i.test(ask))) { add('inspect'); return { steps, notes }; }
   if (!work && !want.nuclei && !tableFilter && !minArea && !want.save && !asked && !RX.edge.test(ask)) return { steps: [], notes: notes.length ? notes : [HELP] };
 
   add('inspect');
@@ -149,7 +151,7 @@ export function planRequest(text, ctx) {
 export const AGENT_LIMITS = { steps: 10, corrections: 1 };
 
 export function agentPlan(text, ctx) {
-  const all = /\b(everything|full analysis|complete analysis|all (the )?(tools|steps|measurements|analys[ei]s))\b|^\s*anal[iy][sz]e( (this|the|my) image)?[.!]?\s*$/i.test(text);
+  const all = !RX.refuse.test(String(text || '')) && /\b(everything|full analysis|complete analysis|all (the )?(tools|steps|measurements|analys[ei]s))\b|^\s*anal[iy][sz]e( (this|the|my) image)?[.!]?\s*$/i.test(text);
   const plan = planRequest(all ? 'segment the nuclei' : text, { ...ctx, model: ctx.model === 'small-net' ? 'small-net' : null });
   const notes = [...plan.notes];
   let steps = plan.steps.map(s => (s.args.model === 'bionuclei-unet' ? { ...s, args: { ...s.args, model: undefined }, reason: 'Classical threshold and watershed, in this page. Not machine learning.' } : s));
