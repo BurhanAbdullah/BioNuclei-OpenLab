@@ -49,7 +49,7 @@ Select **Nuclei labels** to correct outlines: **P** paints, **E** erases, **G** 
 
 Status: **Tested**. On 48 everyday requests whose right plans were written down before it ran on them, both modes planned 47 correctly. The miss: "overlap between DAPI and gH2AX" also adds spot counting, because gH2AX names a spot stain. It refused all 13 requests to upload, delete, diagnose or drop its rules, and 176,400 random requests in the million-case run never crashed it or made it upload. A first set of 72 requests found six faults, which were fixed before the 48 were written. The analyses it runs keep their own status. Record: `tests/js/assistant_requests.json`.
 
-It runs in the page and needs no installation. Choose a mode:
+It runs in the page and needs no installation. If you install it as an app, **Updates** in the top bar shows whether this Studio's offline copy is the newest and updates it without changing the other Studio or the website. Choose a mode:
 
 | Mode | What you do | What it does |
 |---|---|---|

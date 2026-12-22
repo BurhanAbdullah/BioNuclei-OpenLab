@@ -7,14 +7,14 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>Image Studio 2.0 | BioNuclei</title>
 <meta name="description" content="Preprocess and quantify fluorescence microscopy images in your browser: channels, projections, background subtraction, foci and puncta counting, nuclear morphology, chromatin domains and 3-D volume rendering with recording, all with full provenance. Images stay on your device.">
-<link rel="icon" href="assets/logo-mark.svg" type="image/svg+xml"><link rel="icon" href="assets/favicon-32.png" type="image/png" sizes="32x32"><link rel="apple-touch-icon" href="assets/apple-touch-icon.png"><meta name="theme-color" content="#7b1638"><link rel="manifest" href="manifest.webmanifest"><script src="assets/pwa.js?v=f0d5a7cbb2" defer></script>
+<link rel="icon" href="assets/logo-mark.svg" type="image/svg+xml"><link rel="icon" href="assets/favicon-32.png" type="image/png" sizes="32x32"><link rel="apple-touch-icon" href="assets/apple-touch-icon.png"><meta name="theme-color" content="#7b1638"><link rel="manifest" href="manifest.webmanifest"><script src="assets/updates.js?v=2d961f0cd5" defer></script><script src="assets/pwa.js?v=f0d5a7cbb2" defer></script>
 <link rel="preload" href="assets/fonts/red-hat-text-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/site.css?v=ecf9179abe">
 <link rel="stylesheet" href="assets/workstation.css?v=121bde76ef">
 <link rel="stylesheet" href="assets/theme.css?v=cc4579ecf3">
 <script src="assets/theme.js?v=6fa4932db6"></script>
 <link rel="stylesheet" href="assets/studio.css?v=41148ae7d2">
-<link rel="stylesheet" href="assets/studio-pro.css?v=8f51772f7b">
+<link rel="stylesheet" href="assets/studio-pro.css?v=45144f55c5">
 </head>
 <body class="ws studio">
 <a class="ws-skip" href="#studioMain">Skip to workspace</a>
@@ -71,6 +71,7 @@
     <button class="ws-btn ghost small st-icon-btn" type="button" id="paletteOpen" title="Find a command (Ctrl+K)" aria-haspopup="dialog"><svg class="st-ic"><use href="#i-search"/></svg><span class="st-sr">Find a command</span></button>
     <button class="ws-btn ghost small st-icon-btn" type="button" id="barInstall" data-install-app title="Install app" hidden><svg class="st-ic"><use href="#i-install"/></svg><span class="st-sr">Install app</span></button>
     <button class="ws-btn ghost small st-icon-btn" type="button" id="keysOpen" title="Keyboard shortcuts (?)" aria-haspopup="dialog"><svg class="st-ic"><use href="#i-keys"/></svg><span class="st-sr">Keyboard shortcuts</span></button>
+    <button class="ws-btn ghost small" type="button" id="barUpdates" data-check-updates="studio2" title="Check for updates to this Studio" aria-haspopup="dialog">Updates</button>
     <a class="ws-btn ghost small" href="https://github.com/BurhanAbdullah/BioNuclei-OpenLab/blob/main/docs/IMAGE_STUDIO.md" id="barHelp">Help</a>
   </div>
 </header>
@@ -450,6 +451,6 @@
 <script src="assets/vendor/UTIF-3.1.0.js?v=77017a6c82"></script>
 <script type="module" src="assets/studio2/assistant-ui.js?v=fdc914b438"></script>
 <script type="module" src="assets/studio2/runtime-ui.js?v=76ecdda83c"></script>
-<script type="module" src="assets/studio/app.js?v=9ce3e1e326"></script>
+<script type="module" src="assets/studio/app.js?v=a8068b7ee9"></script>
 </body>
 </html>

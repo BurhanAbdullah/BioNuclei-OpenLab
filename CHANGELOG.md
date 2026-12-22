@@ -4,6 +4,11 @@ Notable changes to the website, Image Studio and the Lab. Science results are re
 
 ## Unreleased
 
+### Check for updates, one part at a time (22 December 2026)
+
+- The installed app now keeps the website app shell, Studio 1.x and Studio 2.0 as separate parts, each with its own version (`docs/app-versions.json`) and offline copy. A new release downloads only the parts that changed.
+- **Updates** in each Studio's top bar, and **Check for updates** on the app start page, show each part's version on the device against the site and update one part, or all. A failed update keeps the previous copy. Tested in Chrome (`tests/browser/test_app_updates.py`).
+
 ### Live folder tracking (22 December 2026)
 
 - **Follow a live folder** in Studio, on the opening screen and in Tracking: pick the folder your microscope software saves frames into, and Studio tracks nuclei as each frame arrives, in the browser. It never controls the microscope. Experimental.
