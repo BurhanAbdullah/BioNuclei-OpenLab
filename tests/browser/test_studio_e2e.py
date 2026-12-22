@@ -201,6 +201,8 @@ def test_studio_sample_and_mobile_layout(server, browser):
 
     overflow = page.evaluate("document.documentElement.scrollWidth - document.documentElement.clientWidth")
     assert overflow <= 1, f"page scrolls sideways by {overflow}px on a phone"
+    # The spot panel loads after the image appears; give it time on a busy machine, then check as before.
+    page.wait_for_selector("#fociChannelWarn", state="visible", timeout=10000)
     assert page.is_visible("#fociChannelWarn"), "no warning for a one-channel nuclear image"
     page.click("#fociRun")
     page.wait_for_selector("#fociResults:not([hidden])")
