@@ -8,11 +8,11 @@ Audit date: 6 December 2026, main at `a06fa44`. Updated 22 December 2026. No lea
 |---|---|
 | E8 protocol and BBBC050 split | Frozen on 16 December, before any result |
 | E9 settings (`configs/3d/e9.json`) | Frozen on 22 December, before any BBBC050 volume was seen |
-| Download with MD5 checks (`scripts/fetch_3d_data.py`) | Written. Not run: this workspace cannot reach data.broadinstitute.org or zenodo.org |
+| Download with MD5 checks (`scripts/fetch_3d_data.py`) | Run on GitHub's runners on 22 December, MD5 matched |
 | Model, targets, decoder, tiled prediction (`src/bionuclei/three_d/model.py`) | Written and tested on spheres drawn by code. 350,315 weights, small enough for a CPU |
 | Training (`scripts/train_e9.py`) and scoring (`scripts/run_3d.py`) | Written. A dry run on a fake dataset in the BBBC050 layout passes; that checks the code, not the model |
-| E8 baseline numbers | Not run, waiting for the data |
-| E9 training and numbers | Not run, waiting for the data |
+| E8 baseline numbers | Done: test mean F1 0.533 (0.385 to 0.682), `results/3d/E8/` |
+| E9 training and numbers | Done: test mean F1 0.929 (0.891 to 0.959), better than E8 by the frozen rule. Weak on crowded late volumes (F1 0.744). `docs/validation/3d/E9_RESULTS.md`, `results/3d/E9/` |
 
 
 ## What exists in 3-D today

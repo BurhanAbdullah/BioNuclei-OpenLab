@@ -4,10 +4,10 @@ Notable changes to the website, Image Studio and the Lab. Science results are re
 
 ## Unreleased
 
-### 3-D model, E9: code ready, waiting for data (22 December 2026)
+### 3-D model, E9: trained and scored (22 December 2026)
 
-- Settings frozen in `configs/3d/e9.json` before any data was seen. Model, training, scoring and download scripts written and tested on code-drawn spheres.
-- Not trained and not scored: BBBC050 and NIS3D are on hosts this workspace cannot reach. No 3-D result exists.
+- Trained on CPU on GitHub's runners (114.5 min, 4 threads, 1,956 MB). Scored once on 4 held-out BBBC050 embryos: mean object F1 0.929 (95% interval 0.891 to 0.959) against 0.533 for the classical 3-D baseline. Better by the rule frozen before training.
+- Weak spot: crowded late volumes, F1 0.744. One dataset only, so it stays Experimental. Details in `docs/validation/3d/E9_RESULTS.md`.
 
 ### Live folder tracking (22 December 2026)
 
