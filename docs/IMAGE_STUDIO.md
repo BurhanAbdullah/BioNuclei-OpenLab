@@ -65,7 +65,7 @@ Nothing is computed, downloaded or uploaded before you approve. Reading the imag
 
 ## Tracking
 
-Status: **Experimental**, checked on synthetic movies and on 20 frames of one real HeLa movie (see Checks on real data). This is offline analysis of a saved recording, not live tracking. It outlines each time point with the classical method and links nuclei by position. A division is a candidate from size and position.
+Status: **Experimental**, checked on synthetic movies and on 20 frames of one real HeLa movie (see Checks on real data). It analyses a saved recording, or follows a live folder (below). It outlines each time point with the classical method and links nuclei by position. A division is a candidate from size and position.
 
 On synthetic movies with clear, separate nuclei, link recall was 0.998 or higher. It fails when nuclei overlap (17 of 30 divisions found, 15 false), when they move further than their own diameter between frames (13 of 20, 9 false), and at very low signal (729 false divisions). All numbers are in `validation/nuclei_tracking_synthetic.json`. Accuracy on real time-lapses is not known.
 
@@ -175,6 +175,14 @@ Objects CSV with every measurement, the label image as a 16-bit TIFF with calibr
 - Speed (Node 22, one thread): classical segmentation 0.3 s at 512 × 512, 1.0 s at 1024 × 1024, 4.9 s at 2048 × 2048 with about 2000 objects. Measuring them takes under 1 s. 3-D on 256 × 256 × 30 takes 0.35 s.
 
 These checks use synthetic images. Accuracy on real tissue or cell images is not measured here.
+
+## Live: follow a folder
+
+Status: **Experimental**. On the opening screen, or in Tracking, choose **Follow a live folder** and pick the folder your acquisition software saves to, one TIFF per time point (Micro-Manager, NIS-Elements, ZEN, LAS X and others can all do this). Studio looks every few seconds, reads new files in name order once their size has stopped changing, outlines the nuclei with the classical method and extends the tracks. It shows the newest frame. A file that cannot be read yet is tried again, up to five looks. It stops at 1,000 frames.
+
+Studio only reads saved files. It does not connect to, control or slow the microscope, and it uploads nothing. It needs Chrome or Edge on a computer, because other browsers cannot read a folder from a web page.
+
+Replaying 20 frames of a real HeLa movie, one every 2 s, Studio took about 0.7 s per 700 x 1100 frame on 2 CPU cores, stayed at most one frame behind, and gave the same tracks as tracking the finished movie. It has not yet been run beside a microscope. Against the human tracking markers, 877 of 1426 links were kept, 97% where both nuclei were outlined, with 3 wrong joins. Record: `results/browser/live_replay.json`, made by `scripts/validate_live_replay.py`.
 
 ## Checks on real data
 

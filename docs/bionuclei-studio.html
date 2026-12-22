@@ -131,6 +131,7 @@
         <a class="st-version" href="bionuclei-studio2.html"><b>Studio 2.0</b><span>The same workstation with an assistant. Ask in words, approve the plan and read a summary. The trained model can run on your own computer.</span><em>Available</em></a>
       </div>
       <p class="ws-sample"><span>No image at hand?</span> <button id="studioSample" class="ws-btn ghost small" type="button">Use a sample image</button> <span class="ws-muted">BBBC039 U2OS nuclei, public domain (CC0), 16-bit.</span></p>
+      <p class="ws-sample" id="openLive"><span>Imaging now?</span> <button id="studioLive" class="ws-btn ghost small" type="button">Follow a live folder</button> <span class="ws-muted" id="studioLiveNote">Choose the folder your acquisition software saves each frame to. Studio tracks nuclei as frames arrive. Experimental.</span></p>
         <p class="ws-sample"><span>New here?</span> <button id="tourStart" class="ws-btn ghost small" type="button">Take the one-minute tour</button></p>
         <p class="ws-sample" data-install-row hidden><span>Use it offline?</span> <button class="ws-btn ghost small" type="button" data-install-app hidden>Install app</button></p>
     </section>
@@ -326,7 +327,7 @@
         <p class="ws-label">Step 10 · Tracking</p>
         <h2 id="trackTitle">Follow nuclei through time</h2>
         <p class="st-status-line"><span class="ws-badge is-plane st-exp" title="Validated on synthetic data only">Experimental</span> <span class="ws-muted">Validated on synthetic data only.</span></p>
-        <details class="st-meaning"><summary>What this result does and does not mean</summary><p>Classical segmentation of each saved frame, then linking by position. It is offline analysis of a finished recording, not live tracking. Checked on synthetic movies and on 20 frames of one real HeLa movie, where linking kept 1,136 of 1,139 human-marked links between outlined nuclei. On synthetic movies it fails when nuclei overlap, move further than their own diameter between frames, or are very dim. A division is a candidate from size and position, not a confirmed mitosis. Not for clinical use.</p></details>
+        <details class="st-meaning"><summary>What this result does and does not mean</summary><p>Classical segmentation of each saved frame, then linking by position. It analyses a finished recording, or follows a folder while your acquisition software saves one TIFF per frame into it. It only reads files that are already saved, so it never controls or slows the microscope. Checked on synthetic movies and on 20 frames of one real HeLa movie, where linking kept 1,136 of 1,139 human-marked links between outlined nuclei. On synthetic movies it fails when nuclei overlap, move further than their own diameter between frames, or are very dim. A division is a candidate from size and position, not a confirmed mitosis. Not for clinical use.</p></details>
         <div id="trackMount"><p class="ws-muted">Loading the tracking module.</p></div>
       </section>
 
@@ -430,6 +431,6 @@
 <script src="assets/studio/boot.js?v=f1e6a9a0a7"></script>
 <script src="assets/bionuclei-config.js"></script>
 <script src="assets/vendor/UTIF-3.1.0.js?v=77017a6c82"></script>
-<script type="module" src="assets/studio/app.js?v=991ebded07"></script>
+<script type="module" src="assets/studio/app.js?v=9ce3e1e326"></script>
 </body>
 </html>

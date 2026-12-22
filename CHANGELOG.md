@@ -4,6 +4,11 @@ Notable changes to the website, Image Studio and the Lab. Science results are re
 
 ## Unreleased
 
+### Live folder tracking (22 December 2026)
+
+- **Follow a live folder** in Studio, on the opening screen and in Tracking: pick the folder your microscope software saves frames into, and Studio tracks nuclei as each frame arrives, in the browser. It never controls the microscope. Experimental.
+- Replaying a real HeLa movie, it kept up at one frame every 2 s and gave the same tracks as offline tracking. Record `results/browser/live_replay.json`.
+
 ### One million random checks (22 December 2026)
 
 - 1,001,070 random cases against SciPy, scikit-image, tifffile, NumPy and the CSV module: 1,001,067 agree. Record `results/browser/random_million.json`.

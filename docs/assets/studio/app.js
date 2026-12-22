@@ -665,7 +665,7 @@ import('./batch-ui.js?v=a5bb3e21ae').then(m => m.mount(studio, $('batchMount')))
   console.error(e);
 });
 import('./extra-ui.js?v=a41e57b033').then(m => { m.mountAlign(studio); m.mountColoc(studio, $('colocMount')); m.mountTeach(studio, $('teachMount')); }).catch(console.error);
-import('./track-ui.js?v=a5d573a7e7').then(m => m.mount(studio, $('trackMount'))).catch(e => {
+import('./track-ui.js?v=8e6799c7e5').then(m => m.mount(studio, $('trackMount'))).catch(e => {
   $('trackMount').innerHTML = '<p class="st-note">The tracking module could not be loaded. Reload the page to try again.</p>';
   console.error(e);
 });
