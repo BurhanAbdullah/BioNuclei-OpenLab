@@ -54,7 +54,7 @@ def test_updating_one_studio_leaves_the_others_alone(server, browser):
     row = "#appUpdates li[data-part='studio2']"
     page.wait_for_selector(f"{row}[data-state='update']")
     assert "(this page)" in page.inner_text(row)
-    assert page.eval_on_selector(f"#appUpdates li[data-part='studio']", "l => l.dataset.state") == "current"
+    assert page.eval_on_selector("#appUpdates li[data-part='studio']", "l => l.dataset.state") == "current"
     assert page.is_hidden("[data-update-all]"), "Update all appears only when two or more parts need it"
     page.click(f"{row} [data-update-part]")
     page.wait_for_selector(f"{row}[data-state='current']", timeout=30000)
