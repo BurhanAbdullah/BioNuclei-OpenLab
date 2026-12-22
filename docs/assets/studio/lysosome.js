@@ -11,8 +11,8 @@
 //    and intensity change over time.
 // Distances use the voxel size, so a coarser Z step is handled in 3-D.
 
-import { detect } from './foci.js?v=f6296a4d71';
-import { detect3d } from './foci3d.js?v=b6c2f27ae1';
+import { detect } from './foci.js?v=03caeac824';
+import { detect3d } from './foci3d.js?v=227d4adbe3';
 import { coords, meanOf, medianOf, sdOf, slope, round, eig3 } from './organelle-core.js?v=6456c7674d';
 import { SOFTWARE } from './stack.js?v=80ede77285';
 

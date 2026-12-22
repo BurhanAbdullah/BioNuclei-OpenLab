@@ -8,7 +8,7 @@
 // median + sensitivity x 1.4826 x MAD of R, kept strongest first with a
 // minimum separation in XY and in Z.
 
-import { gaussianKernel, robustNoise } from './foci.js?v=f6296a4d71';
+import { gaussianKernel, robustNoise } from './foci.js?v=03caeac824';
 import { SOFTWARE } from './stack.js?v=80ede77285';
 
 function reflect(i, n) {

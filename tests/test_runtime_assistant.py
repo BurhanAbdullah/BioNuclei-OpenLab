@@ -146,3 +146,12 @@ def test_provenance_and_inspection_summaries_say_something():
     assert any("12-bit" in f["text"] for f in full["flags"])
     fine = summarise("inspect_image", {"shape": [4, 4], "dtype": "uint16", "min": 0, "max": 3000, "mean": 9.0}, {}, {})
     assert not fine["flags"]
+
+
+def test_a_missing_image_is_mentioned_once():
+    """Inspect and predict both need the image; the reply says so once, not twice."""
+    from bionuclei.runtime.assistant import PlanRequest, rule_plan
+
+    plan = rule_plan(PlanRequest(request="count the nuclei"))
+    assert plan["steps"] == []
+    assert len(plan["notes"]) == len(set(plan["notes"])) >= 1

@@ -4,7 +4,7 @@
 
 import { makeStack, derive, arrayFor, planeIndex, StudioError, typeRange } from './stack.js?v=80ede77285';
 import { record } from './history.js?v=a03a6fac09';
-import { gaussianFilter } from './foci.js?v=f6296a4d71';
+import { gaussianFilter } from './foci.js?v=03caeac824';
 import { driftOf, shiftBetween, shiftPlane } from './align.js?v=9dcf82f95a';
 
 // ---------- axes ----------

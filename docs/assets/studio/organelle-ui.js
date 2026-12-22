@@ -5,12 +5,12 @@
 // in this browser tab.
 
 import { makeVolume, round, trends, proximity } from './organelle-core.js?v=6456c7674d';
-import { analyseLysosomes, LYSOSOME_DEFINITIONS } from './lysosome.js?v=3817f0228c';
+import { analyseLysosomes, LYSOSOME_DEFINITIONS } from './lysosome.js?v=b89a6e6a61';
 import { analyseMitochondria, mitoDynamics, analyseCristae, cristaeDynamics, MITO_SEGMENTATION, MITO_DEFINITIONS, MITO_CLASSES, CRISTAE_DEFINITIONS } from './mitochondria.js?v=34f22f362d';
 import { analyseER, analyseGolgi, ER_DEFINITIONS, GOLGI_DEFINITIONS } from './ergolgi.js?v=4bad9847cc';
 import { analyseCytoskeleton, CYTO_PRESETS, CYTO_DEFINITIONS } from './cytoskeleton.js?v=2c4db7b4ae';
 import { getPlane, SOFTWARE, plural } from './stack.js?v=80ede77285';
-import { readTiff } from './tiff.js?v=25e6e06082';
+import { readTiff } from './tiff.js?v=4f5f8abe2b';
 import { toCsv } from './export.js?v=489f05db26';
 
 const html = String.raw;
