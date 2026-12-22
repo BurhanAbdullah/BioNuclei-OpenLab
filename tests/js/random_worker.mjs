@@ -44,6 +44,7 @@ const ops = {
   tiff: async q => { const s = await readTiff(bytes(q.file), { UTIF, name: 'r.tif' }); return { ...shape(s), planes: s.planes.map(p => put(p)), again: q.write ? Buffer.from(writeTiff(s)).toString('base64') : null }; },
   damaged: async q => { try { return shape(await readTiff(bytes(q.file), { UTIF, name: 'd.tif' })); } catch (e) { return { ok: false, typed: e instanceof StudioError, message: String(e.message), stack: String(e.stack).slice(0, 300) }; } },
   segment: q => { const r = segmentClassical(get(q.plane), q.w, q.h, q.options || {}); return { count: r.count, labels: put(Int32Array.from(r.labels)) }; },
+  foci_warn: q => detect(get(q.plane), q.w, q.h, { diameter: 3 }).warnings.length,
   foci: q => { const r = detect(get(q.plane), q.w, q.h, q.options); return matchSpots(r.spots, q.truth, q.dist); },
   spatial: q => spatialStats(q.points, q),
   classify: q => classify(q.rows, q.gates),

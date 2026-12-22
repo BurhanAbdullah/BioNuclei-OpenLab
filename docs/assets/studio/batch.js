@@ -2,12 +2,12 @@
 // Nothing here touches the page, so the tests run it in Node. Status: Experimental, like the tools it uses.
 
 import { getPlane } from './stack.js?v=80ede77285';
-import { measureObjects } from './morphology.js?v=ca087d5b5f';
-import { assign, perNucleus } from './foci.js?v=f6296a4d71';
+import { measureObjects } from './morphology.js?v=7299faa9c0';
+import { assign, perNucleus } from './foci.js?v=03caeac824';
 import { imageQuality } from './regions.js?v=56b748c1a7';
 import { describe, welchT, mannWhitney, hedgesG } from './stats.js?v=da3c4c30c6';
-import { addRing } from './cells.js?v=f6b2852f06';
-import { runTask } from './offload.js?v=fea0b42838';
+import { addRing } from './cells.js?v=a08c73d291';
+import { runTask } from './offload.js?v=28f56dbbc5';
 
 const median = a => { const v = a.filter(Number.isFinite).sort((x, y) => x - y), m = (v.length - 1) / 2; return v.length ? (v[Math.floor(m)] + v[Math.ceil(m)]) / 2 : null; };
 

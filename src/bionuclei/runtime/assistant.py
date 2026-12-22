@@ -130,7 +130,9 @@ def _steps_for(tools: list[str], req: PlanRequest, reason: str = "") -> tuple[li
     for tool in tools:
         args, missing = _arguments(tool, req)
         if args is None:
-            notes.append(_MISSING.get(missing or "", f"Missing {missing}."))
+            note = _MISSING.get(missing or "", f"Missing {missing}.")
+            if note not in notes:  # two tools that need the same image say so once
+                notes.append(note)
             continue
         steps.append(Step(tool, args, reason or _REASONS.get(tool, "")))
     return steps, notes

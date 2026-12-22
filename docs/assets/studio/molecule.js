@@ -8,8 +8,8 @@
 //  4. Diffusion: covariance-based estimator (Vestergaard, Blainey and Flyvbjerg 2014), mean squared
 //     displacement, and one or two populations from the squared jump lengths.
 
-import { response, localMaxima } from './foci.js?v=f6296a4d71';
-import { track } from './lysosome.js?v=3817f0228c';
+import { response, localMaxima } from './foci.js?v=03caeac824';
+import { track } from './lysosome.js?v=b89a6e6a61';
 
 export const MOLECULE_LIMITS = [
   'Checked on simulated movies and on one real recording, of beads in water. Not yet checked on single molecules in cells.',

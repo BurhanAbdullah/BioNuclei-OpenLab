@@ -3,11 +3,11 @@
 // their shape, correct them by hand and export the results.
 
 import { paintLine, fillAt } from './paint.js?v=8e370e8593';
-import { MODELS, checkServer, runServerModel } from './models.js?v=b5a34e414f';
-import { addRing } from './cells.js?v=f6b2852f06';
-import { removeBorder, segmentClassical, segment3d, measureObjects, measureObjects3d, deleteObject, mergeObjects, splitObject, relabel, SHAPE_DEFINITIONS } from './morphology.js?v=ca087d5b5f';
+import { MODELS, checkServer, runServerModel } from './models.js?v=2958f39d9a';
+import { addRing } from './cells.js?v=a08c73d291';
+import { removeBorder, segmentClassical, segment3d, measureObjects, measureObjects3d, deleteObject, mergeObjects, splitObject, relabel, SHAPE_DEFINITIONS } from './morphology.js?v=7299faa9c0';
 import { label } from './labels.js?v=069e3be880';
-import { readTiff } from './tiff.js?v=25e6e06082';
+import { readTiff } from './tiff.js?v=4f5f8abe2b';
 import { getPlane, makeStack, SOFTWARE, StudioError, plural } from './stack.js?v=80ede77285';
 import { toCsv, writeTiff } from './export.js?v=489f05db26';
 import { parseFilter, sortRows, toCsv as rowsToCsv } from './results-table.js?v=776b9b9720';

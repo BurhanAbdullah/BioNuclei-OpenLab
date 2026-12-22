@@ -1,17 +1,28 @@
 // Tracking panel: follow nuclei through a saved time-lapse. Each frame is outlined with the
-// classical method, then nuclei are linked by position. Offline analysis, not live tracking.
+// classical method, then nuclei are linked by position. The live section follows a folder that acquisition
+// software writes into, frame by frame. It never connects to the microscope.
 
-import { frameObjects, trackNuclei, summariseTracks, ctcTable, trackedLabels, TRACK_LIMITS } from './nuclei-track.js?v=af73c3ab70';
+import { frameObjects, trackNuclei, summariseTracks, ctcTable, trackedLabels, TRACK_LIMITS } from './nuclei-track.js?v=3950359e58';
 import { syntheticMovie } from './synthetic-movie.js?v=2d4ec1b600';
 import { lineChart, lineageSvg, colourOf } from './charts.js?v=fe6f932f94';
 import { getPlane, makeStack, SOFTWARE } from './stack.js?v=80ede77285';
 import { writeTiff, toCsv } from './export.js?v=489f05db26';
+import { readTiff } from './tiff.js?v=4f5f8abe2b';
+import { readyFrames, LIVE_LIMITS } from './live.js?v=cf30ed352e';
 
 const UM = { 'µm': 1, 'μm': 1, um: 1, micron: 1, microns: 1, nm: 1e-3, mm: 1e3 };
 
 export function mount(studio, root) {
   const st = { res: null, sel: null, show: true };
   root.innerHTML = `
+    <div class="st-live" id="trkLive">
+      <h3>Live: follow a folder</h3>
+      <p class="ws-muted">Set your acquisition software to save one TIFF per time point into a folder, then choose that folder here. Studio outlines each new frame when it arrives and extends the tracks. It reads the files on this computer and uploads nothing. It does not control the microscope.</p>
+      <div class="st-row"><label>Look every (s) <input id="trkLiveEvery" type="number" min="1" max="60" value="2"></label><button class="ws-btn small" type="button" id="trkLiveStart">Choose a folder and start</button><button class="ws-btn ghost small" type="button" id="trkLiveStop" hidden>Stop</button></div>
+      <p class="st-note" id="trkLiveNo" hidden>Following a folder needs Chrome or Edge on a computer. In this browser you can still track a saved time-lapse below.</p>
+      <p class="ws-muted" id="trkLiveStatus" aria-live="polite"></p>
+      <details><summary>Limits of live mode</summary><ul class="rt-notes">${LIVE_LIMITS.map(t => `<li>${t}</li>`).join('')}</ul></details>
+    </div>
     <p class="st-note" id="trkNone">Tracking needs a time-lapse, and this image has one time point. If your file's pages are time points, say so under Reinterpret pages in Inspect.</p>
     <div class="st-row" id="trkDemoRow"><button class="ws-btn ghost small" type="button" id="trkDemo">Try a synthetic time-lapse</button> <small class="ws-muted">Drawn by code. It is not microscopy data.</small></div>
     <div id="trkBody" hidden>
@@ -65,6 +76,93 @@ export function mount(studio, root) {
     } finally { q('#trkRun').disabled = false; }
   }
 
+  // ---------- live ----------
+  const live = { dir: null, timer: null, seen: new Set(), sizes: new Map(), planes: [], labels: [], frames: [], width: 0, height: 0, dtype: null, busy: false, latency: [], skipped: [], tries: new Map() };
+  const LIVE_MAX = 1000;
+  function liveStatus(text) { q('#trkLiveStatus').textContent = text; }
+  function liveStop(why) {
+    clearTimeout(live.timer); live.timer = null; live.dir = null;
+    q('#trkLiveStart').hidden = false; q('#trkLiveStop').hidden = true;
+    if (why) liveStatus(why);
+  }
+  function liveShow() {
+    const n = live.planes.length, link = { maxDistance: num('#trkMove', 14), maxGap: num('#trkGap', 1), minTrack: 1 };
+    const s = makeStack({ width: live.width, height: live.height, sizeT: n, dtype: live.dtype, planes: live.planes.slice(), channels: [{ name: live.channelName }], source: { name: `${live.folder} (live)` } });
+    const tracks = trackNuclei(live.frames, link), owner = live.frames.map(() => new Map());
+    tracks.forEach(t => t.points.forEach(p => owner[p.t].set(p.label, t.id)));
+    studio.openStack(s);
+    st.res = { stack: s, z: 0, channel: 0, labels: live.labels.slice(), frames: live.frames.slice(), tracks, owner, px: null, dt: null, live: true,
+      parameters: { segmentation: { method: 'classical: Gaussian, Otsu, watershed', ...live.seg }, linking: link, source: 'live folder' }, ...summariseTracks(tracks, live.frames, { spacing: 1, frameInterval: null }) };
+    st.show = true; q('#trkShow').checked = true;
+    const slider = document.getElementById('tSlider'); if (slider && n > 1) { slider.value = String(n - 1); slider.dispatchEvent(new Event('input')); }
+    render(); studio.redraw();
+    if (n === 1) studio.showTool?.('trackCard');
+  }
+  async function liveRead(name) {
+    const file = await (await live.dir.getFileHandle(name)).getFile(), t0 = performance.now();
+    const stack = await readTiff(await file.arrayBuffer(), { UTIF: window.UTIF, name });
+    if (!live.width) {
+      live.width = stack.width; live.height = stack.height; live.dtype = stack.dtype;
+      const named = stack.channels.findIndex(ch => /dapi|hoechst|nuc|h2b|draq/i.test(ch.name || ''));
+      live.c = Math.max(0, named); live.channelName = stack.channels[live.c]?.name || 'Channel 1';
+    } else if (stack.width !== live.width || stack.height !== live.height) { liveStatus(`${name} is ${stack.width} x ${stack.height}, not ${live.width} x ${live.height}, so it was skipped.`); return; }
+    const plane = getPlane(stack, { c: Math.min(live.c, stack.sizeC - 1), z: 0, t: 0 });
+    const out = await studio.task(`Outlining ${name}`, 'segmentClassical', [plane, live.width, live.height, live.seg]);
+    if (!out) throw new Error('Outlining was cancelled.');
+    live.planes.push(plane); live.labels.push(out.labels); live.frames.push(frameObjects(out.labels, out.count, plane, live.width, live.height));
+    live.latency.push(performance.now() - t0);
+  }
+  async function livePoll() {
+    if (!live.dir || live.busy) return;
+    live.busy = true;
+    try {
+      const listing = [];
+      for await (const [name, h] of live.dir.entries()) if (h.kind === 'file') { const f = await h.getFile(); listing.push({ name, size: f.size }); }
+      const ready = readyFrames(listing, live.seen, live.sizes);
+      for (const name of ready) {
+        if (!live.dir) break;
+        if (live.planes.length >= LIVE_MAX) { liveStop(`Stopped at ${LIVE_MAX} frames, the most this tab keeps. Save the tracks, then start again.`); break; }
+        try { await liveRead(name); live.seen.add(name); } catch (e) {
+          // A file that is still being written looks incomplete. Look again later, and keep the frames in order.
+          const tries = (live.tries.get(name) || 0) + 1; live.tries.set(name, tries);
+          if (tries < 5) break;
+          live.skipped.push(`${name}: ${e.message || e}`); live.seen.add(name);
+        }
+      }
+      if (ready.length && live.planes.length) {
+        liveShow();
+        const ms = live.latency.slice(-ready.length), last = Math.round(ms.reduce((a, b) => a + b, 0) / ms.length);
+        liveStatus(`Following ${live.folder}: ${live.planes.length} frame${live.planes.length === 1 ? '' : 's'}, ${st.res.summary.tracks} tracks. About ${last} ms per new frame.`);
+      } else if (live.dir && !live.planes.length) liveStatus(`Following ${live.folder}. Waiting for the first TIFF.`);
+      if (live.skipped.length) liveStatus(`${q('#trkLiveStatus').textContent} Skipped ${live.skipped.length}: ${live.skipped.at(-1)}.`);
+    } catch (e) { liveStop(`The folder could not be read: ${e.message || e}. Following stopped.`); }
+    finally { live.busy = false; }
+    if (live.dir) live.timer = setTimeout(livePoll, 1000 * Math.min(60, Math.max(1, num('#trkLiveEvery', 2))));
+  }
+  async function liveStart(dir) {
+    liveStop();
+    Object.assign(live, { dir, folder: dir.name, seen: new Set(), sizes: new Map(), planes: [], labels: [], frames: [], width: 0, height: 0, dtype: null, latency: [], skipped: [], tries: new Map(),
+      seg: { smooth: num('#trkSmooth', 1.5), minArea: num('#trkMinArea', 60), split: true, minDistance: 8 } });
+    q('#trkLiveStart').hidden = true; q('#trkLiveStop').hidden = false;
+    liveStatus(`Following ${dir.name}. Waiting for the first TIFF.`);
+    await livePoll();
+  }
+  const outside = document.getElementById('studioLive'), outsideNote = document.getElementById('studioLiveNote');
+  if (!('showDirectoryPicker' in window)) {
+    q('#trkLiveNo').hidden = false; q('#trkLiveStart').disabled = true;
+    if (outside) { outside.disabled = true; outsideNote.textContent = 'Following a live folder needs Chrome or Edge on a computer.'; }
+  }
+  const pick = async () => {
+    try { await liveStart(await window.showDirectoryPicker({ mode: 'read' })); }
+    catch (e) { if (e?.name !== 'AbortError') liveStatus(`The folder could not be opened: ${e.message || e}`); }
+  };
+  outside?.addEventListener('click', async () => {
+    outsideNote.textContent = 'Waiting for the first TIFF in the folder. The workspace opens when it arrives.';
+    await pick(); if (live.dir) studio.showTool?.('trackCard');
+  });
+  q('#trkLiveStart').addEventListener('click', pick);
+  q('#trkLiveStop').addEventListener('click', () => liveStop(`Stopped after ${live.planes.length} frames. The tracks stay below.`));
+
   const units = r => ({ l: r.px ? 'µm' : 'px', t: r.dt ? 's' : 'frame' });
   const fmt = v => v == null || v === '' ? '' : typeof v === 'number' && !Number.isInteger(v) ? v.toPrecision(3) : v;
   function render() {
@@ -111,7 +209,7 @@ export function mount(studio, root) {
     tracks: r => ['tracks.csv', csv(r.rows), 'text/csv'], frames: r => ['per_frame.csv', csv(r.perFrame), 'text/csv'],
     labels: r => ['tracked_labels.tif', writeTiff(makeStack({ width: r.stack.width, height: r.stack.height, sizeT: r.labels.length, dtype: 'uint16', planes: trackedLabels(r.labels, r.tracks), calibration: r.stack.calibration, channels: [{ name: 'track id' }] })), 'image/tiff'],
     ctc: r => ['res_track.txt', ctcTable(r.tracks), 'text/plain'],
-    json: r => ['tracking.json', JSON.stringify({ software: SOFTWARE, kind: 'offline nuclear tracking', status: 'Experimental', created: new Date().toISOString(),
+    json: r => ['tracking.json', JSON.stringify({ software: SOFTWARE, kind: r.live ? 'nuclear tracking of a live folder' : 'offline nuclear tracking', status: 'Experimental', created: new Date().toISOString(),
       image: { name: r.stack.source?.name, sha256: r.stack.source?.sha256 || null, synthetic: !!r.stack.source?.synthetic, width: r.stack.width, height: r.stack.height, frames: r.labels.length, channel: r.channel + 1, z: r.z + 1, processing_steps: (r.stack.history || []).map(h => h.operation) },
       parameters: r.parameters, units: { length: r.px ? 'µm' : 'px', time: r.dt ? 's' : 'frame' }, summary: r.summary, per_frame: r.perFrame,
       tracks: r.tracks.map(t => ({ id: t.id, parent: t.parent, points: t.points.map(p => ({ frame: p.t + 1, x_px: +p.x.toFixed(3), y_px: +p.y.toFixed(3), area_px: p.size })) })), limitations: TRACK_LIMITS }, null, 2) + '\n', 'application/json'],
@@ -147,5 +245,5 @@ export function mount(studio, root) {
     }
     if (st.res) now();
   });
-  studio.trackTool = { run, get result() { return fresh() ? st.res : null; } };
+  studio.trackTool = { run, liveStart, liveStop, get live() { return { following: !!live.dir, frames: live.planes.length, latency: live.latency.slice() }; }, get result() { return fresh() ? st.res : null; } };
 }

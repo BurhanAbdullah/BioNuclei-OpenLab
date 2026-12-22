@@ -3,9 +3,9 @@
 
 import { colocalise, shuffled } from './coloc.js?v=a4120d0e2a';
 import { label, cleanMask } from './labels.js?v=069e3be880';
-import { splitTouching, dropSmall } from './morphology.js?v=ca087d5b5f';
+import { splitTouching, dropSmall } from './morphology.js?v=7299faa9c0';
 import { getPlane, makeStack, SOFTWARE } from './stack.js?v=80ede77285';
-import { runTask } from './offload.js?v=fea0b42838';
+import { runTask } from './offload.js?v=28f56dbbc5';
 import { writeTiff, toCsv } from './export.js?v=489f05db26';
 
 const fmt = v => v == null || !Number.isFinite(v) ? 'n/a' : String(+v.toPrecision(3));

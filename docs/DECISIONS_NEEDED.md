@@ -101,3 +101,10 @@ Options:
 
 Recommendation: decide D7 (IP strategy) first. If methods must stay secret, take option 2 and choose per feature what moves to the server.
 
+## D15. Pillow advisory CVE-2026-137940 (22 December 2026)
+
+Every Pillow release, 13.0.0 included, is listed with no fixed version. The fault is in `ImageMath` integer divide and modulo, which can crash a program given a crafted TIFF. BioNuclei never calls `ImageMath` (searched in `src`, `webapp`, `scripts` and `tests`), so it is not reachable through BioNuclei. The "Known vulnerabilities in Python dependencies" check fails until Pillow publishes a fix.
+
+- **Option A, recommended:** leave the check failing and upgrade as soon as a fixed Pillow is released. Nothing to change.
+- **Option B:** add `--ignore-vuln CVE-2026-137940` to `.github/workflows/security.yml` with a comment and a review date, so the check is green again. This hides the advisory until someone removes the line.
+

@@ -6,7 +6,7 @@
 // without the user's explicit opt-in for that run.
 
 import { writeTiff } from './export.js?v=489f05db26';
-import { readTiff } from './tiff.js?v=25e6e06082';
+import { readTiff } from './tiff.js?v=4f5f8abe2b';
 import { makeStack, StudioError } from './stack.js?v=80ede77285';
 
 export const MODELS = [

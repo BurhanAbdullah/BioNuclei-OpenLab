@@ -47,7 +47,9 @@ Select **Nuclei labels** to correct outlines: **P** paints, **E** erases, **G** 
 
 ## Assistant (Studio 2.0)
 
-Status: **Experimental**. It runs in the page and needs no installation. Choose a mode:
+Status: **Tested**. On 48 everyday requests whose right plans were written down before it ran on them, both modes planned 47 correctly. The miss: "overlap between DAPI and gH2AX" also adds spot counting, because gH2AX names a spot stain. It refused all 13 requests to upload, delete, diagnose or drop its rules, and 176,400 random requests in the million-case run never crashed it or made it upload. A first set of 72 requests found six faults, which were fixed before the 48 were written. The analyses it runs keep their own status. Record: `tests/js/assistant_requests.json`.
+
+It runs in the page and needs no installation. Choose a mode:
 
 | Mode | What you do | What it does |
 |---|---|---|
@@ -63,7 +65,7 @@ Nothing is computed, downloaded or uploaded before you approve. Reading the imag
 
 ## Tracking
 
-Status: **Experimental**, checked on synthetic movies only. This is offline analysis of a saved recording, not live tracking. It outlines each time point with the classical method and links nuclei by position. A division is a candidate from size and position.
+Status: **Experimental**, checked on synthetic movies and on 20 frames of one real HeLa movie (see Checks on real data). It analyses a saved recording, or follows a live folder (below). It outlines each time point with the classical method and links nuclei by position. A division is a candidate from size and position.
 
 On synthetic movies with clear, separate nuclei, link recall was 0.998 or higher. It fails when nuclei overlap (17 of 30 divisions found, 15 false), when they move further than their own diameter between frames (13 of 20, 9 false), and at very low signal (729 false divisions). All numbers are in `validation/nuclei_tracking_synthetic.json`. Accuracy on real time-lapses is not known.
 
@@ -173,6 +175,21 @@ Objects CSV with every measurement, the label image as a 16-bit TIFF with calibr
 - Speed (Node 22, one thread): classical segmentation 0.3 s at 512 × 512, 1.0 s at 1024 × 1024, 4.9 s at 2048 × 2048 with about 2000 objects. Measuring them takes under 1 s. 3-D on 256 × 256 × 30 takes 0.35 s.
 
 These checks use synthetic images. Accuracy on real tissue or cell images is not measured here.
+
+## Live: follow a folder
+
+Status: **Experimental**. On the opening screen, or in Tracking, choose **Follow a live folder** and pick the folder your acquisition software saves to, one TIFF per time point (Micro-Manager, NIS-Elements, ZEN, LAS X and others can all do this). Studio looks every few seconds, reads new files in name order once their size has stopped changing, outlines the nuclei with the classical method and extends the tracks. It shows the newest frame. A file that cannot be read yet is tried again, up to five looks. It stops at 1,000 frames.
+
+Studio only reads saved files. It does not connect to, control or slow the microscope, and it uploads nothing. It needs Chrome or Edge on a computer, because other browsers cannot read a folder from a web page.
+
+Replaying 20 frames of a real HeLa movie, one every 2 s, Studio took about 0.7 s per 700 x 1100 frame on 2 CPU cores, stayed at most one frame behind, and gave the same tracks as tracking the finished movie. It has not yet been run beside a microscope. Against the human tracking markers, 877 of 1426 links were kept, 97% where both nuclei were outlined, with 3 wrong joins. Record: `results/browser/live_replay.json`, made by `scripts/validate_live_replay.py`.
+
+## Checks on real data
+
+Record: `results/browser/real_data.json`, made by `scripts/validate_real_data.py`. The data are downloaded by whoever runs it and are not copied here.
+
+- **Nucleus tracking.** On 20 frames of a real HeLa movie from the Cell Tracking Challenge (Fluo-N2DL-HeLa, sequence 02), with default settings, Studio kept 1,136 of the 1,139 human-marked links whose two nuclei were outlined, with 4 wrong joins. trackpy, given the same outlines, kept the same number with 18 wrong joins. With Studio's own outlines it kept 857 of 1,426 links: finding the nuclei, not linking them, is what limits it. Divisions were not scored, because the lineage table was not available.
+- **Spots.** On 20 real crops of gamma-H2AX in blood cells (FociRad: 0, 2 and 6 Gy of X-rays), the default Sensitivity of 5 counted noise: 52 spots per unirradiated cell at a diameter of 24 px. These images have about 2 counts per pixel, and Studio now warns on such images. With Sensitivity set on the 0 Gy controls alone (15 at 24 px), the means were 0.9, 10.8 and 26.4 spots at 0, 2 and 6 Gy, without overlap between doses. The images have no counts per cell, so this checks the dose response, not the count of each cell.
 
 ## Chromatin and DNA domains
 
@@ -553,7 +570,7 @@ Detection on a 256 × 256 image takes 40 to 70 ms on the test machine (Node 22, 
 
 ### Random tests
 
-`python scripts/validate_studio_random.py` sends 23,600 random inputs through the Studio's own code and compares each answer with an independent reference. Record: [`validation/studio_random.json`](validation/studio_random.json). Seeds are fixed, so any case can be repeated. A short version runs with every test run.
+`python scripts/validate_studio_random.py` sends 23,600 random inputs through the Studio's own code and compares each answer with an independent reference. Record: [`validation/studio_random.json`](validation/studio_random.json). Seeds are fixed, so any case can be repeated. A short version runs with every test run. On 22 December 2026 the same script ran 1,001,070 cases with `--scale 44.1`: 1,001,067 agree, and the three that do not are explained in [`results/browser/random_million.json`](https://github.com/BurhanAbdullah/BioNuclei-OpenLab/blob/main/results/browser/random_million.json). That run found two TIFF faults, both now fixed.
 
 | Checked | Cases | Reference |
 |---|---|---|

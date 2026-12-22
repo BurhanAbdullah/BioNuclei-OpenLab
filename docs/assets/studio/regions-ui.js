@@ -1,7 +1,7 @@
 // Regions panel: draw a rectangle, ellipse, free shape or line and read the pixels under it.
 
 import { pixelsOf, regionStats, lineProfile, imageQuality, kymograph } from './regions.js?v=56b748c1a7';
-import { plot } from './molecule-ui.js?v=515bbf9a7a';
+import { plot } from './molecule-ui.js?v=e11455565a';
 import { getPlane, makeStack, SOFTWARE } from './stack.js?v=80ede77285';
 import { toCsv, writeTiff } from './export.js?v=489f05db26';
 
