@@ -42,6 +42,7 @@ This file lists what BioNuclei cannot do, or cannot yet claim. It is updated wit
 
 - `pip install -e .` on Linux pulls the default PyTorch wheel, which includes CUDA libraries and is several gigabytes. The CPU-only wheel is much smaller. The install guide gives the CPU index URL.
 - The package is not yet on PyPI.
+- The installed app keeps three offline copies (website app shell, Studio 1.x, Studio 2.0) so each can be updated on its own. Files the two Studios share are stored twice: about 4.5 MB on the device instead of 2.6 MB. Online, pages always load their newest version, and the browser also updates changed parts by itself on the next visit. Check for updates is for updating offline copies sooner, or one at a time. Tested in Chrome only.
 
 ## Platforms
 

@@ -48,6 +48,7 @@ def build(text: str) -> str:
     swap("<title>Image Studio | BioNuclei</title>", "<title>Image Studio 2.0 | BioNuclei</title>")
     swap("connect-src 'self' https://bionuclei-community-analyzer.onrender.com;",
          f"connect-src 'self' https://bionuclei-community-analyzer.onrender.com {RUNTIME};")
+    swap('data-check-updates="studio"', 'data-check-updates="studio2"')
     swap("<span>BioNuclei <b>Studio</b></span>", "<span>BioNuclei <b>Studio 2.0</b></span>")
     swap('<a href="bionuclei-studio.html" aria-current="page" title="Studio 1.x', '<a href="bionuclei-studio.html" title="Studio 1.x')
     swap('<a href="bionuclei-studio2.html" title="Studio 2.0:', '<a href="bionuclei-studio2.html" aria-current="page" title="Studio 2.0:')
