@@ -21,7 +21,6 @@ Every compute-heavy step, measured on CPU. A number appears here only after it w
 | Lab server load test after Studio 2.0, 1000 simultaneous uploads | BBBC039 sample each, production limits | 8 accepted and completed in 28.5 s, the rest refused with 429 and Retry-After, health p95 123 ms, 0 failures | 1056 MB | 1 uvicorn process, load generator on the same 2 cores | Linux, 2 cores, 8 GB, `scripts/load_test_lab.py` | 17 Dec 2026 |
 | Single molecules on a real recording | 300 frames of 640 x 424, 166,718 spots | 106.5 s | not measured | 1 Node process | Linux, 2 cores, 8 GB, `scripts/validate_molecules_real.py` | 17 Dec 2026 |
 | Real-data checks: tracking and spots | 20 frames of 700 x 1100, and 20 crops of 608 x 608 at 20 settings | 204 s in all | not measured | 1 Node process at a time | Linux, 2 cores, 8 GB, `scripts/validate_real_data.py` | 21 Dec 2026 |
-| Live folder replay | 20 frames of 700 x 1100, one every 2 s, classical outlining in Chrome | 717 ms median per frame, 845 ms max; 42.1 s in all | not measured | 1 browser tab, 1 web worker | Linux, 2 cores, 8 GB, `scripts/validate_live_replay.py` | 22 Dec 2026 |
 | Studio nucleus tracking, in the page | Synthetic time-lapse, 320 × 240, 24 frames, 14 to 18 nuclei | 3.8 s | not measured | 1 worker (Chrome) | Linux, 2-core test machine | 16 Dec 2026 |
 | BioMCP workflow, segmentation step | BBBC039 sample, 696 × 520, trained model | 3.6 s | not measured | CPU, default threads | same | 16 Dec 2026 |
 

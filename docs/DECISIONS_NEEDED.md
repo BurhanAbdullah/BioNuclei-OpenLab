@@ -108,3 +108,12 @@ Every Pillow release, 13.0.0 included, is listed with no fixed version. The faul
 - **Option A, recommended:** leave the check failing and upgrade as soon as a fixed Pillow is released. Nothing to change.
 - **Option B:** add `--ignore-vuln CVE-2026-137940` to `.github/workflows/security.yml` with a comment and a review date, so the check is green again. This hides the advisory until someone removes the line.
 
+## D16. Cell Tracking Challenge data: permission (22 December 2026)
+
+The Cell Tracking Challenge's conditions of use (celltrackingchallenge.net/datasets) require explicit permission from the organisers for public scientific use outside the challenge, and permission from the organisers and each data provider for commercial use. Cloning the datasets or their annotations is forbidden. On 21 and 22 December, 20 frames of Fluo-N2DL-HeLa (via trackastra) and its markers (via most-ieeta/Cell-tracking-challenge) were used to check Studio's tracking, and the numbers were published. That was done before these conditions were checked. Nothing of the data was copied into this repository.
+
+- **Done now, reversible:** the numbers are withdrawn from the site, the docs and the records. The scripts stay. The test that quoted them now checks that they stay withdrawn.
+- **Option A, recommended:** email the organisers (address on celltrackingchallenge.net), describe BioNuclei and its MIT licence, and ask permission to (1) publish the tracking check and (2) train a tracker (planned E12) on the 2-D training datasets and release its weights. Restore the numbers only with a written yes.
+- **Option B:** do not use challenge data. Build E12 only on data with an open licence that covers training and release.
+- The same question applies to FociRad and to most-ieeta/Cell-tracking-challenge, which state no licence: their use is for measurement only and nothing is copied, but a yes from their authors would make that certain.
+

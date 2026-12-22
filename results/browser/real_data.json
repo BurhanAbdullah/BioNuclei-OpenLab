@@ -1,42 +1,4 @@
 {
- "tracking": {
-  "data": {
-   "movie": "Cell Tracking Challenge Fluo-N2DL-HeLa, sequence 02, frames 1 to 20",
-   "from": "trackastra (BSD-3-Clause) and most-ieeta/Cell-tracking-challenge",
-   "sha256": "f37e65213c76c14fc8c2f34b9861f3437225a5372da3a056344afda6a3b3ad52",
-   "human_markers": 1849,
-   "match_radius_px": 6
-  },
-  "studio_on_challenge_outlines": {
-   "links_in_truth": 1426,
-   "links_with_both_nuclei_found": 1139,
-   "links_kept": 1136,
-   "share_kept": 0.7966,
-   "share_kept_where_found": 0.9974,
-   "wrong_joins": 4,
-   "tracks": 261,
-   "seconds": 0.045
-  },
-  "studio_on_its_own_outlines": {
-   "links_in_truth": 1426,
-   "links_with_both_nuclei_found": 896,
-   "links_kept": 857,
-   "share_kept": 0.601,
-   "share_kept_where_found": 0.9565,
-   "wrong_joins": 5,
-   "tracks": 396,
-   "seconds": 0.047
-  },
-  "trackpy_on_challenge_outlines": {
-   "links_in_truth": 1426,
-   "links_with_both_nuclei_found": 1139,
-   "links_kept": 1136,
-   "share_kept": 0.7966,
-   "share_kept_where_found": 0.9974,
-   "wrong_joins": 18,
-   "trackpy_version": "0.7"
-  }
- },
  "foci": {
   "data": {
    "images": "FociRad test crops, gamma-H2AX, green channel",
@@ -107,5 +69,6 @@
    },
    "spearman_dose_vs_count": 0.927
   }
- }
+ },
+ "tracking_withdrawn": "Run on Cell Tracking Challenge data on 21 December 2026. Its conditions require permission for public scientific use outside the challenge, so the numbers are not kept here until permission is given (docs/DECISIONS_NEEDED.md, D16)."
 }
