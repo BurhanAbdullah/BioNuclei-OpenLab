@@ -38,7 +38,7 @@ def main() -> None:
 
         net = m.BoundaryUNet3D()
         net.load_state_dict(torch.load(out / "e9.pt", map_location="cpu"))
-        torch.set_num_threads(2)
+        torch.set_num_threads(4)
         method = lambda v: m.segment(net, v)  # noqa: E731
     else:
         method = lambda v: segment3d(v)[0]  # noqa: E731
@@ -60,7 +60,7 @@ def main() -> None:
     commit = subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True, cwd=ROOT).stdout.strip()
     run = {"commit": commit, "method": a.method, "parts": a.parts, "volumes_sha256": sums.hexdigest(), "wall_clock_minutes": round((time.time() - start) / 60, 1),
            "peak_memory_mb": round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024), "threads": 2}
-    (out / "run.json").write_text(json.dumps(run, indent=1) + "\n", encoding="utf-8")
+    (out / "score_run.json").write_text(json.dumps(run, indent=1) + "\n", encoding="utf-8")
     print(json.dumps(summary, indent=1))
 
 

@@ -75,8 +75,8 @@ def main() -> None:
     log = open(OUT / "train_log.jsonl", "w", encoding="utf-8")
     start, best, gen, running = time.time(), (-1.0, None), batches(train, rng), []
     for step in range(1, t["steps"] + 1):
-        if time.time() - start > 10 * 3600:
-            log.write(json.dumps({"stopped": "10-hour limit in configs/3d/e9.json", "step": step}) + "\n")
+        if time.time() - start > 5.5 * 3600:
+            log.write(json.dumps({"stopped": "5.5-hour limit in configs/3d/e9.json", "step": step}) + "\n")
             break
         net.train()
         x, y = next(gen)

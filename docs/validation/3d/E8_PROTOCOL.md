@@ -55,4 +55,4 @@ No method can be guaranteed under 2% error on every image. These results report 
 
 ## Outputs
 
-`results/3d/E8/`: `per_volume.csv` (one row per volume and method), `summary.json`, `run.json` (commit, data checksums, wall-clock time, peak memory, threads).
+`results/3d/E8/`: `per_volume.csv` (one row per volume and method), `summary.json`, `score_run.json` (commit, data checksums, wall-clock time, peak memory, threads).
