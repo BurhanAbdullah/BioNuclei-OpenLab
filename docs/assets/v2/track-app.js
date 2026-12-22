@@ -4,7 +4,7 @@ import { getPlane, makeStack, SOFTWARE } from '../studio/stack.js?v=80ede77285';
 import { autoRange } from '../studio/display.js?v=62d025bec9';
 import { writeTiff, toCsv } from '../studio/export.js?v=489f05db26';
 import { runTask } from '../studio/offload.js?v=28f56dbbc5';
-import { frameObjects, trackNuclei, summariseTracks, ctcTable, trackedLabels, TRACK_LIMITS } from '../studio/nuclei-track.js?v=3950359e58';
+import { frameObjects, trackNuclei, summariseTracks, ctcTable, trackedLabels, TRACK_LIMITS } from '../studio/nuclei-track.js?v=0299deb6a1';
 import { syntheticMovie } from '../studio/synthetic-movie.js?v=2d4ec1b600';
 import { lineChart, lineageSvg, colourOf } from '../studio/charts.js?v=fe6f932f94';
 

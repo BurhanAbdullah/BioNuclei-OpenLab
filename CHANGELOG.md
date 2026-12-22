@@ -4,10 +4,14 @@ Notable changes to the website, Image Studio and the Lab. Science results are re
 
 ## Unreleased
 
+### Tracking numbers on Cell Tracking Challenge data withdrawn (22 December 2026)
+
+- Its conditions require permission for public use outside the challenge, which was not asked before the numbers were published. They are withdrawn until permission is given (D16). Live folder mode and tracking itself are unchanged.
+
 ### Live folder tracking (22 December 2026)
 
 - **Follow a live folder** in Studio, on the opening screen and in Tracking: pick the folder your microscope software saves frames into, and Studio tracks nuclei as each frame arrives, in the browser. It never controls the microscope. Experimental.
-- Replaying a real HeLa movie, it kept up at one frame every 2 s and gave the same tracks as offline tracking. Record `results/browser/live_replay.json`.
+- In tests it gives the same tracks as offline tracking. (A replay of a real movie was withdrawn, D16.)
 
 ### One million random checks (22 December 2026)
 
@@ -19,7 +23,7 @@ Notable changes to the website, Image Studio and the Lab. Science results are re
 
 ### Checks on real, public data (21 December 2026)
 
-- **Nucleus tracking:** 20 frames of a real HeLa movie with human tracks. Linking kept 1,136 of 1,139 findable links.
+- **Nucleus tracking:** a check on a real movie with human tracks; its numbers were withdrawn on 22 December (D16).
 - **Spots:** 20 real gamma-H2AX crops at 0, 2 and 6 Gy. The default threshold counted noise on these photon-limited images. Studio now warns on such images, and setting Sensitivity on untreated controls gave a clear dose response.
 - Record `results/browser/real_data.json`, script `scripts/validate_real_data.py`. The tools stay Experimental.
 
