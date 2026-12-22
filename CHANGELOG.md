@@ -4,6 +4,11 @@ Notable changes to the website, Image Studio and the Lab. Science results are re
 
 ## Unreleased
 
+### 3-D model, E9: code ready, waiting for data (22 December 2026)
+
+- Settings frozen in `configs/3d/e9.json` before any data was seen. Model, training, scoring and download scripts written and tested on code-drawn spheres.
+- Not trained and not scored: BBBC050 and NIS3D are on hosts this workspace cannot reach. No 3-D result exists.
+
 ### Live folder tracking (22 December 2026)
 
 - **Follow a live folder** in Studio, on the opening screen and in Tracking: pick the folder your microscope software saves frames into, and Studio tracks nuclei as each frame arrives, in the browser. It never controls the microscope. Experimental.
