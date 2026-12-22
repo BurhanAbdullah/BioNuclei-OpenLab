@@ -147,18 +147,24 @@ def test_the_real_recording_record_is_kept_with_its_known_faults():
 
 
 def test_real_data_record_and_the_text_that_quotes_it():
-    """Tracking and spots on real public data: the record and the limits page say the same thing."""
+    """Spots on real public data: the record and the limits page say the same thing. The tracking check on
+    Cell Tracking Challenge data stays withdrawn until its owners allow publishing it (D16): no number of it is
+    kept or shown anywhere."""
+    import glob
+
     record = json.loads((ROOT / "results" / "browser" / "real_data.json").read_text(encoding="utf-8"))
-    linking = record["tracking"]["studio_on_challenge_outlines"]
-    assert linking["links_kept"] / linking["links_with_both_nuclei_found"] > 0.99
-    assert linking["wrong_joins"] <= record["tracking"]["trackpy_on_challenge_outlines"]["wrong_joins"]
+    assert "tracking" not in record and "D16" in record["tracking_withdrawn"]
+    assert not (ROOT / "results" / "browser" / "live_replay.json").exists()
+    shown = [ROOT / "docs" / "LIMITATIONS.md", ROOT / "docs" / "IMAGE_STUDIO.md", ROOT / "STATUS.md", *map(Path, glob.glob(str(ROOT / "docs" / "**" / "*.html"), recursive=True)), *map(Path, glob.glob(str(ROOT / "docs" / "assets" / "studio" / "*.js")))]
+    for f in shown:
+        text = f.read_text(encoding="utf-8")
+        assert "1,136" not in text and "Fluo-N2DL-HeLa" not in text and "real HeLa movie" not in text, f
     spots = record["foci"]["diameter_24_px"]
     assert spots["default_sensitivity_5"]["0 Gy"] > 10, "the default overcounts on these images, and the text says so"
     assert spots["default_warned_images"] == 20
     low, mid, high = (spots["range_with_chosen"][k] for k in ("0 Gy", "2 Gy", "6 Gy"))
     assert low[1] < mid[0] and mid[1] < high[0]
     limits = " ".join((ROOT / "docs" / "LIMITATIONS.md").read_text(encoding="utf-8").split())
-    assert f"kept {linking['links_kept']:,} of the {linking['links_with_both_nuclei_found']:,}" in limits
     assert f"the means were {spots['with_chosen']['0 Gy']}, {spots['with_chosen']['2 Gy']} and {spots['with_chosen']['6 Gy']}" in limits
 
 

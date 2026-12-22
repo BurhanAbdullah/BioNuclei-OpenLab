@@ -5,7 +5,7 @@ import { readTiff } from './tiff.js?v=4f5f8abe2b';
 import { getPlane, planeStats, describe, StudioError, typeRange, SOFTWARE, plural } from './stack.js?v=80ede77285';
 import { mountTour } from './tour.js?v=682f8f082e';
 import { mountLayers } from './layers.js?v=ac3b2478cc';
-import { mountPalette } from './palette.js?v=8fb32f4bdc';
+import { mountPalette } from './palette.js?v=8277e6888b';
 import { mountShell } from './shell.js?v=ed5c1ab650';
 import { mountBench } from './bench.js?v=a9fe62def5';
 import { mountWorkstation } from './workstation.js?v=aa04ce41c3';
@@ -665,7 +665,7 @@ import('./batch-ui.js?v=a5bb3e21ae').then(m => m.mount(studio, $('batchMount')))
   console.error(e);
 });
 import('./extra-ui.js?v=a41e57b033').then(m => { m.mountAlign(studio); m.mountColoc(studio, $('colocMount')); m.mountTeach(studio, $('teachMount')); }).catch(console.error);
-import('./track-ui.js?v=8e6799c7e5').then(m => m.mount(studio, $('trackMount'))).catch(e => {
+import('./track-ui.js?v=1f4a535a72').then(m => m.mount(studio, $('trackMount'))).catch(e => {
   $('trackMount').innerHTML = '<p class="st-note">The tracking module could not be loaded. Reload the page to try again.</p>';
   console.error(e);
 });

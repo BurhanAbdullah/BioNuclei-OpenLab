@@ -31,7 +31,7 @@ export function mountPalette(studio, doc = document) {
     B('Play Z planes', 'zPlay', 'stop animate'), B('Play time points', 'tPlay', 'stop animate movie'),
     B('Undo image step', 'undoBtn', '', 'Ctrl Z'), B('Redo image step', 'redoBtn', '', 'Ctrl Shift Z'), B('Reset to the original image', 'resetBtn'),
     B('Save session', 'sessionSave', 'export steps'), B('Export objects table (CSV)', 'morphCsv', 'measurements'), B('Export label image (TIFF)', 'morphMask', 'mask'), B('Export current image (TIFF)', 'expTiff'), B('Export figure (PNG)', 'expFig', 'scale bar'), B('Export provenance (JSON)', 'expProv', 'history steps'),
-    B('Switch light or dark theme', 'themeToggle', 'appearance'), B('Keyboard shortcuts', 'keysOpen', 'help', '?'), B('Take the one-minute tour', 'tourStart', 'help'),
+    B('Switch light or dark theme', 'themeToggle', 'appearance'), B('Keyboard shortcuts', 'keysOpen', 'help', '?'), B('Check for updates', 'barUpdates', 'help'), B('Take the one-minute tour', 'tourStart', 'help'),
   ];
   const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   function render() {

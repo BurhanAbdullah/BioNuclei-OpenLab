@@ -35,7 +35,12 @@ def test_service_worker_installs_and_precaches_the_app_shell(server, browser):
         for (const n of names) for (const r of await (await caches.open(n)).keys()) out.push(r.url);
         return {names, out};
     }""")
-    assert len(keys["names"]) == 1 and keys["names"][0].startswith("bn-")
+    parts = json.loads((DOCS / "app-versions.json").read_text(encoding="utf-8"))["parts"]
+    assert sorted(keys["names"]) == sorted(f"bn-{k}-{v['version']}" for k, v in parts.items()), "one cache per part, named by its version"
+    for name, part in ((f"bn-{k}-{v['version']}", v) for k, v in parts.items()):
+        held = page.evaluate("async (n) => (await (await caches.open(n)).keys()).map(r => r.url)", name)
+        held = {u.split(server + "/", 1)[1] for u in held if u.startswith(server)}
+        assert not [u for u in part["files"] if u not in held], name
     cached = {u.split(server + "/", 1)[1] for u in keys["out"] if u.startswith(server)}
     missing = [u for u in PRECACHE if u not in cached]
     assert not missing, missing
