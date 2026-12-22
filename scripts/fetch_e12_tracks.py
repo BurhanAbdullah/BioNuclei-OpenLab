@@ -28,11 +28,14 @@ class HttpRange:
 
     def __init__(self, url: str):
         self.url, self.pos, self.fetched = url, 0, 0
-        req = urllib.request.Request(url, method="HEAD")
+        # Ask for one byte. A 206 answer with Content-Range proves ranges work, whatever the headers claim.
+        req = urllib.request.Request(url, headers={"Range": "bytes=0-0"})
         with urllib.request.urlopen(req, timeout=60) as r:  # noqa: S310 - fixed https URL
-            self.size = int(r.headers["Content-Length"])
-            if r.headers.get("Accept-Ranges", "").lower() != "bytes":
-                sys.exit("The server does not accept range requests, so the archive cannot be read in parts.")
+            cr = r.headers.get("Content-Range", "")
+            if r.status != 206 or "/" not in cr:
+                sys.exit(f"The server answered {r.status} without a byte range, so the archive cannot be read in parts.")
+            self.size = int(cr.rsplit("/", 1)[1])
+            self.url = r.geturl()  # read from where the download link leads
 
     def seekable(self) -> bool:
         return True
