@@ -24,6 +24,7 @@ jobs:
       - name: Read the archive's listing and its small files
         run: python scripts/fetch_e12_tracks.py --to data/e12
       - name: Show what was found
+        if: always()
         run: |
           python - <<'PY'
           import json
@@ -34,7 +35,8 @@ jobs:
           PY
           find data/e12/tracks -type f | head -50
           head -c 1500 data/e12/README.md
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: e12-lineages
           path: data/e12
