@@ -5,7 +5,7 @@
 export const LIVE_LIMITS = [
   'Studio reads the folder your acquisition software saves to. It does not control or connect to the microscope.',
   'One TIFF per time point, read in name order. A file is read once its size has stopped changing between two looks. A file that cannot be read yet is tried again, up to five looks, before it is skipped.',
-  'Tested by replaying a real HeLa movie into a folder frame by frame. Not yet run beside a microscope.',
+  'Tested by writing movies into a folder frame by frame. Not yet run beside a microscope.',
   'Folder access needs Chrome or Edge on a computer. Nothing is uploaded.',
 ];
 

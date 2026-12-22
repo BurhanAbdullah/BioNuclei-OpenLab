@@ -68,8 +68,8 @@ Datasets are downloaded by scripts and are not stored in this repository.
 |---|---|---|
 | `bulk_water` recording, trackpy-examples (commit 09fb307) | Check of single-molecule tracking on real beads. Downloaded by the person who runs the script, not copied here | BSD-3-Clause or CC BY 3.0 |
 | trackpy 0.7 | Independent reference in the same check, and in the tracking check | BSD-3-Clause |
-| Fluo-N2DL-HeLa, first 20 frames of sequence 02, as shipped in trackastra | Check of nucleus tracking. Not copied here | trackastra is BSD-3-Clause. The images are Cell Tracking Challenge data, used under its terms |
-| Fluo-N2DL-HeLa tracking markers as polygons, most-ieeta/Cell-tracking-challenge | Human answers for the same check. Not copied here | No licence stated. Cell Tracking Challenge ground truth |
+| Fluo-N2DL-HeLa, first 20 frames of sequence 02, as shipped in trackastra | Check of nucleus tracking. Not copied here | trackastra is BSD-3-Clause. The images are Cell Tracking Challenge data, whose conditions require permission for public use outside the challenge. Numbers withdrawn until permission is given (D16) |
+| Fluo-N2DL-HeLa tracking markers as polygons, most-ieeta/Cell-tracking-challenge | Human answers for the same check. Not copied here | No licence stated. Cell Tracking Challenge ground truth: same conditions, see D16 |
 | FociRad test crops, github.com/Khaisang/FociRad | Dose-response check of spot counting. Not copied here | No licence stated |
 
 ## Optional tools named in the plans (not installed by default)
