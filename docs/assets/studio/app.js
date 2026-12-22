@@ -1,7 +1,7 @@
 // Image Studio page controller. Wires the interface to the tested engine
 // modules. All processing happens in this browser tab.
 
-import { readTiff } from './tiff.js?v=25e6e06082';
+import { readTiff } from './tiff.js?v=4f5f8abe2b';
 import { getPlane, planeStats, describe, StudioError, typeRange, SOFTWARE, plural } from './stack.js?v=80ede77285';
 import { mountTour } from './tour.js?v=682f8f082e';
 import { mountLayers } from './layers.js?v=ac3b2478cc';
@@ -637,10 +637,10 @@ wire();
 setStep('open');
 document.documentElement.dataset.studio = SOFTWARE;
 // Morphology mounts first so that its objects can feed the foci panel.
-import('./morph-ui.js?v=c8355cb3f3').then(m => m.mount(studio, $('morphMount'))).catch(e => {
+import('./morph-ui.js?v=21e167ee17').then(m => m.mount(studio, $('morphMount'))).catch(e => {
   $('morphMount').innerHTML = '<p class="st-note">The morphology module could not be loaded. Reload the page to try again.</p>';
   console.error(e);
-}).finally(() => import('./foci-ui.js?v=8ac6c2946c').then(m => m.mount(studio, $('fociMount'))).catch(e => {
+}).finally(() => import('./foci-ui.js?v=6115837232').then(m => m.mount(studio, $('fociMount'))).catch(e => {
   $('fociMount').innerHTML = '<p class="st-note">The foci module could not be loaded. Reload the page to try again.</p>';
   console.error(e);
 }));
@@ -648,7 +648,7 @@ import('./chromatin-ui.js?v=b7294da92f').then(m => m.mount(studio, $('chromatinM
   $('chromatinMount').innerHTML = '<p class="st-note">The chromatin module could not be loaded. Reload the page to try again.</p>';
   console.error(e);
 });
-import('./organelle-ui.js?v=bc112a99c1').then(m => m.mount(studio, $('organelleMount'))).catch(e => {
+import('./organelle-ui.js?v=421333972a').then(m => m.mount(studio, $('organelleMount'))).catch(e => {
   $('organelleMount').innerHTML = '<p class="st-note">The organelle module could not be loaded. Reload the page to try again.</p>';
   console.error(e);
 });
@@ -660,7 +660,7 @@ import('./regions-ui.js?v=c2c49b0c37').then(m => m.mount(studio, $('regionMount'
   $('regionMount').innerHTML = '<p class="st-note">The region module could not be loaded. Reload the page to try again.</p>';
   console.error(e);
 });
-import('./batch-ui.js?v=8f53cc178d').then(m => m.mount(studio, $('batchMount'))).catch(e => {
+import('./batch-ui.js?v=a5bb3e21ae').then(m => m.mount(studio, $('batchMount'))).catch(e => {
   $('batchMount').innerHTML = '<p class="st-note">The batch module could not be loaded. Reload the page to try again.</p>';
   console.error(e);
 });

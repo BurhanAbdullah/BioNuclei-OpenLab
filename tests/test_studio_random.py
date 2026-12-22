@@ -169,3 +169,11 @@ def test_spot_detection_warns_on_photon_limited_images_only(studio):
     for plane, warned in ((dim, True), (bright, False)):
         r = studio("foci_warn", plane=v.b64(plane), w=128, h=128)
         assert bool(r) is warned
+
+
+@pytest.mark.parametrize("case", [7441, 8804, 10183, 68913, 72164, 76841, 19082])
+def test_damaged_tiffs_found_in_the_million_case_run_no_longer_hang(studio, case):
+    """A damaged rows-per-strip tag made the decoder loop for minutes, and a page claiming 182 samples per
+    pixel was unpacked (660 MB) before being refused. Each case must now finish within the usual time limit."""
+    family = list(v.EXACT).index("damaged")
+    v.EXACT["damaged"][0](studio, np.random.default_rng([20261216, family, case]))

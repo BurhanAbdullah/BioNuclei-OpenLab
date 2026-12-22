@@ -175,7 +175,7 @@ export async function readTiff(buffer, { UTIF, name = 'image.tif' } = {}) {
   for (const p of pages) {
     const w = first(p, 256, 0), h = first(p, 257, 0), bits = (tag(p, 258) || [1]), perPixel = bits[0] * Math.max(bits.length, first(p, 277, 1)) / 8;
     if (!(w > 0 && h > 0)) throw new StudioError('The TIFF declares an image without width or height. The file is corrupt.');
-    total += w * h;
+    total += w * h * Math.max(1, first(p, 277, 1)); // every sample becomes a channel plane, so count samples, not pixels
     if (w * h > LIMITS.maxPlanePixels || total > LIMITS.maxTotalPixels) throw new StudioError(`The TIFF declares ${total.toLocaleString('en')} pixels, above what this browser tab can open.`, 'Open a smaller region or fewer planes. If the image is not that large, the file is corrupt.');
     const tiled = tag(p, 324), counts = tag(p, 279), rows = Math.min(first(p, 278, h) || h, h);
     if (tiled) {
@@ -188,6 +188,9 @@ export async function readTiff(buffer, { UTIF, name = 'image.tif' } = {}) {
       if (first(p, 259, 1) === 1 && (strips.length === 1 ? strips[0] + need > bytes : counts && counts.reduce((a, b) => a + b, 0) < need)) throw new StudioError('The TIFF is incomplete: image data is missing. The file may be truncated or corrupt.', 'Copy the original file again and retry.');
     }
   }
+  // Refuse pages that disagree before decoding any of them: a damaged header can declare hundreds of samples per pixel.
+  const shape = p => [first(p, 256, 0), first(p, 257, 0), (tag(p, 258) || [1])[0], first(p, 277, 1)].join();
+  if (pages.some(p => shape(p) !== shape(pages[0]))) throw new StudioError('The pages in this TIFF have different sizes or pixel types.', 'Image Studio needs every page to have the same size and type.');
   for (const p of pages) {
     try { UTIF.decodeImage(buffer, p, ifds); } catch (e) { throw new StudioError('A TIFF page could not be decoded. The file may be corrupt or use unsupported compression.'); }
   }

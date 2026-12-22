@@ -560,7 +560,7 @@ Detection on a 256 × 256 image takes 40 to 70 ms on the test machine (Node 22, 
 
 ### Random tests
 
-`python scripts/validate_studio_random.py` sends 23,600 random inputs through the Studio's own code and compares each answer with an independent reference. Record: [`validation/studio_random.json`](validation/studio_random.json). Seeds are fixed, so any case can be repeated. A short version runs with every test run.
+`python scripts/validate_studio_random.py` sends 23,600 random inputs through the Studio's own code and compares each answer with an independent reference. Record: [`validation/studio_random.json`](validation/studio_random.json). Seeds are fixed, so any case can be repeated. A short version runs with every test run. On 22 December 2026 the same script ran 1,001,070 cases with `--scale 44.1`: 1,001,067 agree, and the three that do not are explained in [`results/browser/random_million.json`](https://github.com/BurhanAbdullah/BioNuclei-OpenLab/blob/main/results/browser/random_million.json). That run found two TIFF faults, both now fixed.
 
 | Checked | Cases | Reference |
 |---|---|---|

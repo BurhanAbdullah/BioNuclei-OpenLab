@@ -4,6 +4,13 @@ Notable changes to the website, Image Studio and the Lab. Science results are re
 
 ## Unreleased
 
+### One million random checks (22 December 2026)
+
+- 1,001,070 random cases against SciPy, scikit-image, tifffile, NumPy and the CSV module: 1,001,067 agree. Record `results/browser/random_million.json`.
+- **Two faults found and fixed:** a damaged TIFF whose rows-per-strip value was huge froze the tab for minutes, and a damaged page claiming 182 samples per pixel was unpacked (about 660 MB) before being refused. Both now fail in milliseconds.
+- **Three cases still disagree, all explained:** one saturation edge case, and two Costes thresholds on very small regions.
+- The runtime assistant no longer repeats "open an image" twice.
+
 ### Checks on real, public data (21 December 2026)
 
 - **Nucleus tracking:** 20 frames of a real HeLa movie with human tracks. Linking kept 1,136 of 1,139 findable links.
