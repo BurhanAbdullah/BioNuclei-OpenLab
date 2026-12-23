@@ -2,6 +2,7 @@ name: BBBC039 baseline experiment
 
 on:
   push:
+    branches: [main]
     paths:
       - 'src/**'
       - 'scripts/train_bbbc039.py'
@@ -10,6 +11,11 @@ on:
       - 'scripts/build_bbbc039_split.py'
       - 'scripts/download_bbbc039.py'
       - 'scripts/verify_bbbc039.py'
+      - 'scripts/verify_bbbc039_checkpoint.py'
+      - 'scripts/evaluate_s_biad634.py'
+      - 'scripts/metrics_instance.py'
+      - 'scripts/download_s_biad634.py'
+      - '.github/workflows/s_biad634_zero_shot.yml'
       - 'configs/bbbc039_baseline.yaml'
       - 'pyproject.toml'
       - '.github/workflows/bbbc039_baseline.yml'
@@ -18,7 +24,7 @@ on:
       epochs:
         description: 'Training epochs for the reproducible run'
         required: false
-        default: '20'
+        default: '100'
       seed:
         description: 'Random seed'
         required: false
@@ -57,7 +63,7 @@ jobs:
             --output data/manifests/bbbc039_official_split.json
       - name: Train boundary-aware U-Net baseline
         env:
-          EPOCHS: ${{ inputs.epochs || '20' }}
+          EPOCHS: ${{ inputs.epochs || '100' }}
         run: |
           python scripts/train_bbbc039.py \
             --config configs/bbbc039_baseline.yaml \
