@@ -1,0 +1,86 @@
+{
+ "experiment": "E14",
+ "config": "configs/3d/e14.json",
+ "cellpose_version": "3.1.1.3",
+ "diameter_tuning_validation_mean_f1": {
+  "8": 0.0,
+  "12": 0.013694638694638694,
+  "16": 0.10700665447571427,
+  "20": 0.23135313151830444,
+  "24": 0.26075122545329754,
+  "30": 0.20001717194683294
+ },
+ "diameter_px": 24,
+ "cellpose_test": {
+  "n_volumes": 44,
+  "n_groups": 4,
+  "iterations": 2000,
+  "seed": 42,
+  "resampling_unit": "group (embryo or sample)",
+  "pooled_f1": 0.408130081300813,
+  "total_gt": 437,
+  "total_pred": 793,
+  "f1": {
+   "mean": 0.3066713813246413,
+   "lower_95": 0.24712865399073622,
+   "upper_95": 0.34884633768897816
+  },
+  "precision": {
+   "mean": 0.26464672516861715,
+   "lower_95": 0.21365696498594752,
+   "upper_95": 0.3040986761205329
+  },
+  "recall": {
+   "mean": 0.4034045657498763,
+   "lower_95": 0.32464866256215497,
+   "upper_95": 0.4562721369539551
+  },
+  "mean_matched_iou": {
+   "mean": 0.4010828434087426,
+   "lower_95": 0.359835461744864,
+   "upper_95": 0.4438609942825007
+  },
+  "count_rel_error": {
+   "mean": 2.5452839258061903,
+   "lower_95": 2.2464404007928787,
+   "upper_95": 2.7858399480542624
+  },
+  "foreground_dice": {
+   "mean": 0.6085236489368028,
+   "lower_95": 0.5740931836646606,
+   "upper_95": 0.6497613169599059
+  }
+ },
+ "pooled_f1": {
+  "cellpose": 0.408130081300813,
+  "e9": 0.8103448275862069
+ },
+ "late_pooled_f1": {
+  "cellpose": 0.5212298682284041,
+  "e9": 0.7441016333938294
+ },
+ "paired_e9_minus_cellpose": {
+  "mean_difference": 0.6223911505709099,
+  "lower_95": 0.5408286471810468,
+  "upper_95": 0.713478080823745,
+  "verdict": "E9 better",
+  "n_volumes": 44,
+  "n_groups": 4
+ },
+ "compute": {
+  "wall_minutes": 243.4,
+  "peak_memory_mb": 2163,
+  "threads": 4
+ },
+ "provenance": {
+  "source": "GitHub Actions run 51056275264, job log, branch e8-3d",
+  "url": "https://github.com/BurhanAbdullah/BioNuclei-OpenLab/actions/runs/51056275264",
+  "artifact": "e10-results (90-day retention)",
+  "transcribed": "2026-12-23, parsed from the log, values unchanged",
+  "time_v": {
+   "wall": "4:03:27",
+   "max_rss_kb": 2214660
+  },
+  "renamed": "Run under the name E10 (scripts/run_e10.py, configs/3d/e10.json, identical content). Renamed E14 on 23 December because 3D_PLAN.md already reserves E10 for domain robustness."
+ }
+}
