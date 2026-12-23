@@ -4,6 +4,14 @@ Notable changes to the website, Image Studio and the Lab. Science results are re
 
 ## Unreleased
 
+### Segmentation methods, chromatin in batch, and biological replicates (23 December 2026)
+
+- **Segmentation methods** in both Studios: Otsu, Li, Triangle, Yen, Mean, IsoData and Minimum thresholds; local Gaussian, local mean, Sauvola and Niblack; splitting by distance, intensity or gradient watershed; and cell territories by Voronoi tessellation or nearest nucleus edge. Each matches scikit-image or SciPy on random images (`tests/test_segment_methods.py`, 22 tests). The default (Otsu with distance splitting) is unchanged.
+- **On real nuclei** (50 BBBC038 test images, default settings, nothing tuned) the best methods tie at a mean F1 of about 0.80 (Li with distance splitting 0.799, the default 0.793). Local thresholds at default settings did poorly. Record: `results/browser/segmentation_methods.json`.
+- **Batch** now counts chromatin domains per nucleus, follows the Segmentation panel's method, and measures several files at once on the device.
+- **Biological replicates:** a design from folders, file names or a sample sheet; replicate means; Welch, paired t or ANOVA on replicate values with Holm correction; and a SuperPlot. Tested on 100 synthetic images with known truth, and with a folder of 100 TIFFs in Chrome (115 s on one core).
+- Fixed before release: files of the same name in different replicate folders were merged, and the replicate comparison clashed with the two-group comparison. Both were found by the 100-image tests.
+
 ### 3-D comparison, E14: E9 against Cellpose 3 (23 December 2026)
 
 - On the same BBBC050 test embryos, E9's mean object F1 was 0.929 against 0.307 for Cellpose 3 'nuclei' used out of the box. Paired difference +0.622 (95% interval +0.541 to +0.713). Cellpose was not trained on this data and E9 was, so this is what each tool gives a user, not an architecture contest. Details in `docs/validation/3d/E14_RESULTS.md`.

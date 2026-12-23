@@ -13,6 +13,9 @@ import { classifyPixels } from './classifier.js?v=4425c6ba1b';
 
 import { segmentSmall } from './smallnet.js?v=cdfa2565fd';
 
+import { segmentWith, cellTerritories } from './segment-methods.js?v=5753fa4848';
+import { analyseChromatin } from './chromatin.js?v=11259e663b';
+
 export const TASKS = {
   segmentSmall: (plane, width, height, options) => segmentSmall(plane, width, height, options),
   align: (stack, options) => align(stack, options),
@@ -23,4 +26,7 @@ export const TASKS = {
   detect3d: (planes, width, height, options) => detect3d(planes, width, height, options),
   segmentClassical: (plane, width, height, options) => segmentClassical(plane, width, height, options),
   segment3d: (planes, width, height, options) => segment3d(planes, width, height, options),
+  segmentWith: (plane, width, height, options) => segmentWith(plane, width, height, options),
+  cellTerritories: (labels, width, height, options) => cellTerritories(labels, width, height, options),
+  chromatin: (plane, labels, width, height, options) => analyseChromatin(plane, labels, width, height, options),
 };

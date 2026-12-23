@@ -34,10 +34,13 @@ read_provenance           read</code></pre><figcaption>The six BioMCP tools that
 <tr><th scope="row">Paint, erase, merge and split outlines by hand</th><td>Studio</td><td>{{available}}</td></tr>
 <tr><th scope="row">Foci</th><td>Studio</td><td>{{experimental}} Synthetic images, and a dose response on 20 real gamma-H2AX images</td></tr>
 <tr><th scope="row">Chromatin, organelles</th><td>Studio</td><td>{{experimental}} Synthetic images only</td></tr>
+<tr><th scope="row">Classical segmentation methods (7 global and 4 local thresholds, 3 ways to split, Voronoi cell territories)</th><td>Studio</td><td>{{tested}} Match scikit-image; on 50 real BBBC038 images the best reach a mean F1 of about 0.80</td></tr>
+<tr><th scope="row">A whole experiment by biological replicate: 100 images or more, nuclei, foci and chromatin domains, replicate statistics</th><td>Studio</td><td>{{tested}} 100 images with known answers; the tools it runs keep their own status</td></tr>
 <tr><th scope="row">Track nuclei and divisions in a time-lapse</th><td>Studio, <a href="track.html">Temporal workspace</a></td><td>{{experimental}} Synthetic movies only</td></tr>
 <tr><th scope="row">Track nuclei live, from the folder your microscope software saves into</th><td>Studio</td><td>{{experimental}} Tested with movies written into a folder. Not yet run beside a microscope</td></tr>
 <tr><th scope="row">Ask in words, approve, get a sourced summary</th><td>Studio 2.0</td><td>{{tested}} Right plan for 47 of 48 requests written in advance. The analyses it runs keep their own status</td></tr>
-<tr><th scope="row">Direct microscope control, learned 3-D model</th><td></td><td>{{planned}}</td></tr>
+<tr><th scope="row">Learned 3-D nucleus model (E9)</th><td>Research code, not yet in Studio</td><td>{{experimental}} One dataset (BBBC050): mean F1 0.93 on held-out embryos, against 0.53 for classical 3-D and 0.31 for Cellpose 3 used out of the box. Weaker on crowded late embryos</td></tr>
+<tr><th scope="row">Direct microscope control</th><td></td><td>{{planned}}</td></tr>
 </tbody></table></div></div></section>
 
 <section class="sec"><div class="wrap two top-al"><div class="stack"><h2>Scores, including the weak ones</h2><p class="lead">The trained model does well on images like its training set and clearly worse on varied ones. We publish both.</p><p><a href="validation.html">See every benchmark and how it was run</a></p></div>
