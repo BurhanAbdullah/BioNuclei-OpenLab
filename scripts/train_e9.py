@@ -10,7 +10,6 @@ import argparse
 import hashlib
 import json
 import math
-import resource
 import subprocess
 import sys
 import time
@@ -58,6 +57,15 @@ def loss_fn(logits, target):
     return ce + dice
 
 
+def _peak_mb():
+    """Peak memory in MB; None on Windows, which has no resource module."""
+    try:
+        import resource
+    except ImportError:
+        return None
+    return round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024)
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("folder", type=Path)
@@ -99,7 +107,7 @@ def main() -> None:
     digest = hashlib.sha256((OUT / "e9.pt").read_bytes()).hexdigest()
     commit = subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True, cwd=ROOT).stdout.strip()
     run = {"commit": commit, "chosen_step": best[1], "validation_mean_f1": round(best[0], 4), "checkpoint_sha256": digest,
-           "wall_clock_minutes": round((time.time() - start) / 60, 1), "peak_memory_mb": round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024),
+           "wall_clock_minutes": round((time.time() - start) / 60, 1), "peak_memory_mb": _peak_mb(),
            "threads": t["threads"], "parameters": sum(p.numel() for p in net.parameters())}
     (OUT / "run.json").write_text(json.dumps(run, indent=1) + "\n", encoding="utf-8")
     print(run)

@@ -10,7 +10,6 @@ import argparse
 import csv
 import hashlib
 import json
-import resource
 import subprocess
 import sys
 import time
@@ -21,6 +20,15 @@ sys.path.insert(0, str(ROOT / "src"))
 from bionuclei.three_d import data  # noqa: E402
 from bionuclei.three_d.classical import segment3d  # noqa: E402
 from bionuclei.three_d.metrics import instance_scores, summarise  # noqa: E402
+
+
+def _peak_mb():
+    """Peak memory in MB; None on Windows, which has no resource module."""
+    try:
+        import resource
+    except ImportError:
+        return None
+    return round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024)
 
 
 def main() -> None:
@@ -59,7 +67,7 @@ def main() -> None:
     (out / "summary.json").write_text(json.dumps(summary, indent=1) + "\n", encoding="utf-8")
     commit = subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True, cwd=ROOT).stdout.strip()
     run = {"commit": commit, "method": a.method, "parts": a.parts, "volumes_sha256": sums.hexdigest(), "wall_clock_minutes": round((time.time() - start) / 60, 1),
-           "peak_memory_mb": round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024), "threads": 2}
+           "peak_memory_mb": _peak_mb(), "threads": 2}
     (out / "score_run.json").write_text(json.dumps(run, indent=1) + "\n", encoding="utf-8")
     print(json.dumps(summary, indent=1))
 
