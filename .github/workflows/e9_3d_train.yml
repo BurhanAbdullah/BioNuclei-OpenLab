@@ -2,14 +2,7 @@ name: E9 3-D model, train and score
 
 # CPU only (CLAUDE.md rule 6). Runs on a push of the E9 files, or by hand. Settings: configs/3d/e9.json.
 on:
-  push:
-    paths:
-      - 'configs/3d/e9.json'
-      - 'src/bionuclei/three_d/**'
-      - 'scripts/train_e9.py'
-      - 'scripts/run_3d.py'
-      - 'scripts/fetch_3d_data.py'
-      - '.github/workflows/e9_3d_train.yml'
+  # Trained once on 22 December (run 51028114801); results retained in results/3d/E9. Only by hand from now on.
   workflow_dispatch:
 
 permissions:
