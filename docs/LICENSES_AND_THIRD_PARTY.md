@@ -55,7 +55,7 @@ The Studio's organelle modules (`organelle-core.js`, `lysosome.js`, `mitochondri
 |---|---|
 | BBBC039 (training and evaluation) | Not yet recorded here. Check the terms on the Broad Bioimage Benchmark Collection page before redistributing any image |
 | Other evaluation datasets in `docs/DATASETS.md` | Not yet recorded here |
-| BBBC038, fluorescence subset prepared by StarDist (E11, training and test) | CC0 1.0. Cite Caicedo et al. 2019, doi 10.1038/s41592-019-0612-7. Checked 16 Dec 2026 on https://bbbc.broadinstitute.org/BBBC038. Not redistributed here, only the trained weights are |
+| BBBC038, fluorescence subset prepared by StarDist (E11, training and test; test split also scores the segmentation methods, `results/browser/segmentation_methods.json`) | CC0 1.0. Cite Caicedo et al. 2019, doi 10.1038/s41592-019-0612-7. Checked 16 Dec 2026 on https://bbbc.broadinstitute.org/BBBC038. Not redistributed here, only the trained weights are |
 | BBBC050, 3-D mouse embryo nuclei (E8 onward, training) | CC BY 3.0 Unported, licensor Akira Funahashi, commercial use allowed. Cite Tokuoka et al. 2020, npj Syst Biol Appl 6:32. Checked 16 Dec 2026 on https://bbbc.broadinstitute.org/BBBC050 |
 | NIS3D, 3-D embryo nuclei (E8 onward, test only) | CC BY 4.0 (Zenodo record 10.5281/zenodo.11456029). Cite Zheng et al. 2023, NeurIPS Datasets and Benchmarks. Checked 16 Dec 2026 |
 | BlastoSPIM (considered, not used) | No licence named on its download page as of 16 Dec 2026, so it is not used |
