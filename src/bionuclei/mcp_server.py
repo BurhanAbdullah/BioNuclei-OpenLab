@@ -19,8 +19,10 @@ from scipy import ndimage
 
 try:
     from mcp.server.mcpserver import MCPServer
+    from mcp.server.mcpserver.exceptions import ToolError
 except ImportError as exc:  # pragma: no cover
     MCPServer = None  # type: ignore[assignment,misc]
+    ToolError = RuntimeError  # type: ignore[assignment,misc]
     _IMPORT_ERROR = exc
 else:
     _IMPORT_ERROR = None
@@ -115,12 +117,48 @@ def _require_sdk() -> Any:
     return MCPServer
 
 
+def _version() -> str:
+    try:
+        from importlib.metadata import version
+
+        return version("bionuclei")
+    except Exception:  # noqa: BLE001 - a source checkout without metadata
+        return "0+unknown"
+
+
+def _explained(fn):
+    """Give the client the reason for expected failures (a refused path, a missing file, a wrong input).
+
+    Without this the SDK hides every message behind "Error executing tool", and an assistant cannot tell
+    the user to allow a folder or fix an argument. Unexpected errors are still hidden."""
+    import functools
+
+    @functools.wraps(fn)
+    def wrapper(*args, **kwargs):
+        try:
+            return fn(*args, **kwargs)
+        except (PathNotAllowed, FileNotFoundError, ValueError) as err:
+            raise ToolError(str(err)) from err
+
+    return wrapper
+
+
+def _checkpoint(checkpoint: str | None) -> Path:
+    """The given checkpoint (inside the allowed folders), or the released model, downloaded once and hash-checked."""
+    if checkpoint:
+        return confined(checkpoint)
+    from .firstrun import ensure_checkpoint
+
+    return ensure_checkpoint(quiet=True)
+
+
 def build_server() -> Any:
     """Construct a fresh MCP server with the BioNuclei tool/resource registry."""
     Server = _require_sdk()
-    server = Server(SERVER_NAME, instructions="Use validated BioNuclei tools; do not invent scientific measurements.")
+    server = Server(SERVER_NAME, version=_version(), instructions="Use validated BioNuclei tools; do not invent scientific measurements.")
 
     @server.tool()
+    @_explained
     def inspect_image(input_path: str) -> dict[str, Any]:
         """Inspect a 2-D fluorescence TIFF without running a model."""
         path = confined(input_path)
@@ -138,21 +176,28 @@ def build_server() -> Any:
         }
 
     @server.tool()
-    def predict_image(input_path: str, checkpoint: str, output_dir: str, device: str = "cpu") -> dict[str, Any]:
-        """Run deterministic BioNuclei inference and return its structured result bundle."""
+    @_explained
+    def predict_image(input_path: str, output_dir: str, checkpoint: str | None = None, device: str = "cpu") -> dict[str, Any]:
+        """Run deterministic BioNuclei inference and return its structured result bundle.
+
+        checkpoint: leave out to use the released BioNuclei model (downloaded once, SHA-256 checked)."""
         if device not in {"cpu", "cuda"}:
             raise ValueError("device must be 'cpu' or 'cuda'")
-        return predict(confined(input_path), confined(checkpoint), confined(output_dir, must_exist=False, kind="output"), device)
+        return predict(confined(input_path), _checkpoint(checkpoint), confined(output_dir, must_exist=False, kind="output"), device)
 
     @server.tool()
-    def evaluate_image(input_path: str, ground_truth: str, checkpoint: str, output_dir: str, device: str = "cpu") -> dict[str, Any]:
-        """Run BioNuclei inference plus Dice, IoU and Boundary-F1."""
+    @_explained
+    def evaluate_image(input_path: str, ground_truth: str, output_dir: str, checkpoint: str | None = None, device: str = "cpu") -> dict[str, Any]:
+        """Run BioNuclei inference plus Dice, IoU and Boundary-F1.
+
+        checkpoint: leave out to use the released BioNuclei model (downloaded once, SHA-256 checked)."""
         if device not in {"cpu", "cuda"}:
             raise ValueError("device must be 'cpu' or 'cuda'")
-        return evaluate(confined(input_path), confined(ground_truth), confined(checkpoint),
+        return evaluate(confined(input_path), confined(ground_truth), _checkpoint(checkpoint),
                         confined(output_dir, must_exist=False, kind="output"), device)
 
     @server.tool()
+    @_explained
     def compute_instance_metrics(prediction_mask: str, ground_truth_mask: str) -> dict[str, float]:
         """Compute Dice, IoU, AJI and Boundary-F1 from integer instance masks."""
         pred = np.asarray(tifffile.imread(confined(prediction_mask)))
@@ -169,6 +214,7 @@ def build_server() -> Any:
         }
 
     @server.tool()
+    @_explained
     def read_provenance(provenance_path: str) -> dict[str, Any]:
         """Read a machine-readable BioNuclei provenance record."""
         path = confined(provenance_path)
@@ -180,6 +226,7 @@ def build_server() -> Any:
         return payload
 
     @server.tool()
+    @_explained
     def load_result_summary(results_path: str) -> dict[str, Any]:
         """Read a structured BioNuclei results.json file."""
         path = confined(results_path)

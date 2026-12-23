@@ -555,6 +555,13 @@ def _nd2_to_tiff(source: Path, destination: Path, *, channel: int = 0, time: int
         if "Y" not in sizes or "X" not in sizes:
             raise ValueError(f"ND2 file has no Y/X image plane: sizes={sizes}")
         requested = {"C": channel, "T": time, "Z": z, "P": field, "S": 0, "V": field}
+        # A choice for an axis this file does not have would otherwise be ignored without a word, and the
+        # user would get plane 0 labelled as their choice.
+        names = {"C": "channel", "T": "time point", "Z": "Z plane", "P": "position"}
+        for axis, label in names.items():
+            have = axis in sizes or (axis == "P" and "V" in sizes)
+            if not have and int(requested[axis]) != 0:
+                raise ValueError(f"This ND2 file has no {label} axis (its axes are {', '.join(axes)}), so only {label} 0 exists")
         indexers: list[int | slice] = []
         selected: dict[str, int] = {}
         for axis in axes:
@@ -575,8 +582,19 @@ def _nd2_to_tiff(source: Path, destination: Path, *, channel: int = 0, time: int
                                      "emission_nm": meta.emissionLambdaNm, "source": "ND2 metadata"})
         except Exception:
             channel_meta = []
-        arr = np.asarray(ndfile.asarray())
-        plane = np.squeeze(arr[tuple(indexers)])
+        frame_axes = [a for a in axes if a not in {"Y", "X"}]
+        if "C" not in frame_axes and "S" not in frame_axes:
+            # One channel: read only the frame that holds the requested plane, not the whole file, so a
+            # multi-gigabyte stack does not have to fit in memory.
+            want = {a: selected[a] for a in frame_axes}
+            seq = next((i for i, idx in enumerate(ndfile.loop_indices) if all(idx.get(k, 0) == v for k, v in want.items())), None)
+            if seq is None:
+                raise ValueError(f"No frame in this ND2 file holds {want}")
+            plane = np.squeeze(np.asarray(ndfile.read_frame(seq)))
+        else:
+            # Channels live inside each frame; this path is the one tested on multi-channel files.
+            arr = np.asarray(ndfile.asarray())
+            plane = np.squeeze(arr[tuple(indexers)])
         if plane.ndim != 2:
             raise ValueError(f"Selected ND2 plane is not 2-D: shape={plane.shape}, axes={axes}, sizes={sizes}")
         tifffile.imwrite(destination, plane)

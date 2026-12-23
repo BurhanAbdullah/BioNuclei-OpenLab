@@ -13,7 +13,7 @@ import { classifyPixels } from './classifier.js?v=4425c6ba1b';
 
 import { segmentSmall } from './smallnet.js?v=cdfa2565fd';
 
-import { segmentWith, cellTerritories } from './segment-methods.js?v=5753fa4848';
+import { segmentWith, cellTerritories } from './segment-methods.js?v=7b60792335';
 import { analyseChromatin } from './chromatin.js?v=11259e663b';
 
 export const TASKS = {

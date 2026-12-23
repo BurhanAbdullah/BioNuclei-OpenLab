@@ -12,7 +12,7 @@
 // On integer images skimage uses one bin per integer value, so thresholds there can differ by a fraction
 // of a bin. Nothing here touches the page.
 
-import { gaussianFilter, localMaxima } from './foci.js?v=03caeac824';
+import { gaussianFilter, localMaxima, robustNoise } from './foci.js?v=03caeac824';
 import { label, regions, watershed, cleanMask } from './labels.js?v=069e3be880';
 import { distanceTransform, relabel, dropSmall, removeBorder, maxLabel } from './morphology.js?v=7299faa9c0';
 
@@ -237,6 +237,10 @@ export function splitObjects(labels, w, h, smoothed, { split = 'distance', minDi
   return relabel(watershed(elevation, seedsIn(score, labels, w, h, minDistance), mask, w, h));
 }
 
+// Defaults for the local thresholds, chosen on 80 BBBC038 training images, never the test split
+// (results/browser/segmentation_local_defaults.json). Offset 0 let half of a flat background through.
+export const LOCAL_DEFAULTS = { gaussian: { noiseK: 1 }, mean: { noiseK: 2 }, sauvola: { k: 0.05 }, niblack: { k: -1.0 } };
+
 export const METHODS = {
   threshold: ['otsu', 'li', 'triangle', 'yen', 'mean', 'isodata', 'minimum'],
   local: ['gaussian', 'mean', 'sauvola', 'niblack'],
@@ -250,9 +254,15 @@ export function segmentWith(plane, w, h, { smooth = 1, threshold = 'otsu', local
   const mask = new Uint8Array(w * h);
   let used;
   if (threshold === 'local') {
-    const t = thresholdLocal(s, w, h, local || {});
+    const m = (local && local.method) || 'gaussian', given = local || {};
+    const lo = { ...((given.offset == null && given.noiseK == null && given.k == null) ? LOCAL_DEFAULTS[m] : {}), ...given, method: m };
+    // noiseK: for local Gaussian and mean, the threshold is the local mean plus noiseK times the image's
+    // noise (a MAD estimate), so flat background does not split into objects. It replaces offset when set.
+    let noteK = '';
+    if (lo.noiseK != null && (m === 'gaussian' || m === 'mean')) { const sigma = robustNoise(s).sigma; lo.offset = -lo.noiseK * sigma; noteK = `, offset ${+lo.noiseK} x noise (${+sigma.toPrecision(4)})`; }
+    const t = thresholdLocal(s, w, h, lo);
     for (let i = 0; i < mask.length; i++) mask[i] = s[i] > t[i] ? 1 : 0;
-    used = `local ${local?.method || 'gaussian'}, block ${local?.blockSize || 51} px`;
+    used = `local ${m}, block ${lo.blockSize || 51} px${noteK}`;
   } else {
     const fn = GLOBAL_THRESHOLDS[threshold];
     const t = fn ? fn(s) : +threshold;
@@ -260,12 +270,19 @@ export function segmentWith(plane, w, h, { smooth = 1, threshold = 'otsu', local
     for (let i = 0; i < mask.length; i++) mask[i] = s[i] > t ? 1 : 0;
     used = fn ? `${threshold} (${+t.toPrecision(6)})` : t;
   }
+  // A threshold can suit one image and not another: say so when almost nothing, or most of the image, is foreground.
+  const warnings = [];
+  let fg = 0; for (let i = 0; i < mask.length; i++) fg += mask[i];
+  const frac = fg / mask.length, pct = (100 * frac).toFixed(frac < 0.01 ? 2 : 0);
+  const others = ['otsu', 'li', 'triangle'].filter(t => t !== threshold).slice(0, 2).map(t => t[0].toUpperCase() + t.slice(1)).join(' or ');
+  if (frac < 0.01) warnings.push(`The ${threshold === 'local' ? 'local' : threshold} threshold leaves only ${pct}% of the image as foreground, so most nuclei are probably missed. Try ${others}.`);
+  else if (frac > 0.6) warnings.push(`The ${threshold === 'local' ? 'local' : threshold} threshold makes ${pct}% of the image foreground, so background is probably being counted as nuclei. Try ${others}${threshold === 'local' ? ', or a higher strength' : ''}.`);
   let { labels, count } = label(mask, w, h);
   ({ labels, count } = cleanMask(labels, w, h, count, minArea));
   if (split !== 'none' && count) ({ labels, count } = splitObjects(labels, w, h, s, { split, minDistance }));
   if (split !== 'none' && count) ({ labels, count } = dropSmall(labels, Math.max(1, Math.floor(minArea / 2))));
   if (excludeBorder) ({ labels, count } = removeBorder(labels, w, h));
-  return { labels, count, parameters: { method: 'classical', model: 'none (not machine learning)', smoothing_sigma_px: smooth, threshold: used, split, min_area_px: minArea, min_seed_distance_px: split === 'none' ? null : minDistance, exclude_border: excludeBorder } };
+  return { labels, count, warnings, foreground_fraction: frac, parameters: { method: 'classical', model: 'none (not machine learning)', smoothing_sigma_px: smooth, threshold: used, split, min_area_px: minArea, min_seed_distance_px: split === 'none' ? null : minDistance, exclude_border: excludeBorder } };
 }
 
 // ---------- cell territories ----------

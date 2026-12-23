@@ -5,7 +5,7 @@ import { colocalise, shuffled } from './coloc.js?v=a4120d0e2a';
 import { label, cleanMask } from './labels.js?v=069e3be880';
 import { splitTouching, dropSmall } from './morphology.js?v=7299faa9c0';
 import { getPlane, makeStack, SOFTWARE } from './stack.js?v=80ede77285';
-import { runTask } from './offload.js?v=c0aac444df';
+import { runTask } from './offload.js?v=c4943825c6';
 import { writeTiff, toCsv } from './export.js?v=489f05db26';
 
 const fmt = v => v == null || !Number.isFinite(v) ? 'n/a' : String(+v.toPrecision(3));

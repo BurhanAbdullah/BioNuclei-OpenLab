@@ -49,7 +49,7 @@ export function mount(studio, root) {
                 <optgroup label="Local, for uneven background"><option value="local:gaussian">Local Gaussian</option><option value="local:mean">Local mean</option><option value="local:sauvola">Sauvola</option><option value="local:niblack">Niblack</option></optgroup>
               </select></label>
               <label title="How touching nuclei are separated, when splitting is on">Split by <select id="morphSplitBy"><option value="distance" selected>Distance (shape)</option><option value="intensity">Intensity (brightness peaks)</option><option value="gradient">Gradient (edges)</option></select></label>
-              <span id="morphLocalRow" hidden><label title="Odd number of pixels; a little larger than a nucleus">Block (px) <input id="morphBlock" type="number" min="3" step="2" value="51"></label><label title="Subtracted from the local threshold (local Gaussian and mean), or k for Sauvola and Niblack">Offset or k <input id="morphOffset" type="number" step="any" value="0"></label></span>
+              <span id="morphLocalRow" hidden><label title="Odd number of pixels; a little larger than a nucleus">Block (px) <input id="morphBlock" type="number" min="3" step="2" value="51"></label><label title="Leave empty for the tested defaults. Local Gaussian and mean: how many times the image noise the threshold sits above the local mean (default 1 and 2). Sauvola and Niblack: their k (default 0.05 and -1)">Strength <input id="morphOffset" type="number" step="any" placeholder="auto"></label></span>
             </div>
             <div class="st-row">
               <label title="Grow each outlined nucleus into the area of its cell">Cell territories <select id="morphTerr"><option value="voronoi">Voronoi, from nucleus centres</option><option value="nearest">Nearest nucleus edge</option></select></label>
@@ -160,10 +160,11 @@ export function mount(studio, root) {
   }
 
   function methodOptions() {
-    const thr = q('#morphThr').value, local = thr.startsWith('local:') ? thr.slice(6) : null, k = num('#morphOffset', 0);
+    const thr = q('#morphThr').value, local = thr.startsWith('local:') ? thr.slice(6) : null, raw = q('#morphOffset').value.trim(), k = raw === '' ? null : +raw;
     return { smooth: num('#morphSmooth', 1), minArea: num('#morphMinArea', 80), minDistance: num('#morphSeed', 8), excludeBorder: q('#morphBorder').checked,
       threshold: local ? 'local' : thr, split: q('#morphSplit').checked ? q('#morphSplitBy').value : 'none',
-      local: local ? { method: local, blockSize: Math.max(3, Math.round(num('#morphBlock', 51)) | 1), offset: local === 'gaussian' || local === 'mean' ? k : 0, k: local === 'sauvola' || local === 'niblack' ? (k || 0.2) : 0.2 } : null };
+      // Strength left empty: the defaults chosen on training images (segment-methods.js, LOCAL_DEFAULTS).
+      local: local ? { method: local, blockSize: Math.max(3, Math.round(num('#morphBlock', 51)) | 1), ...(k == null || !Number.isFinite(k) ? {} : local === 'gaussian' || local === 'mean' ? { noiseK: k } : { k }) } : null };
   }
   studio.segmentationMethodOptions = methodOptions;
   async function territories() {
@@ -219,7 +220,8 @@ export function mount(studio, root) {
         ? await studio.task('Segmenting…', 'segmentClassical', [planeOf(c), s.width, s.height, { smooth: num('#morphSmooth', 1), minArea: num('#morphMinArea', 80), split: q('#morphSplit').checked, minDistance: num('#morphSeed', 8), excludeBorder: q('#morphBorder').checked }])
         : await studio.task('Segmenting…', 'segmentWith', [planeOf(c), s.width, s.height, methodOptions()]);
       if (!out) return;
-      try { finish({ ...out, parameters: { ...out.parameters, channel: c, seconds: +((performance.now() - t0) / 1000).toFixed(2) } }, 'classical segmentation (not machine learning)'); } catch (e) { studio.message(`Segmentation failed: ${e.message}`, 'error'); }
+      try { finish({ ...out, parameters: { ...out.parameters, channel: c, seconds: +((performance.now() - t0) / 1000).toFixed(2) } }, 'classical segmentation (not machine learning)'); } catch (e) { studio.message(`Segmentation failed: ${e.message}`, 'error'); return; }
+      if (out.warnings?.length) studio.message(`${plural(out.count, 'object')}. ${out.warnings.join(' ')}`, 'error');
     }
   }
 

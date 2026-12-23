@@ -197,9 +197,48 @@ def test_real_data_record_is_quoted_as_it_is():
     rec = json.loads((ROOT / "results" / "browser" / "segmentation_methods.json").read_text(encoding="utf-8"))
     doc = " ".join((ROOT / "docs" / "IMAGE_STUDIO.md").read_text(encoding="utf-8").split())
     rows = {(r["threshold"], r["split"]): r for r in rec["rows"]}
-    assert len(rows) == 32 and all(len(r["per_image_f1"]) == 50 for r in rows.values())
-    for key in (("li", "distance"), ("isodata", "distance"), ("otsu", "distance"), ("otsu", "intensity"), ("local", "none")):
+    assert len(rows) == 44 and all(len(r["per_image_f1"]) == 50 for r in rows.values()), "11 thresholds x 4 splits"
+    for key in (("li", "distance"), ("isodata", "distance"), ("otsu", "distance"), ("otsu", "intensity"), ("local", "none"), ("local:mean", "none"), ("local:sauvola", "none"), ("local:niblack", "none")):
         r = rows[key]
         assert f"{r['mean_f1']:.3f} ({r['f1_ci95'][0]:.3f} to {r['f1_ci95'][1]:.3f})" in doc, key
     best = max(r["mean_f1"] for r in rows.values())
     assert best < 0.85 and "The top methods tie" in doc, "no method is called better than the others"
+
+
+def test_extreme_foreground_is_warned_about(node):
+    h, w = 64, 64
+    img = np.full((h, w), 100.0)
+    img[30:34, 30:34] = 5000.0  # one bright speck: Yen-like thresholds leave almost nothing
+    img[5:25, 5:25] = 600.0
+    few = node.ask(op="segment", plane=img.ravel().tolist(), w=w, h=h, opts={"threshold": 4000, "minArea": 1})
+    assert any("only" in m and "foreground" in m for m in few["warnings"]), few["warnings"]
+    rng = np.random.default_rng(3)
+    flat = rng.normal(500, 5, (h, w))
+    many = node.ask(op="segment", plane=flat.ravel().tolist(), w=w, h=h, opts={"threshold": 400, "minArea": 1, "split": "none"})
+    assert any("background is probably" in m for m in many["warnings"]), many.get("warnings")
+    assert "Try Li or Triangle" in few["warnings"][0] or "Try Otsu or Li" in few["warnings"][0]
+    plain = np.full((h, w), 100.0)
+    plain[5:25, 5:25] = 600.0
+    ok = node.ask(op="segment", plane=plain.ravel().tolist(), w=w, h=h, opts={"threshold": "otsu", "minArea": 1})
+    assert ok["warnings"] == [] and ok["count"] == 1
+    yen = node.ask(op="segment", plane=img.ravel().tolist(), w=w, h=h, opts={"threshold": "otsu", "minArea": 1})
+    assert "Try Li or Triangle" in yen["warnings"][0], "the advice never names the method already in use"
+
+
+def test_local_defaults_apply_when_nothing_is_given(node):
+    rng = np.random.default_rng(4)
+    img = rng.normal(200, 10, (96, 96))
+    img[30:50, 30:50] += 600
+    for method, needle in (("gaussian", "offset 1 x noise"), ("mean", "offset 2 x noise")):
+        r = node.ask(op="segment", plane=img.ravel().tolist(), w=96, h=96, opts={"threshold": "local", "local": {"method": method, "blockSize": 51}, "split": "none", "minArea": 30})
+        assert needle in r["parameters"]["threshold"], r["parameters"]["threshold"]
+        lab = np.array(r["labels"]).reshape(96, 96)
+        biggest = np.bincount(lab.ravel())[1:].argmax() + 1
+        ys, xs = np.nonzero(lab == biggest)
+        assert (ys.min(), ys.max(), xs.min(), xs.max()) == (29, 50, 29, 50) or abs(len(ys) - 400) < 60, "the square is found whole"
+        zero = node.ask(op="segment", plane=img.ravel().tolist(), w=96, h=96, opts={"threshold": "local", "local": {"method": method, "blockSize": 51, "offset": 0}, "split": "none", "minArea": 30})
+        assert "noise" not in zero["parameters"]["threshold"], "an explicit offset is used as given"
+        assert r["count"] < zero["count"], (method, r["count"], zero["count"])
+    rec = json.loads((ROOT / "results" / "browser" / "segmentation_local_defaults.json").read_text(encoding="utf-8"))
+    assert rec["chosen"] == {"gaussian": {"noiseK": 1}, "mean": {"noiseK": 2}, "sauvola": {"k": 0.05}, "niblack": {"k": -1.0}}
+    assert "never the test split" in rec["what"]
