@@ -43,6 +43,19 @@ export function mount(studio, root) {
               <label title="Smallest distance between two object centres that are split apart">Min centre distance (px) <input id="morphSeed" type="number" min="1" max="200" step="1" value="8"></label>
               <label><input type="checkbox" id="morphBorder"> Drop objects touching the edge</label>
             </div>
+            <div class="st-row">
+              <label title="How the image is split into nuclei and background. Each follows scikit-image">Threshold <select id="morphThr">
+                <optgroup label="One value for the image"><option value="otsu" selected>Otsu</option><option value="li">Li</option><option value="triangle">Triangle</option><option value="yen">Yen</option><option value="mean">Mean</option><option value="isodata">IsoData</option><option value="minimum">Minimum</option></optgroup>
+                <optgroup label="Local, for uneven background"><option value="local:gaussian">Local Gaussian</option><option value="local:mean">Local mean</option><option value="local:sauvola">Sauvola</option><option value="local:niblack">Niblack</option></optgroup>
+              </select></label>
+              <label title="How touching nuclei are separated, when splitting is on">Split by <select id="morphSplitBy"><option value="distance" selected>Distance (shape)</option><option value="intensity">Intensity (brightness peaks)</option><option value="gradient">Gradient (edges)</option></select></label>
+              <span id="morphLocalRow" hidden><label title="Odd number of pixels; a little larger than a nucleus">Block (px) <input id="morphBlock" type="number" min="3" step="2" value="51"></label><label title="Subtracted from the local threshold (local Gaussian and mean), or k for Sauvola and Niblack">Offset or k <input id="morphOffset" type="number" step="any" value="0"></label></span>
+            </div>
+            <div class="st-row">
+              <label title="Grow each outlined nucleus into the area of its cell">Cell territories <select id="morphTerr"><option value="voronoi">Voronoi, from nucleus centres</option><option value="nearest">Nearest nucleus edge</option></select></label>
+              <label title="Pixels farther than this from a nucleus stay background">Up to (px) <input id="morphTerrDist" type="number" min="1" step="1" value="30"></label>
+              <button class="ws-btn ghost small" type="button" id="morphTerrRun" disabled title="Outline nuclei first">Grow into territories</button>
+            </div>
             <div class="st-row" id="morph3dRow" hidden>
               <label><input type="checkbox" id="morph3d"> Segment in 3-D across all Z planes</label>
               <label>Min volume (voxels) <input id="morphMinVol" type="number" min="1" step="50" value="200"></label>
@@ -146,12 +159,28 @@ export function mount(studio, root) {
     render(); studio.redraw();
   }
 
+  function methodOptions() {
+    const thr = q('#morphThr').value, local = thr.startsWith('local:') ? thr.slice(6) : null, k = num('#morphOffset', 0);
+    return { smooth: num('#morphSmooth', 1), minArea: num('#morphMinArea', 80), minDistance: num('#morphSeed', 8), excludeBorder: q('#morphBorder').checked,
+      threshold: local ? 'local' : thr, split: q('#morphSplit').checked ? q('#morphSplitBy').value : 'none',
+      local: local ? { method: local, blockSize: Math.max(3, Math.round(num('#morphBlock', 51)) | 1), offset: local === 'gaussian' || local === 'mean' ? k : 0, k: local === 'sauvola' || local === 'niblack' ? (k || 0.2) : 0.2 } : null };
+  }
+  studio.segmentationMethodOptions = methodOptions;
+  async function territories() {
+    const s = studio.stack; if (!s || !st.labels || st.is3d) { studio.message('Outline nuclei in 2-D first.', 'error'); return; }
+    const method = q('#morphTerr').value, maxDistance = Math.max(1, num('#morphTerrDist', 30));
+    const out = await studio.task('Growing cell territories…', 'cellTerritories', [st.labels, s.width, s.height, { method, maxDistance }]);
+    if (!out) return;
+    finish({ labels: out.labels, count: out.count, parameters: { ...st.params, ...out.parameters, from: 'nuclei outlined before' } }, `cell territories (${method === 'voronoi' ? 'Voronoi from nucleus centres' : 'nearest nucleus edge'}, up to ${maxDistance} px)`);
+  }
+
   function finish(result, source, is3d = false) {
     const s = studio.stack;
     st.labels = result.labels; st.count = result.count; st.params = result.parameters; st.source = source; st.is3d = is3d;
     st.edits = []; st.selected = null; st.merging = false; st.stale = false; st.undo = []; st.active = st.count + 1;
     st.at = { stack: s, z: studio.z, t: studio.t, channel: +q('#morphChannel').value, when: new Date().toISOString() };
     measure();
+    q('#morphTerrRun').disabled = !st.count || is3d; q('#morphTerrRun').title = st.count ? 'Replace the objects with their cell territories' : 'Outline nuclei first';
     studio.message(`${plural(st.count, 'object')} from ${source}.`);
   }
 
@@ -184,7 +213,11 @@ export function mount(studio, root) {
       if (!out) return;
       try { finish({ ...out, parameters: { ...out.parameters, channel: c, seconds: +((performance.now() - t0) / 1000).toFixed(2) } }, 'classical 3-D segmentation (not machine learning)', true); } catch (e) { studio.message(`Segmentation failed: ${e.message}`, 'error'); }
     } else {
-      const out = await studio.task('Segmenting…', 'segmentClassical', [planeOf(c), s.width, s.height, { smooth: num('#morphSmooth', 1), minArea: num('#morphMinArea', 80), split: q('#morphSplit').checked, minDistance: num('#morphSeed', 8), excludeBorder: q('#morphBorder').checked }]);
+      const thr = q('#morphThr').value, by = q('#morphSplitBy').value;
+      // Otsu with distance splitting is the original method, kept exactly; anything else uses segment-methods.js.
+      const out = thr === 'otsu' && by === 'distance'
+        ? await studio.task('Segmenting…', 'segmentClassical', [planeOf(c), s.width, s.height, { smooth: num('#morphSmooth', 1), minArea: num('#morphMinArea', 80), split: q('#morphSplit').checked, minDistance: num('#morphSeed', 8), excludeBorder: q('#morphBorder').checked }])
+        : await studio.task('Segmenting…', 'segmentWith', [planeOf(c), s.width, s.height, methodOptions()]);
       if (!out) return;
       try { finish({ ...out, parameters: { ...out.parameters, channel: c, seconds: +((performance.now() - t0) / 1000).toFixed(2) } }, 'classical segmentation (not machine learning)'); } catch (e) { studio.message(`Segmentation failed: ${e.message}`, 'error'); }
     }
@@ -450,6 +483,8 @@ export function mount(studio, root) {
 
   // ---------- wiring ----------
   q('#morphModel').addEventListener('change', showModel);
+  q('#morphThr').addEventListener('change', () => { q('#morphLocalRow').hidden = !q('#morphThr').value.startsWith('local:'); });
+  q('#morphTerrRun').addEventListener('click', territories);
   for (const id of ['#ringOn', '#ringWidth', '#ringGap']) q(id).addEventListener('change', () => { if (st.labels && !st.is3d && !st.stale) measure(); });
   q('#morphRun').addEventListener('click', run);
   q('#morphFile').addEventListener('change', e => { const f = e.target.files[0]; if (f) loadFile(f); e.target.value = ''; });

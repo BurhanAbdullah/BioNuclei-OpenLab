@@ -4,6 +4,14 @@ Notable changes to the website, Image Studio and the Lab. Science results are re
 
 ## Unreleased
 
+### Segmentation methods, chromatin in batch, and biological replicates (23 December 2026)
+
+- **Segmentation methods** in both Studios: Otsu, Li, Triangle, Yen, Mean, IsoData and Minimum thresholds; local Gaussian, local mean, Sauvola and Niblack; splitting by distance, intensity or gradient watershed; and cell territories by Voronoi tessellation or nearest nucleus edge. Each matches scikit-image or SciPy on random images (`tests/test_segment_methods.py`, 22 tests). The default (Otsu with distance splitting) is unchanged.
+- **On real nuclei** (50 BBBC038 test images, default settings, nothing tuned) the best methods tie at a mean F1 of about 0.80 (Li with distance splitting 0.799, the default 0.793). Local thresholds at default settings did poorly. Record: `results/browser/segmentation_methods.json`.
+- **Batch** now counts chromatin domains per nucleus, follows the Segmentation panel's method, and measures several files at once on the device.
+- **Biological replicates:** a design from folders, file names or a sample sheet; replicate means; Welch, paired t or ANOVA on replicate values with Holm correction; and a SuperPlot. Tested on 100 synthetic images with known truth, and with a folder of 100 TIFFs in Chrome (115 s on one core).
+- Fixed before release: files of the same name in different replicate folders were merged, and the replicate comparison clashed with the two-group comparison. Both were found by the 100-image tests.
+
 ### Tracking model, E12: negative result (22 December 2026)
 
 - A small graph neural network linker (35,009 weights, CPU) was trained on curated, openly licensed C. elegans lineages and scored once on a held-out embryo. It did **not** beat tuned classical linking: link F1 0.9983 against 0.9985, and worse under jitter. Nothing is shipped. Linking on curated positions has no headroom; detection is where tracking fails. Details in `docs/validation/tracking/E12_RESULTS.md`.

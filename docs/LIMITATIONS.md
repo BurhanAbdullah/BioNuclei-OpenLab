@@ -42,6 +42,11 @@ This file lists what BioNuclei cannot do, or cannot yet claim. It is updated wit
 
 - `pip install -e .` on Linux pulls the default PyTorch wheel, which includes CUDA libraries and is several gigabytes. The CPU-only wheel is much smaller. The install guide gives the CPU index URL.
 - The package is not yet on PyPI.
+- Segmentation methods match scikit-image's algorithms, not its results on integer images: scikit-image bins integer images one value per bin, Studio always uses 256 bins, so thresholds can differ by a fraction of a bin. Sauvola's default range is half the image's intensity range, not half the pixel type's range; pass r to match scikit-image exactly. Random walker, active contours and region growing are not offered.
+- On the BBBC038 test images, no classical method beat the others clearly (best mean F1 about 0.80), and local thresholds at their default block were poor. Results on other images can differ; try the methods on a few of yours with masks you trust.
+- Cell territories are geometry (Voronoi or nearest edge), not cell outlines.
+- Replicate statistics assume each replicate is an independent biological repeat. Fields from one dish are technical repeats: put them in one replicate, not several. Three replicates per condition is the minimum for a test, and it detects only large effects.
+- Batch speed depends on the device. 100 images of 512 × 512 × 3 took 115 s on one core of the 2-core test machine; larger images, chromatin texture and more channels take longer.
 - The installed app keeps three offline copies (website app shell, Studio 1.x, Studio 2.0) so each can be updated on its own. Files the two Studios share are stored twice: about 4.5 MB on the device instead of 2.6 MB. Online, pages always load their newest version, and the browser also updates changed parts by itself on the next visit. Check for updates is for updating offline copies sooner, or one at a time. Tested in Chrome only.
 
 ## Platforms
