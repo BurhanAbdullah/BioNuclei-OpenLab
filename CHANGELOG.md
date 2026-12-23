@@ -4,6 +4,11 @@ Notable changes to the website, Image Studio and the Lab. Science results are re
 
 ## Unreleased
 
+### Organelles: lysosome track quality and mitochondrial overlap evidence (23 December 2026, from #254)
+
+- Lysosome tracks gain directional persistence, turning angle, acceleration, gap count, missing frames and observed-frame fraction, with population summaries.
+- Each mitochondrial link between frames reports its overlap evidence (intersection, coverage of each object, IoU, centroid shift). Fission, fusion and donut events stay labelled as candidates; overlap is not a probability or proof of an event. Status: Experimental, synthetic tests only.
+
 ### Segmentation methods, chromatin in batch, and biological replicates (23 December 2026)
 
 - **Segmentation methods** in both Studios: Otsu, Li, Triangle, Yen, Mean, IsoData and Minimum thresholds; local Gaussian, local mean, Sauvola and Niblack; splitting by distance, intensity or gradient watershed; and cell territories by Voronoi tessellation or nearest nucleus edge. Each matches scikit-image or SciPy on random images (`tests/test_segment_methods.py`, 22 tests). The default (Otsu with distance splitting) is unchanged.
