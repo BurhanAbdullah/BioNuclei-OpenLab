@@ -1,19 +1,15 @@
-name: E10 3-D comparison, E9 against Cellpose
+name: E14 3-D comparison, E9 against Cellpose
 
-# CPU only (CLAUDE.md rule 6). Settings: configs/3d/e10.json. Runs on a push of the E10 files, or by hand.
+# CPU only (CLAUDE.md rule 6). Settings: configs/3d/e14.json. Runs only by hand.
 on:
-  push:
-    paths:
-      - 'configs/3d/e10.json'
-      - 'scripts/run_e10.py'
-      - '.github/workflows/e10_3d_compare.yml'
+  # Run once on 22 December (as E10); results retained in results/3d/E14. Only by hand from now on.
   workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
-  e10:
+  e14:
     runs-on: ubuntu-latest
     timeout-minutes: 355
     steps:
@@ -31,13 +27,13 @@ jobs:
           nproc; free -m
       - name: Download BBBC050 and check MD5
         run: python scripts/fetch_3d_data.py BBBC050 --to data/3d
-      - name: E10, tune Cellpose on validation, score test once, pair with retained E9
-        run: set -o pipefail; /usr/bin/time -v python scripts/run_e10.py data/3d/BBBC050 2>&1 | tee e10_run.log
+      - name: E14, tune Cellpose on validation, score test once, pair with retained E9
+        run: set -o pipefail; /usr/bin/time -v python scripts/run_e14.py data/3d/BBBC050 2>&1 | tee e14_run.log
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: e10-results
+          name: e14-results
           path: |
-            results/3d/E10
-            e10_run.log
+            results/3d/E14
+            e14_run.log
           retention-days: 90

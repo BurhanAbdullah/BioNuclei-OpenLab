@@ -1,16 +1,15 @@
-"""E10: E9 against Cellpose 3 'nuclei' in 3-D on BBBC050, exactly as frozen in configs/3d/e10.json.
+"""E14: E9 against Cellpose 3 'nuclei' in 3-D on BBBC050, exactly as frozen in configs/3d/e14.json.
 
-    python scripts/run_e10.py data/3d/BBBC050
+    python scripts/run_e14.py data/3d/BBBC050
 
 Tunes Cellpose's diameter on the validation embryos, scores the test embryos once, pairs each test volume
-with the retained E9 row, and writes results/3d/E10/. Prints the summary as JSON at the end.
+with the retained E9 row, and writes results/3d/E14/. Prints the summary as JSON at the end.
 """
 from __future__ import annotations
 
 import argparse
 import csv
 import json
-import resource
 import sys
 import time
 from pathlib import Path
@@ -22,7 +21,15 @@ sys.path.insert(0, str(ROOT / "src"))
 from bionuclei.three_d import data  # noqa: E402
 from bionuclei.three_d.metrics import instance_scores, summarise  # noqa: E402
 
-CFG = json.loads((ROOT / "configs" / "3d" / "e10.json").read_text(encoding="utf-8"))
+def peak_mb():
+    try:
+        import resource  # Unix only
+    except ImportError:
+        return None
+    return round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024)
+
+
+CFG = json.loads((ROOT / "configs" / "3d" / "e14.json").read_text(encoding="utf-8"))
 
 
 def paired_bootstrap(diffs: list[float], groups: list[str], iterations: int = 2000, seed: int = 42) -> dict:
@@ -51,7 +58,7 @@ def late(rows):
 def main(argv, segment=None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("folder", type=Path)
-    ap.add_argument("--out", type=Path, default=ROOT / "results" / "3d" / "E10")
+    ap.add_argument("--out", type=Path, default=ROOT / "results" / "3d" / "E14")
     a = ap.parse_args(argv)
     t0 = time.time()
     version = "test-double"
@@ -90,13 +97,13 @@ def main(argv, segment=None) -> int:
         sys.exit(f"E9 has no retained row for {missing}")
     diffs = [float(e9[r["volume"]]["f1"]) - float(r["f1"]) for r in rows]
     summary = {
-        "experiment": "E10", "config": "configs/3d/e10.json", "cellpose_version": version,
+        "experiment": "E14", "config": "configs/3d/e14.json", "cellpose_version": version,
         "diameter_tuning_validation_mean_f1": tuning, "diameter_px": best_d,
         "cellpose_test": summarise(rows, [r["embryo"] for r in rows]),
         "pooled_f1": {"cellpose": pooled(rows), "e9": pooled(list(e9.values()))},
         "late_pooled_f1": {"cellpose": pooled(late(rows)), "e9": pooled(late(list(e9.values())))},
         "paired_e9_minus_cellpose": paired_bootstrap(diffs, [r["embryo"] for r in rows]),
-        "compute": {"wall_minutes": round((time.time() - t0) / 60, 1), "peak_memory_mb": round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024),
+        "compute": {"wall_minutes": round((time.time() - t0) / 60, 1), "peak_memory_mb": peak_mb(),
                     "threads": CFG["threads"]},
     }
     a.out.mkdir(parents=True, exist_ok=True)

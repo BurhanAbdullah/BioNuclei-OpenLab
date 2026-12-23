@@ -1,5 +1,5 @@
 {
- "experiment": "E10",
+ "experiment": "E14",
  "frozen": "2026-12-22, before any Cellpose run on BBBC050",
  "question": "Does E9 segment BBBC050 nuclei better than Cellpose 3's 'nuclei' model in 3-D mode, on the same test embryos with the same metric?",
  "data": "BBBC050, the same validation and test split as E8/E9 (docs/validation/3d/E8_PROTOCOL.md)",

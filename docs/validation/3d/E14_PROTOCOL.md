@@ -1,6 +1,6 @@
-# E10: E9 against Cellpose 3 'nuclei' in 3-D, on BBBC050
+# E14: E9 against Cellpose 3 'nuclei' in 3-D, on BBBC050
 
-Status: **protocol frozen** on 22 December 2026, before any Cellpose run on BBBC050. Settings: `configs/3d/e10.json`.
+Status: **protocol frozen** on 22 December 2026, before any Cellpose run on BBBC050. Settings: `configs/3d/e14.json`.
 
 - **Question:** on the same test embryos and with the same metric (object F1 at IoU 0.5, per volume), is E9 better than a widely used pretrained nucleus model?
 - **Comparator:** Cellpose 3, `nuclei` model, pretrained and not fine-tuned. It runs in 3-D mode with each part's real voxel shape (z is 2.19 times coarser than xy on validation, 2.5 times on test). The diameter is chosen on the validation embryos from 8, 12, 16, 20, 24 and 30 pixels.

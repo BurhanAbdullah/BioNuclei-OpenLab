@@ -4,6 +4,10 @@ Notable changes to the website, Image Studio and the Lab. Science results are re
 
 ## Unreleased
 
+### 3-D comparison, E14: E9 against Cellpose 3 (23 December 2026)
+
+- On the same BBBC050 test embryos, E9's mean object F1 was 0.929 against 0.307 for Cellpose 3 'nuclei' used out of the box. Paired difference +0.622 (95% interval +0.541 to +0.713). Cellpose was not trained on this data and E9 was, so this is what each tool gives a user, not an architecture contest. Details in `docs/validation/3d/E14_RESULTS.md`.
+
 ### 3-D model, E9: trained and scored (22 December 2026)
 
 - Trained on CPU on GitHub's runners (114.5 min, 4 threads, 1,956 MB). Scored once on 4 held-out BBBC050 embryos: mean object F1 0.929 (95% interval 0.891 to 0.959) against 0.533 for the classical 3-D baseline. Better by the rule frozen before training.
