@@ -12,6 +12,15 @@ Notable changes to the website, Image Studio and the Lab. Science results are re
 - **Biological replicates:** a design from folders, file names or a sample sheet; replicate means; Welch, paired t or ANOVA on replicate values with Holm correction; and a SuperPlot. Tested on 100 synthetic images with known truth, and with a folder of 100 TIFFs in Chrome (115 s on one core).
 - Fixed before release: files of the same name in different replicate folders were merged, and the replicate comparison clashed with the two-group comparison. Both were found by the 100-image tests.
 
+### 3-D comparison, E14: E9 against Cellpose 3 (23 December 2026)
+
+- On the same BBBC050 test embryos, E9's mean object F1 was 0.929 against 0.307 for Cellpose 3 'nuclei' used out of the box. Paired difference +0.622 (95% interval +0.541 to +0.713). Cellpose was not trained on this data and E9 was, so this is what each tool gives a user, not an architecture contest. Details in `docs/validation/3d/E14_RESULTS.md`.
+
+### 3-D model, E9: trained and scored (22 December 2026)
+
+- Trained on CPU on GitHub's runners (114.5 min, 4 threads, 1,956 MB). Scored once on 4 held-out BBBC050 embryos: mean object F1 0.929 (95% interval 0.891 to 0.959) against 0.533 for the classical 3-D baseline. Better by the rule frozen before training.
+- Weak spot: crowded late volumes, F1 0.744. One dataset only, so it stays Experimental. Details in `docs/validation/3d/E9_RESULTS.md`.
+
 ### Check for updates, one part at a time (22 December 2026)
 
 - The installed app now keeps the website app shell, Studio 1.x and Studio 2.0 as separate parts, each with its own version (`docs/app-versions.json`) and offline copy. A new release downloads only the parts that changed.
