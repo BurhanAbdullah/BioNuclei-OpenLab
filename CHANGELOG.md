@@ -4,6 +4,12 @@ Notable changes to the website, Image Studio and the Lab. Science results are re
 
 ## Unreleased
 
+### ND2 on the analysis server (23 December 2026)
+
+- Checked on a real Nikon file for the first time: a 29-plane confocal Z-stack. Every plane converts with its calibration (0.065 µm pixels), and the server notes that its FITC channel is not a nuclear stain.
+- Fixed: choosing a channel, time point or position the file does not have was ignored silently, and plane 0 was returned as if it were the choice. It is now refused, with the file's real axes named.
+- Single-channel files are read one frame at a time, not whole, so a large stack need not fit in memory. The planes are identical to the whole-file read.
+
 ### MCP plugin fixes (23 December 2026)
 
 - The client is now told why a tool failed when the cause is expected: a path outside `BIOMCP_ALLOWED_ROOTS`, a missing file or a wrong argument. Before, an assistant saw only "Error executing tool" and could not tell the user what to change. Unexpected errors stay hidden.

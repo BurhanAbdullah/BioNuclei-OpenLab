@@ -42,6 +42,7 @@ This file lists what BioNuclei cannot do, or cannot yet claim. It is updated wit
 
 - `pip install -e .` on Linux pulls the default PyTorch wheel, which includes CUDA libraries and is several gigabytes. The CPU-only wheel is much smaller. The install guide gives the CPU index URL.
 - The package is not yet on PyPI.
+- ND2 on the analysis server has been checked on one real file: a single-channel confocal Z-stack (29 planes, 1568 × 1060, 16-bit). Multi-channel, time-lapse and multi-position ND2 files have not been checked on a real file; they are read through the whole-file path, which needs memory for the whole stack. Legacy JPEG 2000 ND2 files are refused.
 - Segmentation methods match scikit-image's algorithms, not its results on integer images: scikit-image bins integer images one value per bin, Studio always uses 256 bins, so thresholds can differ by a fraction of a bin. Sauvola's default range is half the image's intensity range, not half the pixel type's range; pass r to match scikit-image exactly. Random walker, active contours and region growing are not offered.
 - On the BBBC038 test images, no classical method beat the others clearly (best mean F1 about 0.80), and local thresholds at their default block were poor. Results on other images can differ; try the methods on a few of yours with masks you trust.
 - Cell territories are geometry (Voronoi or nearest edge), not cell outlines.
