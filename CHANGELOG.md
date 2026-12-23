@@ -4,6 +4,13 @@ Notable changes to the website, Image Studio and the Lab. Science results are re
 
 ## Unreleased
 
+### MCP plugin fixes (23 December 2026)
+
+- The client is now told why a tool failed when the cause is expected: a path outside `BIOMCP_ALLOWED_ROOTS`, a missing file or a wrong argument. Before, an assistant saw only "Error executing tool" and could not tell the user what to change. Unexpected errors stay hidden.
+- `predict_image` and `evaluate_image` no longer need a checkpoint path: left out, they use the released model, downloaded once and SHA-256 checked, as the command line does.
+- The server reports its real version instead of an empty one.
+- Tested in a real stdio session (`tests/test_mcp_session.py`). The HTTP transport was checked live: it refuses a public address without a token, and answers 401 to a missing or wrong token.
+
 ### Organelles: lysosome track quality and mitochondrial overlap evidence (23 December 2026, from #254)
 
 - Lysosome tracks gain directional persistence, turning angle, acceleration, gap count, missing frames and observed-frame fraction, with population summaries.
