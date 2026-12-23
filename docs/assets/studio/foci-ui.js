@@ -256,13 +256,14 @@ export function mount(studio, root) {
     const open = s.source?.name;
     if (o.image && open && o.image !== open) q('#nucStatus').textContent += ` They were outlined on ${o.image}, not on this file. Use them only if both files show the same field of view.`;
   }
-  studio.onObjects(o => {
+  const objectsChanged = o => {
     const opt = q('#nucSource option[value=morph]');
     opt.disabled = !o;
     opt.textContent = o ? `Objects from Segmentation (${o.count})` : 'Objects from Segmentation';
     if (q('#nucSource').value === 'morph') useMorphObjects();
     else if (o && q('#nucSource').value === 'none' && !st.nuclei) { q('#nucSource').value = 'morph'; useMorphObjects(); }
-  });
+  };
+  studio.onObjects(objectsChanged);
 
   function makeThresholdMask() {
     const s = studio.stack, c = +q('#nucChannel').value, p = plane(c);
@@ -466,6 +467,9 @@ export function mount(studio, root) {
     }
   });
   if (studio.stack) { q('#fociEmpty').hidden = true; q('#fociBody').hidden = false; fillChannels(); showChannelWarning(); lastStack = studio.stack; }
+  // This panel may load after nuclei were outlined (slow devices). Pick those up last, once the
+  // image is recorded, so the first-image handling above cannot clear them again.
+  if (studio.objects) objectsChanged(studio.objects);
 }
 
 function escapeHtml(s) { return s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]); }
