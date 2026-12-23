@@ -403,7 +403,8 @@ def test_morphology_workflow(server, browser, tmp_path):
     page.wait_for_function("document.getElementById('channelList').children.length === 2")
     page.wait_for_selector("#morphBody:not([hidden])")
     assert page.input_value("#morphModel") == "classical"
-    assert page.is_disabled("#morphModel option[value=cellpose]")
+    # The DOM property, not is_disabled: Playwright 1.63 stopped reporting <option> elements as disabled.
+    assert page.eval_on_selector("#morphModel option[value=cellpose]", "o => o.disabled")
 
     # Without splitting the two touching pairs merge, with splitting all 7 are found.
     page.uncheck("#morphSplit"); page.click("#morphRun")
@@ -417,7 +418,8 @@ def test_morphology_workflow(server, browser, tmp_path):
     assert all(abs(a - e) / e < 0.12 for a, e in zip(areas, expected)), (areas, expected)
 
     # The objects become the nuclei for foci counting: 2 spots per nucleus.
-    page.wait_for_function("document.getElementById('nucSource').value === 'morph'")
+    # The Foci panel mounts on its own schedule; wait for it to exist before reading it.
+    page.wait_for_function("document.getElementById('nucSource')?.value === 'morph'")
     page.click("#fociRun")
     page.wait_for_selector("#fociResults:not([hidden])")
     counts = page.eval_on_selector_all("#nucTable tbody tr", "rs => rs.map(r => +r.children[2].textContent)")
