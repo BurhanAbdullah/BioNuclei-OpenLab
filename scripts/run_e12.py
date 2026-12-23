@@ -12,7 +12,6 @@ import argparse
 import csv
 import json
 import platform
-import resource
 import sys
 import time
 from pathlib import Path
@@ -76,6 +75,15 @@ def stage_of(n: int) -> str:
     return "under 100" if n < 100 else ("100 to 349" if n < 350 else "350 or more")
 
 
+def _peak_mb():
+    """Peak memory in MB; None on Windows, which has no resource module."""
+    try:
+        import resource
+    except ImportError:
+        return None
+    return round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024, 1)
+
+
 def main(argv):
     ap = argparse.ArgumentParser()
     ap.add_argument("root", type=Path)
@@ -126,7 +134,7 @@ def main(argv):
         s: {m: f1(c[[i for i, n in enumerate(n_at) if stage_of(n) == s]]) for m, c in counts["clean"].items()}
         for s in ("under 100", "100 to 349", "350 or more") if any(stage_of(n) == s for n in n_at)}
     summary["compute"] = {"wall_s": round(time.time() - t0, 1), "train_s": round(train_s, 1),
-                          "peak_rss_mb": round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024, 1),
+                          "peak_rss_mb": _peak_mb(),
                           "threads": CFG["model"]["threads"], "torch": torch.__version__, "python": platform.python_version(),
                           "cpu": platform.processor() or platform.machine()}
     a.out.mkdir(parents=True, exist_ok=True)

@@ -3,13 +3,7 @@ name: E12 tracking, data, train and score
 # Reads only the small lineage files of a CC BY 4.0 tracking archive (Zenodo 6460303) with HTTP range
 # requests; the 26 GB of images are never downloaded. CPU only. Runs on a push of its files, or by hand.
 on:
-  push:
-    paths:
-      - 'scripts/fetch_e12_tracks.py'
-      - 'scripts/run_e12.py'
-      - 'src/bionuclei/tracking/**'
-      - 'configs/tracking/e12.json'
-      - '.github/workflows/e12_data.yml'
+  # Run once on 22 December (run 51052083098); results retained in results/tracking/E12. Only by hand from now on.
   workflow_dispatch:
 
 permissions:
