@@ -1,0 +1,16 @@
+{
+ "commit": "26e7c9bd877bbfe41c9ca5aa2a112a1cba436441",
+ "chosen_step": 5500,
+ "validation_mean_f1": 0.9431,
+ "checkpoint_sha256": "a74110434465228a74fdb3e68a979a62c82ab9b3907701199799a2080f7ca727",
+ "wall_clock_minutes": 114.5,
+ "peak_memory_mb": 1956,
+ "threads": 4,
+ "parameters": 350315,
+ "provenance": {
+  "source": "GitHub Actions run 51028114801, job log, branch e8-3d at commit 26e7c9bd877bbfe41c9ca5aa2a112a1cba436441",
+  "url": "https://github.com/BurhanAbdullah/BioNuclei-OpenLab/actions/runs/51028114801",
+  "artifact": "e9-results (90-day retention) holds the same files and the checkpoint",
+  "transcribed": "2026-12-22, parsed from the log, values unchanged"
+ }
+}

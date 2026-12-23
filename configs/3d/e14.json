@@ -1,0 +1,19 @@
+{
+ "experiment": "E14",
+ "frozen": "2026-12-22, before any Cellpose run on BBBC050",
+ "question": "Does E9 segment BBBC050 nuclei better than Cellpose 3's 'nuclei' model in 3-D mode, on the same test embryos with the same metric?",
+ "data": "BBBC050, the same validation and test split as E8/E9 (docs/validation/3d/E8_PROTOCOL.md)",
+ "comparator": {
+  "package": "cellpose>=3.1,<4 (the version installed is recorded in the run file)",
+  "model": "nuclei, pretrained, not fine-tuned",
+  "call": "Cellpose(model_type='nuclei', gpu=False).eval(volume, channels=[0, 0], do_3D=True, z_axis=0, anisotropy=z_um/xy_um, diameter=d)",
+  "anisotropy": {"validation": 2.1875, "test": 2.5},
+  "diameter_px_grid": [8, 12, 16, 20, 24, 30],
+  "tuning": "diameter chosen on the validation embryos by mean object F1; ties go to the smaller diameter"
+ },
+ "e9": "the retained E9 test rows in results/3d/E9/per_volume.csv; E9 is not run again",
+ "metric": "object F1 at IoU 0.5 per volume, from bionuclei.three_d.metrics.instance_scores, as in E8/E9",
+ "decision": "paired difference per test volume (E9 F1 minus Cellpose F1); 95% interval of its mean from 2,000 bootstrap resamples of whole test embryos (seed 42). E9 better if the interval is above 0; Cellpose better if below 0; otherwise no clear difference. Pooled F1 and the late-stage (t401 to t501) pooled F1 are reported for both, without a decision.",
+ "threads": 4,
+ "device": "cpu"
+}

@@ -1,0 +1,66 @@
+{
+ "experiment": "E12",
+ "frozen": "2026-12-22. Amended the same day from the README and file layout only (frames 0 to 269, tracks.txt, pixel scale check, decode threshold, jitter shape), before any lineage value was used",
+ "data": {
+  "source": "Zenodo 10.5281/zenodo.6460303, CC BY 4.0, Santella, Kovacevic, Bao, Hirsch",
+  "split": {
+   "train": "mskcc_confocal_s1",
+   "validation": "mskcc_confocal_s2",
+   "test": "mskcc_confocal_s3"
+  },
+  "voxel_um_zyx": [
+   0.75,
+   0.15,
+   0.15
+  ],
+  "use": "every row is a nucleus; a link is parent_id -> cell_id between consecutive time points; links across a gap are counted and left out",
+  "file": "tracks/tracks.txt (columns t z y x cell_id parent_id track_id radius name div_state), the version used by Hirsch et al. 2022",
+  "frames": "0 to 269 only, as in Hirsch et al. 2022, because the embryos twitch later and the tracks are less reliable",
+  "units": "coordinates and radius in isotropic pixels of 0.15 um; the loader stops if z goes beyond 41 slices x 5"
+ },
+ "task": "link nuclei in frame t to nuclei in frame t+1; a nucleus has at most one parent and at most two children",
+ "baselines": {
+  "B1_nearest": "Hungarian assignment on distance, gate d_max; second child by a second Hungarian pass on unmatched nuclei with gate d_div",
+  "B2_velocity": "B1 after moving each nucleus by its own previous displacement (constant velocity), zero when unknown",
+  "tuning": "d_max and d_div chosen on the validation embryo from {2, 3, 4, 5, 6, 8, 10, 12} um, same budget as the model"
+ },
+ "model": {
+  "name": "TrackGNN-small",
+  "candidates": "for each nucleus in t, its 8 nearest nuclei in t+1 within 15 um",
+  "node_features": [
+   "diameter_um",
+   "neighbours_within_10um",
+   "distance_to_embryo_centre_um"
+  ],
+  "edge_features": [
+   "dx_um",
+   "dy_um",
+   "dz_um",
+   "distance_um",
+   "diameter_ratio",
+   "rank_from_parent",
+   "rank_from_child"
+  ],
+  "message_passing": "3 rounds over the candidate graph, hidden 32, edges updated from both end nodes and nodes from incoming edges",
+  "decode": "first links: Hungarian on -log p over candidate edges, kept where p > 0.5; second children: Hungarian on the still unlinked nuclei, kept where p > tau, parent capacity 2; tau from {0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9} on the validation embryo",
+  "loss": "binary cross-entropy on candidate edges, positive weight = negatives / positives in training",
+  "optimiser": "AdamW, lr 1e-3, weight decay 1e-4, 40 epochs over all training frame pairs, shuffled",
+  "selection": "epoch with the best validation link F1",
+  "seed": 20261222,
+  "threads": 2,
+  "device": "cpu"
+ },
+ "metrics": {
+  "primary": "link F1 on the test embryo (precision and recall over all true t to t+1 links)",
+  "secondary": [
+   "division F1 (a parent counts when both children are linked correctly)",
+   "link F1 by stage: frames with under 100 nuclei, 100 to 349, 350 or more"
+  ],
+  "robustness": [
+   "5% of nuclei dropped at random in each frame (links touching them removed from the truth)",
+   "positions jittered with Gaussian noise, sd 0.5 um, in every axis"
+  ]
+ },
+ "decision": "TrackGNN-small beats the better baseline only if the lower end of the 95% interval of (model F1 minus baseline F1) is above 0, from a moving block bootstrap over frame pairs (block 20, 2000 resamples, seed 20261222). Otherwise the result is reported as negative and nothing is shipped.",
+ "test_rule": "the test embryo is scored once, after the model, tau and the baseline gates are chosen"
+}
