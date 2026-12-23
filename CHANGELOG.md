@@ -4,6 +4,12 @@ Notable changes to the website, Image Studio and the Lab. Science results are re
 
 ## Unreleased
 
+### Segmentation: warnings and better local defaults, from the live tests (23 December 2026)
+
+- Every method was run on the live Studio 2.0 in a real browser: 44 combinations on the sample image in 10.9 s, no errors. Yen and Minimum found 1 object there, and scikit-image gives the same thresholds (the image has a long bright tail). Studio now warns when a threshold leaves under 1% or over 60% of the image as foreground, and suggests methods other than the one in use.
+- Local thresholds: an offset of 0 let half of a flat background through. New defaults, chosen on 80 BBBC038 training images: local Gaussian 0.749 on the test images without splitting (was 0.315), local mean 0.667. Record: `results/browser/segmentation_local_defaults.json`. The Strength field, left empty, uses them.
+- A live 100-image experiment, made and measured in a real browser on a 24-core computer (4 at once), took 13.4 s. All 10 replicate means for foci were exact; chromatin domains were within 0.11.
+
 ### ND2 on the analysis server (23 December 2026)
 
 - Checked on a real Nikon file for the first time: a 29-plane confocal Z-stack. Every plane converts with its calibration (0.065 µm pixels), and the server notes that its FITC channel is not a nuclear stain.

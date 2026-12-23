@@ -60,9 +60,9 @@ def aji_fast(pred: np.ndarray, target: np.ndarray) -> float:
     return float(inter / union) if union else 1.0
 
 
-THRESHOLDS = ["otsu", "li", "triangle", "yen", "mean", "isodata", "minimum", "local"]
+THRESHOLDS = ["otsu", "li", "triangle", "yen", "mean", "isodata", "minimum", "local", "local:mean", "local:sauvola", "local:niblack"]
 SPLITS = ["none", "distance", "intensity", "gradient"]
-LOCAL = {"method": "gaussian", "blockSize": 51, "offset": 0}
+LOCAL = {"method": "gaussian", "blockSize": 51}  # defaults from results/browser/segmentation_local_defaults.json
 
 
 def main(argv):
@@ -89,9 +89,10 @@ def main(argv):
         for sp in SPLITS:
             f1s, ajis, tp = [], [], np.zeros(3)
             failed = 0
+            local = {"method": th.split(":")[1], "blockSize": 51} if ":" in th else LOCAL
             for name, img, gt in data:
                 h, w = img.shape
-                q = {"op": "segment", "plane": img.ravel().tolist(), "w": w, "h": h, "opts": {"threshold": th, "split": sp, "local": LOCAL}}
+                q = {"op": "segment", "plane": img.ravel().tolist(), "w": w, "h": h, "opts": {"threshold": "local" if th.startswith("local") else th, "split": sp, "local": local}}
                 node.stdin.write(json.dumps(q) + "\n")
                 node.stdin.flush()
                 r = json.loads(node.stdout.readline())
@@ -118,7 +119,7 @@ def main(argv):
     record = {
         "what": "Studio segmentation methods on real nuclei, default settings, nothing tuned on these images",
         "data": "BBBC038 fluorescence subset prepared by StarDist, test split, 50 images with hand-drawn masks. CC0 1.0. Caicedo et al. 2019, doi 10.1038/s41592-019-0612-7",
-        "settings": {"smooth_px": 1, "min_area_px": 50, "min_seed_distance_px": 6, "local": LOCAL},
+        "settings": {"smooth_px": 1, "min_area_px": 50, "min_seed_distance_px": 6, "local": "block 51 px; offset and k from results/browser/segmentation_local_defaults.json (chosen on training images)"},
         "metric": "object F1 at IoU 0.5, one-to-one (bionuclei.three_d.metrics.instance_scores); AJI (the rule of bionuclei.metrics.aji_score, computed from a contingency table and checked against it)",
         "interval": "2,000 bootstrap resamples of images, seed 42",
         "rows": rows,

@@ -7,7 +7,7 @@ import { assign, perNucleus } from './foci.js?v=03caeac824';
 import { imageQuality } from './regions.js?v=56b748c1a7';
 import { describe, welchT, mannWhitney, hedgesG } from './stats.js?v=da3c4c30c6';
 import { addRing } from './cells.js?v=a08c73d291';
-import { runTask } from './offload.js?v=c0aac444df';
+import { runTask } from './offload.js?v=c4943825c6';
 
 // Chromatin measures copied into each nucleus row, prefixed chromatin_.
 export const CHROMATIN_KEYS = ['domain_count', 'domain_area_fraction', 'signal_fraction_in_domains', 'concentration_index', 'cv', 'peripheral_enrichment', 'glcm_contrast', 'glcm_homogeneity'];
@@ -48,7 +48,7 @@ export async function analyseFile(stack, settings, { signal, segmentSmall = null
     ...Object.fromEntries(key.map(k => [`median_${k}`, median(rows.map(r => r[k]))])), ...(spots ? { spots: spots.length, spots_in_nuclei: spots.filter(s => s.nucleus_id).length, mean_spots_per_nucleus: rows.length ? rows.reduce((a, r) => a + r.spot_count, 0) / rows.length : null } : {}),
     ...(chromatin ? { median_chromatin_domains: median(chromatin), mean_chromatin_domains: chromatin.length ? chromatin.reduce((a, b) => a + b, 0) / chromatin.length : null } : {}),
     signal_to_noise: q.signal_to_noise, saturated_percent: q.saturated_percent, quality_warnings: q.warnings.length };
-  return { summary, nuclei: rows.map(r => ({ file, ...r })), warnings: q.warnings };
+  return { summary, nuclei: rows.map(r => ({ file, ...r })), warnings: [...q.warnings, ...(seg.warnings || [])] };
 }
 
 // Two groups, named by text in the file name. Each file is one sample.

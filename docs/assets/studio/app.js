@@ -9,8 +9,8 @@ import { mountPalette } from './palette.js?v=8277e6888b';
 import { mountShell } from './shell.js?v=ed5c1ab650';
 import { mountBench } from './bench.js?v=a9fe62def5';
 import { mountWorkstation } from './workstation.js?v=aa04ce41c3';
-import { buildSession, parseSession, replaySession } from './session.js?v=cbce9673a0';
-import { runTask } from './offload.js?v=c0aac444df';
+import { buildSession, parseSession, replaySession } from './session.js?v=bc2959ac67';
+import { runTask } from './offload.js?v=c4943825c6';
 import { crop, cropZT, splitChannel, mergeChannels, reinterpretPages, project, backgroundPreview, BACKGROUND_METHODS, estimateSeconds } from './ops.js?v=278433bc63';
 import { renderComposite, histogram, autoRange, windowFromBC, bcFromWindow } from './display.js?v=62d025bec9';
 import { renderFigure } from './figure.js?v=e120c97f7a';
@@ -637,7 +637,7 @@ wire();
 setStep('open');
 document.documentElement.dataset.studio = SOFTWARE;
 // Morphology mounts first so that its objects can feed the foci panel.
-import('./morph-ui.js?v=2caba2e3d2').then(m => m.mount(studio, $('morphMount'))).catch(e => {
+import('./morph-ui.js?v=a96b504daf').then(m => m.mount(studio, $('morphMount'))).catch(e => {
   $('morphMount').innerHTML = '<p class="st-note">The morphology module could not be loaded. Reload the page to try again.</p>';
   console.error(e);
 }).finally(() => import('./foci-ui.js?v=570be94f84').then(m => m.mount(studio, $('fociMount'))).catch(e => {
@@ -660,11 +660,11 @@ import('./regions-ui.js?v=938e6ac1b1').then(m => m.mount(studio, $('regionMount'
   $('regionMount').innerHTML = '<p class="st-note">The region module could not be loaded. Reload the page to try again.</p>';
   console.error(e);
 });
-import('./batch-ui.js?v=87f99ad355').then(m => m.mount(studio, $('batchMount'))).catch(e => {
+import('./batch-ui.js?v=431f4eea1b').then(m => m.mount(studio, $('batchMount'))).catch(e => {
   $('batchMount').innerHTML = '<p class="st-note">The batch module could not be loaded. Reload the page to try again.</p>';
   console.error(e);
 });
-import('./extra-ui.js?v=233b625875').then(m => { m.mountAlign(studio); m.mountColoc(studio, $('colocMount')); m.mountTeach(studio, $('teachMount')); }).catch(console.error);
+import('./extra-ui.js?v=c4efbd37d7').then(m => { m.mountAlign(studio); m.mountColoc(studio, $('colocMount')); m.mountTeach(studio, $('teachMount')); }).catch(console.error);
 import('./track-ui.js?v=2332b07aed').then(m => m.mount(studio, $('trackMount'))).catch(e => {
   $('trackMount').innerHTML = '<p class="st-note">The tracking module could not be loaded. Reload the page to try again.</p>';
   console.error(e);

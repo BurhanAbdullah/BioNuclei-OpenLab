@@ -11,7 +11,7 @@ for await (const line of rl) {
     else if (q.op === 'local') out = { values: Array.from(S.thresholdLocal(p, w, h, q.opts)) };
     else if (q.op === 'sobel') out = { values: Array.from(S.sobelMagnitude(p, w, h)) };
     else if (q.op === 'territories') out = { labels: Array.from(S.cellTerritories(Int32Array.from(q.plane), w, h, q.opts).labels) };
-    else if (q.op === 'segment') { const r = S.segmentWith(p, w, h, q.opts); out = { labels: Array.from(r.labels), count: r.count, parameters: r.parameters }; }
+    else if (q.op === 'segment') { const r = S.segmentWith(p, w, h, q.opts); out = { labels: Array.from(r.labels), count: r.count, parameters: r.parameters, warnings: r.warnings }; }
     else out = { error: `unknown op ${q.op}` };
   } catch (e) { out = { error: String(e.message || e) }; }
   process.stdout.write(JSON.stringify(out) + '\n');
