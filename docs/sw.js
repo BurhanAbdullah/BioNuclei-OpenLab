@@ -34,7 +34,7 @@ const PARTS = {
   ]
  },
  "studio": {
-  "version": "eab1d8d9e2f3",
+  "version": "87df9cdf3997",
   "files": [
    "assets/apple-touch-icon.png",
    "assets/banners/header-lily.webp",
@@ -52,7 +52,7 @@ const PARTS = {
    "assets/studio-pro.css?v=8bc2a37bf8",
    "assets/studio.css?v=41148ae7d2",
    "assets/studio/align.js?v=9dcf82f95a",
-   "assets/studio/app.js?v=1357be9452",
+   "assets/studio/app.js?v=d0659f3c06",
    "assets/studio/batch-ui.js?v=e82651e277",
    "assets/studio/batch.js?v=fb893cc25f",
    "assets/studio/bench.js?v=a9fe62def5",
@@ -69,7 +69,7 @@ const PARTS = {
    "assets/studio/export.js?v=489f05db26",
    "assets/studio/extra-ui.js?v=bb4ece5717",
    "assets/studio/figure.js?v=e120c97f7a",
-   "assets/studio/foci-ui.js?v=6115837232",
+   "assets/studio/foci-ui.js?v=570be94f84",
    "assets/studio/foci.js?v=03caeac824",
    "assets/studio/foci3d.js?v=227d4adbe3",
    "assets/studio/gif.js?v=73ec4b2162",
@@ -123,7 +123,7 @@ const PARTS = {
   ]
  },
  "studio2": {
-  "version": "1b71fd8bc35c",
+  "version": "dfd72e9ca332",
   "files": [
    "assets/apple-touch-icon.png",
    "assets/banners/header-lily.webp",
@@ -141,7 +141,7 @@ const PARTS = {
    "assets/studio-pro.css?v=8bc2a37bf8",
    "assets/studio.css?v=41148ae7d2",
    "assets/studio/align.js?v=9dcf82f95a",
-   "assets/studio/app.js?v=1357be9452",
+   "assets/studio/app.js?v=d0659f3c06",
    "assets/studio/batch-ui.js?v=e82651e277",
    "assets/studio/batch.js?v=fb893cc25f",
    "assets/studio/bench.js?v=a9fe62def5",
@@ -158,7 +158,7 @@ const PARTS = {
    "assets/studio/export.js?v=489f05db26",
    "assets/studio/extra-ui.js?v=bb4ece5717",
    "assets/studio/figure.js?v=e120c97f7a",
-   "assets/studio/foci-ui.js?v=6115837232",
+   "assets/studio/foci-ui.js?v=570be94f84",
    "assets/studio/foci.js?v=03caeac824",
    "assets/studio/foci3d.js?v=227d4adbe3",
    "assets/studio/gif.js?v=73ec4b2162",
@@ -241,7 +241,7 @@ const PRECACHE = [
   "assets/studio-pro.css?v=8bc2a37bf8",
   "assets/studio.css?v=41148ae7d2",
   "assets/studio/align.js?v=9dcf82f95a",
-  "assets/studio/app.js?v=1357be9452",
+  "assets/studio/app.js?v=d0659f3c06",
   "assets/studio/batch-ui.js?v=e82651e277",
   "assets/studio/batch.js?v=fb893cc25f",
   "assets/studio/bench.js?v=a9fe62def5",
@@ -258,7 +258,7 @@ const PRECACHE = [
   "assets/studio/export.js?v=489f05db26",
   "assets/studio/extra-ui.js?v=bb4ece5717",
   "assets/studio/figure.js?v=e120c97f7a",
-  "assets/studio/foci-ui.js?v=6115837232",
+  "assets/studio/foci-ui.js?v=570be94f84",
   "assets/studio/foci.js?v=03caeac824",
   "assets/studio/foci3d.js?v=227d4adbe3",
   "assets/studio/gif.js?v=73ec4b2162",
