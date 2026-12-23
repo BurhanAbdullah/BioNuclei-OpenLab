@@ -97,3 +97,46 @@ test('two directed particles crossing 3 px apart keep their identities with moti
   const pure = tracks.filter(tr => new Set(tr.map(p => p.id)).size === 1 && tr.length === 20);
   assert.equal(pure.length, 2, `tracks: ${tracks.map(tr => tr.map(p => p.id).join('')).join(' | ')}`);
 });
+
+
+test('track kinematics report zero acceleration and perfect directional persistence for uniform motion', async () => {
+  const { trackMetrics } = await import('../../docs/assets/studio/lysosome.js');
+  const points = Array.from({ length: 6 }, (_, t) => ({ t, x: 2 * t, y: 3 * t, z: 0 }));
+  const m = trackMetrics(points, { spacing: [0.5, 0.5, 1], frameInterval: 2, dims: 2 });
+  assert.equal(m.mean_acceleration, 0);
+  assert.equal(m.max_acceleration, 0);
+  assert.equal(m.directional_persistence, 1);
+  assert.equal(m.mean_turn_angle_deg, 0);
+  assert.equal(m.gap_count, 0);
+  assert.equal(m.missing_frames, 0);
+  assert.equal(m.observed_fraction, 1);
+});
+
+test('track kinematics identify a reversal and quantify missing-frame coverage', async () => {
+  const { trackMetrics } = await import('../../docs/assets/studio/lysosome.js');
+  const points = [
+    { t: 0, x: 0, y: 0, z: 0 },
+    { t: 1, x: 2, y: 0, z: 0 },
+    { t: 4, x: 0, y: 0, z: 0 },
+  ];
+  const m = trackMetrics(points, { spacing: [1, 1, 1], frameInterval: 1, dims: 2 });
+  assert.equal(m.directional_persistence, -1);
+  assert.equal(m.mean_turn_angle_deg, 180);
+  assert.equal(m.gap_count, 1);
+  assert.equal(m.missing_frames, 2);
+  assert.equal(m.observed_fraction, 3 / 5);
+  assert.ok(m.mean_acceleration > 0);
+});
+
+test('track kinematics use physical spacing and time for 3-D acceleration', async () => {
+  const { trackMetrics } = await import('../../docs/assets/studio/lysosome.js');
+  const points = [
+    { t: 0, x: 0, y: 0, z: 0 },
+    { t: 1, x: 1, y: 0, z: 0 },
+    { t: 2, x: 3, y: 0, z: 0 },
+  ];
+  const m = trackMetrics(points, { spacing: [0.5, 0.5, 2], frameInterval: 2, dims: 3 });
+  assert.equal(m.mean_speed, 0.375);
+  assert.equal(m.directional_persistence, 1);
+  assert.equal(m.mean_acceleration, 0.125);
+});

@@ -28,6 +28,13 @@ export const LYSOSOME_DEFINITIONS = {
   size: 'Area (2-D) or volume (3-D) of the region at half the background-corrected peak, as in the foci step',
   elongation: 'Square root of the ratio of the largest to the smallest eigenvalue of the intensity-weighted second moments in a window around the spot. 1 is round. Small spots near the resolution limit read close to 1 whatever their true shape.',
   size_trend: 'Least-squares slope of size against time along the track',
+  mean_acceleration: 'Mean magnitude of the change in the physical velocity vector between consecutive steps, divided by the time between step midpoints. Units are µm/s² when calibrated with a frame interval, otherwise px/frame² or voxels/frame².',
+  max_acceleration: 'Largest step-to-step acceleration magnitude, calculated from physical velocity vectors and the time between step midpoints.',
+  directional_persistence: 'Mean cosine of the turning angle between consecutive non-zero displacement vectors. 1 means continuing in the same direction, 0 means a right-angle turn on average, and -1 means reversal. It is undefined for fewer than two non-zero steps.',
+  mean_turn_angle_deg: 'Mean angle in degrees between consecutive non-zero displacement vectors, from 0 (same direction) to 180 (reversal).',
+  gap_count: 'Number of intervals between observed detections that skip one or more frames.',
+  missing_frames: 'Number of unobserved integer frames between the first and last detection, not including frames before track start or after track end.',
+  observed_fraction: 'Observed detections divided by the number of frames from first to last inclusive. A low value means the track contains substantial missing-frame gaps.',
 };
 
 // ---------- detection ----------
@@ -224,12 +231,30 @@ export function trackMetrics(points, { spacing = [1, 1, 1], frameInterval = null
   const dt = frameInterval || 1, n = points.length;
   const steps = [];
   for (let k = 1; k < n; k++) {
-    const d = Math.sqrt(dist2(points[k - 1], points[k], spacing)), frames = points[k].t - points[k - 1].t;
-    steps.push({ d, speed: d / (frames * dt), frames });
+    const a = points[k - 1], b = points[k], frames = b.t - a.t;
+    const dx = (b.x - a.x) * spacing[0], dy = (b.y - a.y) * spacing[1], dz = (b.z - a.z) * spacing[2];
+    const d = Math.hypot(dx, dy, dz), elapsed = frames * dt;
+    steps.push({ d, dx, dy, dz, speed: d / elapsed, vx: dx / elapsed, vy: dy / elapsed, vz: dz / elapsed, frames, midTime: (a.t + b.t) * dt / 2 });
   }
   const path = steps.reduce((s, x) => s + x.d, 0), net = n > 1 ? Math.sqrt(dist2(points[0], points[n - 1], spacing)) : 0;
   const duration = (points[n - 1].t - points[0].t) * dt;
   const speeds = steps.map(s => s.speed);
+  const turns = [];
+  for (let k = 1; k < steps.length; k++) {
+    const a = steps[k - 1], b = steps[k], na = Math.hypot(a.dx, a.dy, a.dz), nb = Math.hypot(b.dx, b.dy, b.dz);
+    if (na <= 1e-12 || nb <= 1e-12) continue;
+    const cosine = Math.max(-1, Math.min(1, (a.dx * b.dx + a.dy * b.dy + a.dz * b.dz) / (na * nb)));
+    turns.push({ cosine, angle: Math.acos(cosine) * 180 / Math.PI });
+  }
+  const accelerations = [];
+  for (let k = 1; k < steps.length; k++) {
+    const a = steps[k - 1], b = steps[k], elapsed = b.midTime - a.midTime;
+    if (elapsed <= 0) continue;
+    accelerations.push(Math.hypot(b.vx - a.vx, b.vy - a.vy, b.vz - a.vz) / elapsed);
+  }
+  const spanFrames = points[n - 1].t - points[0].t + 1;
+  const missingFrames = Math.max(0, spanFrames - n);
+  const gapCount = steps.filter(s => s.frames > 1).length;
   let alpha = null, D = null, motion = 'too short';
   const maxLag = Math.min(10, Math.floor(n / 3));
   const curve = n >= 4 ? msd(points, spacing, Math.max(maxLag, Math.min(4, n - 1))) : [];
@@ -257,6 +282,9 @@ export function trackMetrics(points, { spacing = [1, 1, 1], frameInterval = null
     n_points: n, first_frame: points[0].t, last_frame: points[n - 1].t, duration: round(duration),
     path_length: round(path), net_displacement: round(net), straightness: path > 0 ? round(net / path) : null,
     mean_speed: round(meanOf(speeds)), median_speed: round(medianOf(speeds)), max_speed: round(speeds.length ? Math.max(...speeds) : null),
+    mean_acceleration: round(meanOf(accelerations), 6), max_acceleration: round(accelerations.length ? Math.max(...accelerations) : null, 6),
+    directional_persistence: round(meanOf(turns.map(x => x.cosine)), 4), mean_turn_angle_deg: round(meanOf(turns.map(x => x.angle)), 2),
+    gap_count: gapCount, missing_frames: missingFrames, observed_fraction: round(n / spanFrames, 4),
     msd_alpha: round(alpha, 3), diffusion_coefficient: round(D, 6), motion_class: motion,
     runs, run_fraction: steps.length ? round(runSteps / steps.length) : null, mean_run_speed: round(meanOf(runSpeeds)),
     mean_size: round(meanOf(sizes)), size_cv: meanOf(sizes) ? round(sdOf(sizes) / meanOf(sizes)) : null, size_trend: round(slope(ts, sizes), 6),
@@ -291,13 +319,17 @@ export function analyseLysosomes(frames, {
     tracks_discarded_short: all.length - kept.length,
     mean_track_length_points: round(meanOf(tracks.map(t => t.n_points)), 2),
     mean_speed: round(meanOf(tracks.map(t => t.mean_speed))), median_speed: round(medianOf(tracks.map(t => t.median_speed))),
+    mean_acceleration: round(meanOf(tracks.map(t => t.mean_acceleration)), 6),
+    mean_directional_persistence: round(meanOf(tracks.map(t => t.directional_persistence)), 4),
+    mean_observed_fraction: round(meanOf(tracks.map(t => t.observed_fraction)), 4),
+    total_missing_frames: tracks.reduce((s, t) => s + t.missing_frames, 0),
     mean_straightness: round(meanOf(tracks.map(t => t.straightness))), mean_msd_alpha: round(meanOf(tracks.map(t => t.msd_alpha)), 3),
     fraction_confined: tracks.length ? round(classes.confined / tracks.length) : null,
     fraction_diffusive: tracks.length ? round(classes.diffusive / tracks.length) : null,
     fraction_directed: tracks.length ? round(classes.directed / tracks.length) : null,
     fraction_unclassified: tracks.length ? round(classes['too short'] / tracks.length) : null,
     tracks_with_runs: tracks.filter(t => t.runs > 0).length,
-    speed_unit: `${unitL}/${unitT}`, length_unit: unitL, size_unit: dims === 3 ? (vol0.calibrated && vol0.zCalibrated ? 'um3' : 'voxels') : (vol0.calibrated ? 'um2' : 'px2'),
+    speed_unit: `${unitL}/${unitT}`, acceleration_unit: `${unitL}/${unitT}2`, length_unit: unitL, size_unit: dims === 3 ? (vol0.calibrated && vol0.zCalibrated ? 'um3' : 'voxels') : (vol0.calibrated ? 'um2' : 'px2'),
   };
   return {
     spots, tracks, perFrame, summary,

@@ -7,7 +7,7 @@ import { detect } from './foci.js?v=03caeac824';
 import { detect3d } from './foci3d.js?v=227d4adbe3';
 import { segmentClassical, segment3d } from './morphology.js?v=7299faa9c0';
 
-import { localiseFrames } from './molecule.js?v=97238e1424';
+import { localiseFrames } from './molecule.js?v=cdcd962702';
 
 import { classifyPixels } from './classifier.js?v=4425c6ba1b';
 

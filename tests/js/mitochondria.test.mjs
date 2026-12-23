@@ -1,7 +1,7 @@
 // Mitochondria and cristae tests. All images are SYNTHETIC with known shapes and events.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { analyseMitochondria, mitoDynamics, analyseCristae } from '../../docs/assets/studio/mitochondria.js';
+import { analyseMitochondria, mitoDynamics, analyseCristae, overlapLinks } from '../../docs/assets/studio/mitochondria.js';
 import { volume, paintSegments, paintFn, circleSegments, blur, addNoise } from './organelle_synthetic.mjs';
 
 // A field with 3 puncta, 3 rods, 2 branched networks, 2 donuts and 1 swollen mitochondrion.
@@ -170,4 +170,35 @@ test('cristae over time: the same mitochondrion losing cristae is followed and t
   assert.ok(c.mean_spacing_change > 4, `spacing change ${c.mean_spacing_change}`);
   assert.equal(dyn.summary.with_fewer_cristae, 1);
   assert.ok(dyn.trends.cristae.slope < 0 && dyn.trends.cristae.slope_unit === 'per minute');
+});
+
+
+test('mitochondrial overlap links expose object coverage and IoU evidence', () => {
+  const a = { labels: Uint32Array.from([1, 1, 1, 1, 0, 0, 0, 0]), count: 1 };
+  const b = { labels: Uint32Array.from([1, 1, 0, 0, 2, 2, 0, 0]), count: 2 };
+  const links = overlapLinks(a, b, { minOverlap: 0.2 });
+  assert.equal(links.length, 1);
+  const [from, to, intersection, fromFraction, toFraction, iou, smallerFraction] = links[0];
+  assert.deepEqual([from, to, intersection], [1, 1, 2]);
+  assert.equal(fromFraction, 0.5);
+  assert.equal(toFraction, 1);
+  assert.equal(iou, 0.5);
+  assert.equal(smallerFraction, 1);
+});
+
+test('candidate fission and fusion events retain quantitative overlap evidence', () => {
+  const frames = [0, 1, 2, 3].map(movieFrame).map(v => analyseMitochondria(v, { method: 'local' }));
+  const dyn = mitoDynamics(frames, { minOverlap: 0.2, frameInterval: 30 });
+  const fission = dyn.events.find(e => e.type === 'fission');
+  const fusion = dyn.events.find(e => e.type === 'fusion');
+  assert.equal(fission.overlap_evidence.length, 2);
+  assert.equal(fusion.overlap_evidence.length, 2);
+  for (const e of [...fission.overlap_evidence, ...fusion.overlap_evidence]) {
+    assert.ok(e.intersection_voxels > 0);
+    assert.ok(e.fraction_of_from_object > 0 && e.fraction_of_from_object <= 1);
+    assert.ok(e.fraction_of_to_object > 0 && e.fraction_of_to_object <= 1);
+    assert.ok(e.intersection_over_union > 0 && e.intersection_over_union <= 1);
+    assert.ok(e.overlap_fraction_of_smaller > 0 && e.overlap_fraction_of_smaller <= 1);
+    assert.ok(Number.isFinite(e.centroid_displacement));
+  }
 });

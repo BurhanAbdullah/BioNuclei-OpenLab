@@ -44,7 +44,7 @@ export const MITO_DEFINITIONS = {
   fragmentation_index: 'Number of objects per unit of total skeleton length. Rises when a network breaks into pieces.',
   network_connectivity: 'Junctions divided by free ends over the whole image. Higher means a more interconnected network.',
   shape_changes: 'A mitochondrion linked one to one between consecutive frames (no fission or fusion) is followed as the same object, and its class, size, skeleton length, elongation and branches are compared. class_changes counts those whose class changed, for example rod to punctate (fragmentation) or rod to donut.',
-  events: 'Objects in consecutive frames are linked when they share at least the minimum overlap (fraction of the smaller object). Fission: one object linked to two or more in the next frame. Fusion: two or more linked to one. These are candidates. Movement larger than an object between frames, touching mitochondria and segmentation noise all create false events, so check them in the images.',
+  events: 'Objects in consecutive frames are linked when they share at least the minimum overlap (fraction of the smaller object). Candidate events include per-link intersection voxels, coverage of each object, intersection-over-union and centroid displacement; these are segmentation-overlap evidence, not event probabilities. Fission: one object linked to two or more in the next frame. Fusion: two or more linked to one. These are candidates. Movement larger than an object between frames, touching mitochondria and segmentation noise all create false events, so check them in the images.',
 };
 
 // ---------- segmentation ----------
@@ -140,12 +140,17 @@ export function overlapLinks(a, b, { minOverlap = 0.2 } = {}) {
   for (let i = 0; i < a.labels.length; i++) {
     const la = a.labels[i], lb = b.labels[i];
     if (la) sa[la]++; if (lb) sb[lb]++;
-    if (la && lb) { const k = la * 1e6 + lb; pairs.set(k, (pairs.get(k) || 0) + 1); }
+    if (la && lb) { const k = String(la) + ':' + String(lb); pairs.set(k, (pairs.get(k) || 0) + 1); }
   }
   const links = [];
-  for (const [k, n] of pairs) {
-    const la = Math.floor(k / 1e6), lb = k - la * 1e6;
-    if (n >= minOverlap * Math.min(sa[la], sb[lb])) links.push([la, lb, n]);
+  for (const [key, n] of pairs) {
+    const [la, lb] = key.split(':').map(Number);
+    if (n < minOverlap * Math.min(sa[la], sb[lb])) continue;
+    const fromFraction = n / sa[la], toFraction = n / sb[lb];
+    const iou = n / (sa[la] + sb[lb] - n);
+    const smallerFraction = n / Math.min(sa[la], sb[lb]);
+    // Fractions are evidence about the segmentation overlap, not event probabilities.
+    links.push([la, lb, n, fromFraction, toFraction, iou, smallerFraction]);
   }
   return links;
 }
@@ -158,12 +163,22 @@ export function mitoDynamics(frameResults, { minOverlap = 0.2, frameInterval = n
     const succ = new Map(), pred = new Map();
     for (const [la, lb] of links) { (succ.get(la) || succ.set(la, []).get(la)).push(lb); (pred.get(lb) || pred.set(lb, []).get(lb)).push(la); }
     const clsA = new Map(A.objects.map(o => [o.object_id, o])), clsB = new Map(B.objects.map(o => [o.object_id, o]));
-    for (const [la, lbs] of succ) if (lbs.length >= 2) events.push({ type: 'fission', from_frame: t, to_frame: t + 1, from_objects: [la], to_objects: lbs, x: clsA.get(la)?.centroid_x, y: clsA.get(la)?.centroid_y, z: clsA.get(la)?.centroid_z });
-    for (const [lb, las] of pred) if (las.length >= 2) events.push({ type: 'fusion', from_frame: t, to_frame: t + 1, from_objects: las, to_objects: [lb], x: clsB.get(lb)?.centroid_x, y: clsB.get(lb)?.centroid_y, z: clsB.get(lb)?.centroid_z });
+    const spacing = A.parameters?.voxel_spacing || [1, 1, 1];
+    const evidenceFor = (la, lb) => {
+      const link = links.find(x => x[0] === la && x[1] === lb), oa = clsA.get(la), ob = clsB.get(lb);
+      if (!link || !oa || !ob) return null;
+      const displacement = Math.hypot((ob.centroid_x - oa.centroid_x) * spacing[0], (ob.centroid_y - oa.centroid_y) * spacing[1], (ob.centroid_z - oa.centroid_z) * spacing[2]);
+      return { from_object: la, to_object: lb, intersection_voxels: link[2],
+        fraction_of_from_object: round(link[3], 4), fraction_of_to_object: round(link[4], 4),
+        intersection_over_union: round(link[5], 4), overlap_fraction_of_smaller: round(link[6], 4),
+        centroid_displacement: round(displacement, 4) };
+    };
+    for (const [la, lbs] of succ) if (lbs.length >= 2) events.push({ type: 'fission', from_frame: t, to_frame: t + 1, from_objects: [la], to_objects: lbs, overlap_evidence: lbs.map(lb => evidenceFor(la, lb)).filter(Boolean), x: clsA.get(la)?.centroid_x, y: clsA.get(la)?.centroid_y, z: clsA.get(la)?.centroid_z });
+    for (const [lb, las] of pred) if (las.length >= 2) events.push({ type: 'fusion', from_frame: t, to_frame: t + 1, from_objects: las, to_objects: [lb], overlap_evidence: las.map(la => evidenceFor(la, lb)).filter(Boolean), x: clsB.get(lb)?.centroid_x, y: clsB.get(lb)?.centroid_y, z: clsB.get(lb)?.centroid_z });
     for (const [lb, las] of pred) {
       const ob = clsB.get(lb); if (!ob) continue;
       const wasDonut = las.some(la => clsA.get(la)?.class === 'donut');
-      if (ob.class === 'donut' && !wasDonut) events.push({ type: 'donut_formation', from_frame: t, to_frame: t + 1, from_objects: las, to_objects: [lb], x: ob.centroid_x, y: ob.centroid_y, z: ob.centroid_z });
+      if (ob.class === 'donut' && !wasDonut) events.push({ type: 'donut_formation', from_frame: t, to_frame: t + 1, from_objects: las, to_objects: [lb], overlap_evidence: las.map(la => evidenceFor(la, lb)).filter(Boolean), x: ob.centroid_x, y: ob.centroid_y, z: ob.centroid_z });
     }
     // Shape changes of single mitochondria: objects linked one to one (no fission or fusion)
     // are the same mitochondrion in both frames, so their class, size, length and elongation
@@ -172,12 +187,12 @@ export function mitoDynamics(frameResults, { minOverlap = 0.2, frameInterval = n
       if (lbs.length !== 1 || (pred.get(lbs[0]) || []).length !== 1) continue;
       const oa = clsA.get(la), ob = clsB.get(lbs[0]); if (!oa || !ob) continue;
       transitions.push({ from_frame: t, to_frame: t + 1, from_object: la, to_object: lbs[0], from_class: oa.class, to_class: ob.class, class_changed: oa.class !== ob.class,
-        size_change: round(ob.size - oa.size, 5), skeleton_length_change: round(ob.skeleton_length - oa.skeleton_length, 4), elongation_change: round(ob.elongation - oa.elongation, 3), branches_change: ob.branches - oa.branches,
+        size_change: round(ob.size - oa.size, 5), skeleton_length_change: round(ob.skeleton_length - oa.skeleton_length, 4), elongation_change: round(ob.elongation - oa.elongation, 3), branches_change: ob.branches - oa.branches, overlap_evidence: evidenceFor(la, lbs[0]),
         x: ob.centroid_x, y: ob.centroid_y, z: ob.centroid_z });
     }
     for (const [la, lbs] of succ) {
       const oa = clsA.get(la); if (!oa || oa.class !== 'donut') continue;
-      if (!lbs.some(lb => clsB.get(lb)?.class === 'donut')) events.push({ type: 'donut_opening', from_frame: t, to_frame: t + 1, from_objects: [la], to_objects: lbs, x: oa.centroid_x, y: oa.centroid_y, z: oa.centroid_z });
+      if (!lbs.some(lb => clsB.get(lb)?.class === 'donut')) events.push({ type: 'donut_opening', from_frame: t, to_frame: t + 1, from_objects: [la], to_objects: lbs, overlap_evidence: lbs.map(lb => evidenceFor(la, lb)).filter(Boolean), x: oa.centroid_x, y: oa.centroid_y, z: oa.centroid_z });
     }
   }
   const perFrame = frameResults.map((r, t) => ({ frame: t, time: frameInterval ? round(t * frameInterval) : null, ...r.summary,
