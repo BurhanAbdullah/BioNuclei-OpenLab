@@ -117,3 +117,15 @@ The Cell Tracking Challenge's conditions of use (celltrackingchallenge.net/datas
 - **Option B:** do not use challenge data. Build E12 only on data with an open licence that covers training and release.
 - The same question applies to FociRad and to most-ieeta/Cell-tracking-challenge, which state no licence: their use is for measurement only and nothing is copied, but a yes from their authors would make that certain.
 
+
+## D17. Training data for the tracking model (E12): what licence is acceptable (22 December 2026)
+
+E12 trains only on data whose licence allows training and releasing the model: the C. elegans lineages on Zenodo (doi:10.5281/zenodo.6460303, CC BY 4.0, credit required). That is three embryos from one lab. More data would make a stronger, more general tracker, but the larger sets have tighter terms:
+
+- **DynamicNuclearNet** (Van Valen lab, about 600,000 nuclei, 16,500 tracks, five cell lines, 2-D). Licensed for non-commercial academic use only, under a modified Apache licence, and downloads need a DeepCell API key. A model trained on it could not be offered for commercial use, so it could not ship in MIT-licensed BioNuclei without a separate licence.
+- **Cell Tracking Challenge** sets. Public use outside the challenge needs the organisers' written permission (D16).
+
+Options:
+- **A, recommended:** train only on openly licensed data now (CC BY, CC0 and similar) and say so. Ask the Van Valen lab whether a model trained on DynamicNuclearNet may be released under MIT. Ask the Cell Tracking Challenge organisers as in D16.
+- **B:** train a separate research-only model on DynamicNuclearNet, never shipped in BioNuclei and labelled non-commercial. This adds a second licence to explain.
+- **C:** use openly licensed data only, permanently.

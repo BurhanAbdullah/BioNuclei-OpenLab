@@ -21,6 +21,10 @@ Notable changes to the website, Image Studio and the Lab. Science results are re
 - Trained on CPU on GitHub's runners (114.5 min, 4 threads, 1,956 MB). Scored once on 4 held-out BBBC050 embryos: mean object F1 0.929 (95% interval 0.891 to 0.959) against 0.533 for the classical 3-D baseline. Better by the rule frozen before training.
 - Weak spot: crowded late volumes, F1 0.744. One dataset only, so it stays Experimental. Details in `docs/validation/3d/E9_RESULTS.md`.
 
+### Tracking model, E12: negative result (22 December 2026)
+
+- A small graph neural network linker (35,009 weights, CPU) was trained on curated, openly licensed C. elegans lineages and scored once on a held-out embryo. It did **not** beat tuned classical linking: link F1 0.9983 against 0.9985, and worse under jitter. Nothing is shipped. Linking on curated positions has no headroom; detection is where tracking fails. Details in `docs/validation/tracking/E12_RESULTS.md`.
+
 ### Check for updates, one part at a time (22 December 2026)
 
 - The installed app now keeps the website app shell, Studio 1.x and Studio 2.0 as separate parts, each with its own version (`docs/app-versions.json`) and offline copy. A new release downloads only the parts that changed.
