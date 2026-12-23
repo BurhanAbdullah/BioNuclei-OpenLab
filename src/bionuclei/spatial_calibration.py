@@ -113,10 +113,25 @@ def _from_ome(xml: str) -> SpatialCalibration | None:
     return None
 
 
-def _from_imagej(metadata: dict[str, Any]) -> SpatialCalibration | None:
-    """Read ImageJ pixel_width/pixel_height and its declared physical unit."""
+def _from_imagej(metadata: dict[str, Any], page: Any = None) -> SpatialCalibration | None:
+    """Read the ImageJ pixel size and its declared physical unit.
+
+    ImageJ itself stores the pixel size as TIFF X/YResolution (pixels per unit,
+    ResolutionUnit NONE) and the unit in its metadata. Explicit pixel_width and
+    pixel_height keys, written by some other tools, take precedence.
+    """
     unit = str(metadata.get("unit", "")).strip()
     factor = _unit_factor_um(unit)
+    if metadata.get("pixel_width") is None and page is not None:
+        try:
+            x_tag, y_tag = page.tags.get("XResolution"), page.tags.get("YResolution")
+            x_res = _rational(x_tag.value) if x_tag else None
+            y_res = _rational(y_tag.value) if y_tag else None
+        except (AttributeError, TypeError, ValueError):
+            x_res = y_res = None
+        if x_res and y_res and factor:
+            return SpatialCalibration(factor / x_res, factor / y_res, "ImageJ", unit)
+        return None
     x = _positive_float(metadata.get("pixel_width"))
     y_raw = metadata.get("pixel_height")
     # As with OME metadata, an omitted Y dimension may inherit X, but an
@@ -125,6 +140,12 @@ def _from_imagej(metadata: dict[str, Any]) -> SpatialCalibration | None:
     if x is not None and y is not None and factor:
         return SpatialCalibration(x * factor, y * factor, "ImageJ", unit)
     return None
+
+
+# Resolutions that image editors and export tools write by default for printing. They say
+# nothing about the microscope, so they are not a pixel size. Image Studio ignores the same
+# list (docs/assets/studio/tiff.js).
+PRINT_DPI = frozenset({72, 96, 150, 300, 600})
 
 
 def _from_tiff_resolution(page: Any) -> SpatialCalibration | None:
@@ -139,6 +160,8 @@ def _from_tiff_resolution(page: Any) -> SpatialCalibration | None:
         # TIFF ResolutionUnit: 2 = inch, 3 = centimetre. 1 means no unit.
         unit_um = {2: 25400.0, 3: 10000.0}.get(resolution_unit)
         x_res, y_res = _rational(x_tag.value), _rational(y_tag.value)
+        if resolution_unit == 2 and x_res and round(x_res) in PRINT_DPI:
+            return None
         if unit_um and x_res and y_res:
             return SpatialCalibration(unit_um / x_res, unit_um / y_res, "TIFF resolution tags",
                                       "inch" if resolution_unit == 2 else "cm")
@@ -159,7 +182,7 @@ def read_spatial_calibration(path: str | Path) -> SpatialCalibration | None:
                 if calibration:
                     return calibration
             if tif.is_imagej and tif.imagej_metadata:
-                calibration = _from_imagej(tif.imagej_metadata)
+                calibration = _from_imagej(tif.imagej_metadata, tif.pages[0] if tif.pages else None)
                 if calibration:
                     return calibration
             if tif.pages:

@@ -62,6 +62,12 @@ def _active_job_counts(user_id: str) -> tuple[int, int]:
     return int(total), int(mine)
 
 
+def server_full() -> bool:
+    """True when the queue already holds MAX_ACTIVE_JOBS analyses, checked before an upload is read."""
+    total, _ = _active_job_counts("")
+    return total >= MAX_ACTIVE_JOBS
+
+
 MAX_TIFF_PAGES = int(os.getenv("BIONUCLEI_MAX_TIFF_PAGES", "2000"))
 MAX_PLANE_PIXELS = int(os.getenv("BIONUCLEI_MAX_PLANE_PIXELS", str(100_000_000)))
 

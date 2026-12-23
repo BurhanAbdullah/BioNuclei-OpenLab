@@ -16,7 +16,7 @@ import {
   smooth, ridgeFilter, growLabels, thresholdMask, removeSmall, labelVolume, distanceTransform, skeletonize, pruneSpurs,
   skeletonGraph, holesPerObject, openBall, shapes, trends, meanOf, medianOf, round, units, like, coords,
 } from './organelle-core.js?v=6456c7674d';
-import { SOFTWARE } from './stack.js?v=8ccf33ec96';
+import { SOFTWARE } from './stack.js?v=80ede77285';
 
 export const ER_DEFINITIONS = {
   min_sheet_size: 'Sheet pieces smaller than this (voxels; default a disk of twice the sheet radius, two planes thick in 3-D) are junctions, not sheets.',

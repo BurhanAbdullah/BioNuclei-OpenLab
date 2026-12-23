@@ -77,7 +77,7 @@ def test_hostile_names_and_metadata_never_run(server, browser, tmp_path):  # noq
 
     # 3. Segmentation, foci, inspector and exports.
     page.wait_for_selector("#morphRun"); page.click("#morphRun")
-    page.wait_for_function("/object\\(s\\) from/.test(document.getElementById('studioMsg').textContent)")
+    page.wait_for_function("/objects? from/.test(document.getElementById('studioMsg').textContent)")
     page.click("#fociRun"); page.wait_for_selector("#fociResults:not([hidden])")
     assert_clean(page, "segment and detect")
 
@@ -86,7 +86,7 @@ def test_hostile_names_and_metadata_never_run(server, browser, tmp_path):  # noq
     buf = io.BytesIO(); tifffile.imwrite(buf, lab)
     page.select_option("#morphModel", "file")
     page.set_input_files("#morphFile", file_payload(f"{PAYLOADS[1]}.tif", buf.getvalue()))
-    page.wait_for_function("/object\\(s\\) from/.test(document.getElementById('studioMsg').textContent)")
+    page.wait_for_function("/objects? from/.test(document.getElementById('studioMsg').textContent)")
     page.select_option("#nucSource", "file")
     page.set_input_files("#nucFile", file_payload(f"{PAYLOADS[2]}.tif", buf.getvalue()))
     page.wait_for_timeout(500)
@@ -98,7 +98,7 @@ def test_hostile_names_and_metadata_never_run(server, browser, tmp_path):  # noq
 
     # 5. Chromatin with hostile marker, condition and replicate text.
     page.select_option("#morphModel", "classical"); page.click("#morphRun")
-    page.wait_for_function("/object\\(s\\) from classical/.test(document.getElementById('studioMsg').textContent)")
+    page.wait_for_function("/objects? from classical/.test(document.getElementById('studioMsg').textContent)")
     page.wait_for_selector("#chBody:not([hidden])")
     page.fill("#chMarker", PAYLOADS[0]); page.click("#chRun")
     page.wait_for_function("/^Analysed/.test(document.getElementById('studioMsg').textContent)")
@@ -162,6 +162,7 @@ def test_workflow_runs_under_the_content_security_policy(server, browser, tmp_pa
     import time
 
     page = browser.raw.new_page(viewport={"width": 1280, "height": 900})
+    page.add_init_script("localStorage.setItem('bionuclei.studio.tools.v1', '\"all\"')")  # this test uses several panels at once
     violations, errors = [], []
     page.on("console", lambda m: ("Content Security Policy" in m.text and violations.append(m.text)) or (m.type == "error" and errors.append(m.text)))
     page.on("pageerror", lambda e: errors.append(str(e)))
@@ -180,7 +181,7 @@ def test_workflow_runs_under_the_content_security_policy(server, browser, tmp_pa
     vol = tmp_path / "v.tif"; spot_volume(vol)
     page.set_input_files("#studioFile", str(vol))
     wait_text("#studioMsg", "Opened v.tif")
-    page.wait_for_selector("#morphRun"); page.click("#morphRun"); wait_text("#studioMsg", "object(s) from")
+    page.wait_for_selector("#morphRun"); page.click("#morphRun"); wait_text("#studioMsg", " from classical segmentation")
     page.click("#fociRun"); wait_text("#studioMsg", "Found")
     page.select_option("#chChannel", "1"); page.click("#chRun"); wait_text("#studioMsg", "Analysed")
     page.click("#bgApply"); wait_text("#historyList", "background")  # changes the image, so before the 3-D build

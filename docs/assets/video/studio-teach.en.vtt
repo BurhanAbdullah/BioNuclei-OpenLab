@@ -1,0 +1,22 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:02.600
+1. These nuclei are as bright as the background. Only the texture differs.
+
+00:00:02.600 --> 00:00:07.160
+2. So a threshold fails. This is a synthetic image.
+
+00:00:07.160 --> 00:00:11.720
+3. Open Teach it by painting, choose Nucleus and paint a few.
+
+00:00:11.720 --> 00:00:17.880
+4. Choose Background and paint around them, close to the edges.
+
+00:00:17.880 --> 00:00:22.720
+5. Press Learn. A small random forest learns in this tab, from your strokes.
+
+00:00:22.720 --> 00:00:26.800
+6. Check the outlines. Where it is wrong, paint there and learn again.
+
+00:00:26.800 --> 00:00:30.000
+7. The nuclei fill the same table, with the same measurements and exports.

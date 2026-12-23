@@ -46,8 +46,8 @@ test:
     - bionuclei doctor
 
 about:
-  home: https://burhanabdullah.github.io/BioNuclei-DomainRobust/
-  dev_url: https://github.com/BurhanAbdullah/BioNuclei-DomainRobust
+  home: https://burhanabdullah.github.io/BioNuclei-OpenLab/
+  dev_url: https://github.com/BurhanAbdullah/BioNuclei-OpenLab
   license: MIT
   license_file: LICENSE
   summary: Domain-robust nuclear instance segmentation for fluorescence microscopy, CPU only

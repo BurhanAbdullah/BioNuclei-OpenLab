@@ -1,10 +1,41 @@
-# BioNuclei-DomainRobust
+# BioNuclei
 
-> **Reproducible research and local tooling for domain-robust nuclear instance segmentation in fluorescence bioimaging.**
+**Open software to find, measure and check nuclei in fluorescence microscopy images.** It runs in your browser or on your own computer.
 
-BioNuclei-DomainRobust studies whether nuclear instance segmentation remains reliable when fluorescence microscopy data move beyond the domain used for model development. It combines executable image-analysis software, controlled experiments, dataset provenance, statistical evaluation, failure analysis and reproducibility checks.
+[Website](https://burhanabdullah.github.io/BioNuclei-OpenLab/) · [Open Studio](https://burhanabdullah.github.io/BioNuclei-OpenLab/bionuclei-studio.html) · [Assistant guide](https://burhanabdullah.github.io/BioNuclei-OpenLab/studio2-guide.html) · [Validation](docs/VALIDATION.md) · [Limitations](docs/LIMITATIONS.md)
 
-> **Scientific status:** active research. E6 few-shot adaptation, E7 independent BBBC038 validation, E6/E7 uncertainty/failure analysis, and clean-environment reproduction are now backed by retained CI artifacts. The benchmark is **not declared scientifically complete or Release 1.0-ready**: the permanent checkpoint/package and remaining reporting/final-audit gates are still open.
+![Image Studio with outlined nuclei and the Layers panel](docs/assets/screenshots/studio/layers-panel.webp)
+
+| Tool | What it does | Where it runs | Status |
+|---|---|---|---|
+| **Studio 1.x** | Open TIFF stacks, outline or paint nuclei, measure, export | Your browser | Tested. Foci, chromatin, organelles and tracking are Experimental |
+| **Studio 2.0** | The same, plus an assistant: ask in words, approve the plan, read a summary | Your browser | Tested. It uses the same analysis tools, with the same statuses |
+| **Local runtime** | Runs the trained model and six BioMCP tools for Studio 2.0 | Your computer | Experimental |
+| **Lab** | Trained model, measurements and a report for one image | Our server, after you agree | Tested |
+| **Command line** | `bionuclei predict` and `evaluate` | Your computer | Tested |
+
+Foci, chromatin, organelles and tracking are checked on synthetic images only. Nothing here is for clinical diagnosis.
+
+### How well the trained model does
+
+| Test | Images | Dice | AJI |
+|---|---|---|---|
+| BBBC039, held-out images like the training set | 50 | 0.970 | 0.873 |
+| BBBC038, independent and more varied | 670 | 0.753 | 0.550 |
+
+It does clearly worse on images unlike its training set. Check the outlines on your own images, and score it against your own labels with `bionuclei evaluate`.
+
+### Studio 2.0 with the trained model on your computer
+
+```bash
+python -m pip install "bionuclei[runtime] @ git+https://github.com/BurhanAbdullah/BioNuclei-OpenLab"
+bionuclei-runtime fetch-model
+bionuclei-runtime                 # prints a pairing code to type in Studio 2.0
+```
+
+The assistant itself needs no installation. See [`docs/LOCAL_RUNTIME.md`](docs/LOCAL_RUNTIME.md) and [`docs/IMAGE_STUDIO.md`](docs/IMAGE_STUDIO.md).
+
+> **Scientific status:** active research. The repository began as BioNuclei-DomainRobust, a study of whether nuclear segmentation stays reliable when the images change. Experiments E1 to E7 are kept with their evidence. The benchmark is **not declared complete**: the final reporting and audit steps are still open.
 
 ## Quick start
 
@@ -66,7 +97,7 @@ results/
 
 `segmentation_mask.tif` contains integer-labelled predicted instances. `measurements.csv` contains per-instance area, centroid and bounding-box measurements. `results.json` contains the structured prediction summary. `provenance.json` records execution metadata. The local evaluation command currently reports Dice, IoU and Boundary-F1; the research benchmark pipeline remains authoritative for the complete protocol and AJI analysis.
 
-**Important:** a GitHub Actions artifact is temporary and is not treated as the permanent public model release. A versioned checkpoint must be published as a release asset before advertising a stable Release 1.0 one-command workflow.
+The trained checkpoint is published as the release [`checkpoint-bbbc039-v1`](https://github.com/BurhanAbdullah/BioNuclei-OpenLab/releases/tag/checkpoint-bbbc039-v1). There is no Release 1.0 of the package yet.
 
 ### Researchers
 
@@ -178,7 +209,7 @@ Instance mask          Per-instance measurements
 | **E7** | Independent validation | **Verified PASS**, run `34312920549` on independent BBBC038 |
 | **Uncertainty/failure** | Image-level uncertainty and failure analysis | **Verified PASS**, run `34312853905`, artifact `10088988731` |
 | **Clean environment** | Clean-environment reproduction | **Verified PASS**, run `34312877852` |
-| **Permanent package** | Versioned checkpoint/release asset | **Open**; no GitHub Release currently exists |
+| **Permanent package** | Versioned checkpoint/release asset | Checkpoint released as `checkpoint-bbbc039-v1`. **Open** for the package |
 | **Final audit/reporting** | Complete scientific/reproducibility closure | **Open** |
 
 A phase is not considered scientifically complete merely because its code executes successfully. The evidence, protocol and reporting gates must also pass.
@@ -219,7 +250,7 @@ As of **2026-09-09**, the latest repository commit is `2dba10e614bc5efc9bc4de669
 
 E7 independent BBBC038 validation passed in run `34312920549`. The E6/E7 uncertainty and failure analysis passed in run `34312853905`, retaining 10,000 bootstrap resamples and image-level failure evidence in artifact `10088988731` (digest `sha256:0cbef10c50d7c254a38bf2c865d20dcac4c420010171af70a44e0e266c85d6a7`). Clean-environment reproduction passed in run `34312877852`.
 
-**Open gates:** permanent checkpoint/package/release asset; complete final experiment-manifest/reporting closure; final literature/novelty audit; full traceability of every reported table/figure/number; and final scientific/reproducibility audit. No Release 1.0 or biological-superiority claim is made until those gates pass.
+**Open gates:** package release; complete final experiment-manifest/reporting closure; final literature/novelty audit; full traceability of every reported table/figure/number; and final scientific/reproducibility audit. No Release 1.0 or biological-superiority claim is made until those gates pass.
 
 See [`docs/RELEASE_CHECKLIST.md`](docs/RELEASE_CHECKLIST.md) and [`docs/PROGRESS.md`](docs/PROGRESS.md) for the authoritative gate records.
 
@@ -228,16 +259,18 @@ See [`docs/RELEASE_CHECKLIST.md`](docs/RELEASE_CHECKLIST.md) and [`docs/PROGRESS
 Clone and install:
 
 ```bash
-git clone https://github.com/BurhanAbdullah/BioNuclei-DomainRobust.git
-cd BioNuclei-DomainRobust
+git clone https://github.com/BurhanAbdullah/BioNuclei-OpenLab.git
+cd BioNuclei-OpenLab
 python -m pip install -e .
 ```
 
 Run tests:
 
 ```bash
-pytest
+python -m pytest
 ```
+
+The website is static and lives in `docs/`. After changing anything in `docs/assets/`, run `python scripts/stamp_assets.py`.
 
 CPU inference is the default. If the installed PyTorch environment supports CUDA:
 
@@ -254,7 +287,7 @@ The CLI currently expects a 2-D fluorescence image and a compatible checkpoint. 
 ## Repository structure
 
 ```text
-BioNuclei-DomainRobust/
+BioNuclei-OpenLab/
 ├── src/bionuclei/        Reusable scientific package and CLI
 ├── configs/              Experiment configurations
 ├── scripts/              Reproducibility, training and evaluation entry points
@@ -288,41 +321,21 @@ Unexpected results, failed experiments and implementation problems are documente
 
 ## BioMCP relationship
 
-BioNuclei is the current scientific substrate for a broader **BioMCP** research direction.
+[BioMCP](https://github.com/BurhanAbdullah/BioMCP) connects scientific programs to assistants and scripts through the Model Context Protocol. BioNuclei ships its own MCP server, `bionuclei-mcp`, with six tools: `inspect_image`, `predict_image`, `evaluate_image`, `compute_instance_metrics`, `load_result_summary` and `read_provenance`.
 
 ```text
-Researcher
-    |
-    v
-Scientific agent / LLM
-    |
-    v
-  BioMCP
-    |
-    +----------------------+
-    |                      |
-    v                      v
-Bioimage tools        Scientific data
-    |                      |
-    +----------+-----------+
-               v
-       Reproducible workflow
-               |
-               v
-       Structured evidence
-               |
-               v
-       Human scientific review
+Studio 2.0  ->  bionuclei-runtime  ->  bionuclei-mcp  ->  BioNuclei engine
+(browser)       (your computer)        (MCP server)       (model, measurements)
 ```
 
-BioMCP is **not claimed to be a completed validated platform** here. The intended boundary is that an eventual agent can discover, configure and coordinate scientific capabilities while established scientific software performs the actual measurements.
+Steps that compute need your approval, and the runtime refuses them without it. [`docs/validation/biomcp_workflow_e2e.json`](docs/validation/biomcp_workflow_e2e.json) records a full run on one public image. Repeat it with `python scripts/run_biomcp_workflow.py`. The assistant chooses steps. Scientific code does the measuring.
 
-The proposed ecosystem is:
+Status of each part:
 
 | Component | Intended role | Status |
 |---|---|---|
 | **BioNuclei** | Robust bioimaging research and validation | Active research |
-| **BioMCP** | Agent-to-tool interoperability | Future direction |
+| **BioMCP** | Agent-to-tool interoperability | Experimental, in its own repository |
 | **BioFM** | Domain-aware bioimaging foundation models | Future research direction |
 | **BioWF** | Reproducible workflow composition/execution | Future research direction |
 | **BioSkills** | Reusable validated scientific procedures | Future research direction |
@@ -363,4 +376,4 @@ Code in this repository is released under the MIT License. Third-party datasets 
 
 ## Repository
 
-[GitHub](https://github.com/BurhanAbdullah/BioNuclei-DomainRobust)
+[GitHub](https://github.com/BurhanAbdullah/BioNuclei-OpenLab)

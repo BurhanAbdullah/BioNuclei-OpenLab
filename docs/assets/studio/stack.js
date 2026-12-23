@@ -3,6 +3,8 @@
 // plus calibration, channel names, the untouched source description and a
 // processing history. Operations never modify a Stack in place.
 
+// "1 object", "3 objects": counts in messages read as words.
+export const plural = (n, one, many = `${one}s`) => `${Number(n).toLocaleString('en')} ${n === 1 ? one : many}`;
 export const SOFTWARE = 'BioNuclei Image Studio 0.1.0';
 
 export const LIMITS = {
@@ -121,8 +123,9 @@ export function describe(stack) {
   return {
     width: stack.width, height: stack.height, channels: stack.sizeC, zPlanes: stack.sizeZ, timePoints: stack.sizeT,
     dtype: stack.dtype, axes: stack.axes || 'YX',
-    pixelSize: cal && cal.x ? `${cal.x} x ${cal.y ?? cal.x} ${cal.unit || ''}`.trim() : 'not recorded',
+    pixelSize: cal && cal.x ? `${cal.x} × ${cal.y ?? cal.x} ${cal.unit || ''}`.trim() : 'not recorded',
     zSpacing: cal && cal.z ? `${cal.z} ${cal.unit || ''}`.trim() : (stack.sizeZ > 1 ? 'not recorded' : 'n/a'),
+    frameInterval: cal && cal.t ? `${+cal.t.toPrecision(4)} s` : (stack.sizeT > 1 ? 'not recorded' : 'n/a'),
     channelNames: stack.channels.map(c => c.name),
   };
 }

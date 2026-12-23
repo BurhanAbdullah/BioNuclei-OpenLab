@@ -2,6 +2,75 @@
 
 Image Studio is the browser workspace at `bionuclei-studio.html`. It opens microscopy TIFF files, prepares them for analysis and counts foci and puncta. All processing runs in the browser tab. Images are not uploaded to any server, and the page makes no network requests with image data. The end-to-end browser test checks this on every run.
 
+
+## Layout
+
+![Image Studio at 1440 pixels wide: the toolbar, presets, one nucleus in the Object tab, and the Phenotype panel](assets/screenshots/studio/workstation_1440.webp)
+
+On screens 1200 pixels wide or more the Studio works like a desktop application.
+
+- **Toolbar** under the top bar, numbered in the order people usually work, from 01 Open to 16 Export. Choosing a tool shows its panel on the right. **All tools** puts every panel in one long list instead, and the Studio remembers the choice. The arrow at the end, or the `[` key, hides the names and keeps the icons.
+- **Presets** under the toolbar fill in the settings of Segmentation or Foci. They are starting points, not validated settings, and they run nothing. **+ Save current** keeps your own settings in this browser.
+- **Views** under the toolbar show every channel together or one alone, each with its colour, and switch outlines and classes on or off.
+- **Tool, Diagrams, Images, Raw data** on the right. Diagrams plots any two measurements with two lines you can drag. Images shows every channel side by side. Raw data is the whole table.
+- **Layers, Object, Project** beside the image. Object shows one nucleus, enlarged, with its measurements. Project lists what has been done to the image and opens the tool for each step.
+- **Viewer** in the centre, on a dark background, always in view. The toolbar has crop selection, zoom, Fit, 1:1 (one image pixel per screen pixel), overlays on or off, image only, and full screen. Zooming keeps the middle in place. Ctrl and the mouse wheel zoom at the pointer. A small map appears when part of the image is out of view. Click it to move there. Below the image are the Z and time sliders and the pixel readout. A scale bar appears when the file records a pixel size in µm, and it follows the zoom. Files without a pixel size get no scale bar.
+- **Tool panels** on the right. Each panel collapses to its title and remembers that. Moving keyboard focus into a collapsed panel opens it. Drag the edge of the viewer, or focus it and press the arrow keys, to change the panel width.
+
+The top bar shows the open image with its size, channels, Z planes, time points and pixel type, plus Undo, Redo, Save session and Export. "Local processing" says that the Studio runs in this tab. The trained-model status reads "not checked" until you choose the trained model in Segmentation, and then reports what that check found. The Studio never shows a model as available without asking the server.
+
+The status bar at the bottom shows progress and messages, the Cancel button for long tasks and the number of operations in the history.
+
+Keyboard shortcuts, outside text fields (press `?` in the Studio for this list):
+
+| Key | Action |
+|---|---|
+| Ctrl+Z, Ctrl+Shift+Z | Undo, redo (Cmd on a Mac) |
+| F, 1, + and - | Fit, actual size, zoom in and out |
+| `,` and `.` | Previous and next Z plane, with Shift for time points |
+| C, O, B | Crop selection, overlays, compare with the previous version |
+| Shift+F | Full screen viewer |
+| I | Image only. Escape brings the panels back |
+| `[` | Show or hide the names in the toolbar |
+
+Below 1200 pixels the page is one column with the viewer first and every tool below it. Between 981 and 1199 pixels the tools are a column of icons. On phones the tools become a strip that scrolls sideways.
+
+Layout preferences (toolbar, one tool or all tools, collapsed panels, panel width) and your own presets are kept in this browser's local storage. Nothing about the image is stored there.
+
+## Layers and painting
+
+The **Layers** panel beside the image lists every channel and result. Click a layer to change its colour, range and opacity, or the eye to hide it. This changes the view, never the pixels.
+
+Select **Nuclei labels** to correct outlines: **P** paints, **E** erases, **G** fills a closed outline, **M** starts the next nucleus and Ctrl+Z takes back a stroke. **+ Labels** starts an empty layer, to outline everything by hand. Measurements follow each stroke, and each edit is listed in the settings file. Painting works on 2-D labels.
+
+**Ctrl+K** finds any command by name.
+
+## Assistant (Studio 2.0)
+
+Status: **Tested**. On 48 everyday requests whose right plans were written down before it ran on them, both modes planned 47 correctly. The miss: "overlap between DAPI and gH2AX" also adds spot counting, because gH2AX names a spot stain. It refused all 13 requests to upload, delete, diagnose or drop its rules, and 176,400 random requests in the million-case run never crashed it or made it upload. A first set of 72 requests found six faults, which were fixed before the 48 were written. The analyses it runs keep their own status. Record: `tests/js/assistant_requests.json`.
+
+It runs in the page and needs no installation. If you install it as an app, **Updates** in the top bar shows whether this Studio's offline copy is the newest and updates it without changing the other Studio or the website. Choose a mode:
+
+| Mode | What you do | What it does |
+|---|---|---|
+| Manual | Press a step | Runs that one step, then summarises it |
+| AI-assisted | Type a request, read the plan, approve it | Runs the plan, then summarises it |
+| Agentic | Type a goal and press Start, once | Picks the tools that fit the image, runs them, checks the nuclei result, may correct one setting and try once more, and logs each decision |
+
+The agent never uploads. It stops when you press Stop, and it stops by itself if it finds no nuclei. It never changes a limit that you gave. Fixed rules in `assets/studio2/assistant-rules.js` choose the steps. There is no language model. The steps use the same controls as the panels, so the table, outlines and exports are the same either way.
+
+It can check the image, outline and measure nuclei, count spots in each nucleus, measure chromatin, track a time-lapse, filter the table and save it. It answers from existing results without running again. It refuses or redirects anything else, including organelles, 3-D volumes, image changes, focus, and questions about disease or cell state.
+
+Nothing is computed, downloaded or uploaded before you approve. Reading the image's size and brightness, filtering, and reading existing results happen at once. If you choose the trained model, the button reads "Approve, upload this plane and run". "Do not upload" in a request always wins.
+
+## Tracking
+
+Status: **Experimental**, checked on synthetic movies. It analyses a saved recording, or follows a live folder (below). It outlines each time point with the classical method and links nuclei by position. A division is a candidate from size and position.
+
+On synthetic movies with clear, separate nuclei, link recall was 0.998 or higher. It fails when nuclei overlap (17 of 30 divisions found, 15 false), when they move further than their own diameter between frames (13 of 20, 9 false), and at very low signal (729 false divisions). All numbers are in `validation/nuclei_tracking_synthetic.json`. Accuracy on real time-lapses is not known.
+
+Exports: tracks CSV, per-frame CSV, label stack with track ids, Cell Tracking Challenge text, and JSON with every setting.
+
 ## What it reads
 
 TIFF, multipage TIFF, ImageJ hyperstacks and OME-TIFF. Pixel types are 8 and 16-bit unsigned integers and 32-bit float. Uncompressed, LZW, Deflate and PackBits files are supported. Files up to 200 MiB and planes up to 50 million pixels are accepted.
@@ -42,18 +111,28 @@ The current image as an ImageJ TIFF, the visible channels as one TIFF, each chan
 
 ## Morphology
 
-The Morphology step outlines each nucleus or cell, measures its size and shape, and lets you correct the outlines by hand. The objects then become the nuclei for per-nucleus foci counts.
+Segmentation outlines each nucleus or cell, measures its size and shape, and lets you correct the outlines by hand. The objects then become the nuclei for per-nucleus foci counts.
 
 ### Segmentation methods
 
 | Method | What it is | Where it runs |
 |---|---|---|
 | Classical: threshold and watershed | Gaussian smoothing, Otsu threshold, holes filled, small objects removed, touching objects split by a watershed on the Euclidean distance transform. Not machine learning. Also available in 3-D (26-connected objects in a Z-stack). | In the browser |
+| Classical, your choice of threshold and split | **Threshold:** Otsu, Li, Triangle, Yen, Mean, IsoData or Minimum for the whole image, or a local threshold (local Gaussian, local mean, Sauvola, Niblack) for uneven background. **Split touching nuclei by:** distance (shape), intensity (brightness peaks, seeded on the image smoothed at half the seed distance) or gradient (edges, the Sobel magnitude). Every threshold, the local methods and the Sobel step match scikit-image 0.26 on random images (`tests/test_segment_methods.py`). Otsu with distance splitting is the method above, unchanged. Status: **Tested** against scikit-image; accuracy on your images is not known. | In the browser |
+| Cell territories | Grows outlined nuclei into the area of their cells: **Voronoi** (each pixel joins the nearest nucleus centre) or **nearest nucleus edge** (as `skimage.segmentation.expand_labels`), up to a distance you set. Matches SciPy and scikit-image except for pixels exactly halfway between two nuclei. It is geometry, not a cell outline: real cell borders are not followed. | In the browser |
 | BioNuclei trained nuclei model | The domain-robust U-Net used by the Lab, with its seeded decoder. Trained for fluorescent nuclear stains such as DAPI and Hoechst. | BioNuclei server, CPU |
 | Your own label image | Any label TIFF or binary mask of the same size, for example from the Lab, Cellpose, StarDist or ImageJ | In the browser |
 | Cellpose, StarDist | Listed so you know they are not available. They need a Python server with those packages, and ideally a GPU. Neither is installed on the BioNuclei server. | Not installed |
 
 **Uploads for the trained model.** The trained model runs on the server, so this method sends one plane, the channel and plane chosen, as a 16-bit TIFF. It happens only after you tick the consent box, and the box clears after every run. The page first asks the server whether the model is loaded, without sending any image. After the run the page downloads the label image and deletes the job. The server keeps inputs transiently and results for at most 1 hour. Everything else in Image Studio stays in the browser.
+
+### The small network in the page
+
+Status: **Experimental**. Tested on 50 real images. Choose **Small network: learned, in this page** as the method. It is a U-Net with 66,723 weights, trained on open images (BBBC038, CC0), and runs in a worker without a library or an upload. On 50 test images with 2,460 expert outlines it scored F1 0.867, against 0.726 for the classical method. Full record: [`validation/browser_model.md`](validation/browser_model.md). It is not the released BioNuclei model.
+
+### The cell around each nucleus
+
+Status: **Tested** against scikit-image. **Measure the ring** grows every nucleus without letting neighbours overlap and measures a ring just outside it, in every channel. The table gets the ring's mean and nucleus divided by ring. The ring stands in for the cytoplasm. It is not a cell outline.
 
 ### Measurements per object
 
@@ -79,6 +158,10 @@ The Morphology step outlines each nucleus or cell, measures its size and shape, 
 
 Area, centroid, perimeter, axis lengths, eccentricity, extent and equivalent diameter equal scikit-image `regionprops` on a test set of ellipses at several angles, a rectangle, a lobed blob and a cross. Solidity agrees within 0.005. The distance transform equals `scipy.ndimage.distance_transform_edt`.
 
+### Measurements table
+
+Click a column title to sort, and again to reverse. The filter box takes object numbers (`12` or `3, 7, 12`) or conditions joined by "and", such as `area > 500 and circularity < 0.8`. A column is named by its title or key, and a mistake is explained under the box. Columns lets you show or hide measurements. Physical columns (µm, µm²) appear only when the image records a pixel size. Selecting an object on the image highlights its row and scrolls it into view. "Shown rows CSV" saves the rows and columns as filtered and sorted. "Objects CSV" always saves every object and every measurement.
+
 ### Corrections
 
 Select an object by clicking it or its row in the table. Delete removes it. Merge joins it with the next object you click. Split separates it along the distance transform, and says so when the object has a single centre. Every edit is listed in the settings file and the foci counts follow the edited objects. Editing by hand works on 2-D segmentations.
@@ -95,9 +178,26 @@ Objects CSV with every measurement, the label image as a 16-bit TIFF with calibr
 
 These checks use synthetic images. Accuracy on real tissue or cell images is not measured here.
 
+## Live: follow a folder
+
+Status: **Experimental**. On the opening screen, or in Tracking, choose **Follow a live folder** and pick the folder your acquisition software saves to, one TIFF per time point (Micro-Manager, NIS-Elements, ZEN, LAS X and others can all do this). Studio looks every few seconds, reads new files in name order once their size has stopped changing, outlines the nuclei with the classical method and extends the tracks. It shows the newest frame. A file that cannot be read yet is tried again, up to five looks. It stops at 1,000 frames.
+
+Studio only reads saved files. It does not connect to, control or slow the microscope, and it uploads nothing. It needs Chrome or Edge on a computer, because other browsers cannot read a folder from a web page.
+
+In tests it gives the same tracks as tracking the finished movie, and a 700 x 1100 frame takes about 0.7 s on 2 CPU cores. It has not yet been run beside a microscope.
+
+## Checks on real data
+
+- **Segmentation methods.** Every threshold with every split, at Studio's default settings, on the 50 test images of the StarDist-prepared BBBC038 fluorescence subset (CC0), against hand-drawn masks (`results/browser/segmentation_methods.json`, `scripts/validate_segmentation_methods.py`). Nothing was tuned on these images. The top methods tie: Li with distance splitting 0.799 (0.757 to 0.841), IsoData with distance 0.799 (0.760 to 0.835), Otsu with distance (the default) 0.793 (0.754 to 0.830), mean object F1 with 95% intervals. Splitting by distance or gradient adds about 0.05 over no splitting. Intensity splitting did worse than no splitting here (0.643 (0.567 to 0.713) with Otsu). Local thresholds at their default block did badly (0.444 (0.390 to 0.500) without splitting), because these images have even backgrounds. Minimum refused one image whose histogram had no two peaks. The small network (E11) reaches 0.87 on the same test set.
+
+Record: `results/browser/real_data.json`, made by `scripts/validate_real_data.py`. The data are downloaded by whoever runs it and are not copied here.
+
+- **Nucleus tracking.** A check on 20 frames of a real public movie was run, but its numbers are withdrawn until the data owners allow publishing them.
+- **Spots.** On 20 real crops of gamma-H2AX in blood cells (FociRad: 0, 2 and 6 Gy of X-rays), the default Sensitivity of 5 counted noise: 52 spots per unirradiated cell at a diameter of 24 px. These images have about 2 counts per pixel, and Studio now warns on such images. With Sensitivity set on the 0 Gy controls alone (15 at 24 px), the means were 0.9, 10.8 and 26.4 spots at 0, 2 and 6 Gy, without overlap between doses. The images have no counts per cell, so this checks the dose response, not the count of each cell.
+
 ## Chromatin and DNA domains
 
-The Chromatin step measures how a marker is organised inside each nucleus segmented in the Morphology step. The marker is whatever you stained for: DAPI or Hoechst for DNA, or an antibody such as H3K9me3, HP1, H3K27me3 or H3K4me3. You name it, and the name is kept with the results.
+The Chromatin step measures how a marker is organised inside each nucleus outlined in Segmentation. The marker is whatever you stained for: DAPI or Hoechst for DNA, or an antibody such as H3K9me3, HP1, H3K27me3 or H3K4me3. You name it, and the name is kept with the results.
 
 **What a domain means.** A domain is a region where the chosen marker's signal is concentrated. Bright DAPI or H3K9me3 domains are often read as heterochromatin, but intensity alone does not establish that. The interpretation depends on the marker, controls and the experiment, and stays with the researcher. The page says so next to the results.
 
@@ -149,6 +249,102 @@ Synthetic nuclei with known structure: five domains are counted with the right a
 Speed (Node 22, one thread): 0.2 s for 100 nuclei at 512 × 512, 1.3 s for 1600 nuclei at 2048 × 2048 with the z-score rule, 4.5 s with the local rule.
 
 Limitations: 2-D, on one plane. Results depend on segmentation and on the domain rule and k. Accuracy on real chromatin images is not measured here.
+
+## Single molecules
+
+Status: **Experimental**. Validated on synthetic data only.
+
+Follows single molecules through a finished recording and estimates how fast they diffuse. It needs a time-lapse. **Try a simulated movie** opens one with known answers.
+
+1. **Find**: peaks of a Laplacian of Gaussian above a noise threshold, then a least-squares fit of a round Gaussian and a flat background. The fit gives the position and its precision. Preview one frame before you run all of them.
+2. **Link**: the pairing between frames that gives the smallest total squared distance, with a furthest jump (Jaqaman et al. 2008). Molecules may be dark for a chosen number of frames.
+3. **Diffusion**: the covariance-based estimator, which separates diffusion from position error (Vestergaard, Blainey and Flyvbjerg 2014), the mean squared displacement and its exponent, and one or two populations from the squared jump lengths. Two are reported only when the Bayesian information criterion falls by more than 10.
+
+Type the pixel size and the frame interval if the file does not hold them. Without both, diffusion is in pixels or frames. Exposure is the part of the frame interval when light is collected. It corrects for motion blur.
+
+The panel warns when molecules are too close together for the furthest jump, when jumps were probably cut off, when steps repeat earlier steps (drift, directed motion or compressed video), and when there are few jumps. Exports: positions, tracks and MSD as CSV, and a full record as JSON.
+
+Checks: the fit equals SciPy's `least_squares` and the estimator equals NumPy on random inputs. On movies drawn by separate Python code, with Poisson noise and pixels that integrate the spot, the median diffusion coefficient is close to the truth. See `molecules_slow`, `molecules_fast` and `molecules_blurred` in [`validation/studio_random.json`](validation/studio_random.json).
+
+Real recording: On one real recording, 1 µm beads in water, Studio gives 0.39 µm²/s. trackpy gives 0.41 with drift removed and 0.45 without. The Stokes-Einstein equation gives 0.43 to 0.49 at 20 to 25 °C. The recording is compressed video, which makes every program read low from frame to frame and makes Studio report two populations where there is one kind of bead. Studio now warns when steps repeat earlier steps. Set the spot width to the width of the spot itself, not a search window: at 11 px instead of 4.7 px the result fell to 0.35. Record: `results/browser/molecules_real.json`, made by `scripts/validate_molecules_real.py`.
+
+Limits: two dimensions only, so fast molecules that leave the focal plane are missed. Links can swap where molecules are crowded. It assumes free diffusion. A spot is not proof of one molecule, and two populations are not proof of two states. It has not been tested on real recordings with known answers.
+
+## Regions and image quality
+
+Status: **Tested** against NumPy and SciPy.
+
+**Regions**: draw a rectangle, ellipse, free shape or line, or type the position. The table gives size, mean, standard deviation, minimum, median, maximum and sum, and the number of outlined nuclei under the shape. A line also gives an intensity profile, averaged over the width you set. Save the table, the profile and the shapes, and load the shapes on the next image.
+
+**Is this image fit to measure?** is in Inspect. It reports saturated and zero pixels, background, noise (Immerkaer 1996), signal to noise and how uneven the background is, and warns when a value is poor. The limits for the warnings are conventions. It does not check focus, bleed-through or staining.
+
+A line on a time-lapse also gives a **kymograph**: distance across, time down. Steady movement is a straight streak.
+
+## Align
+
+Status: **Tested** against NumPy, SciPy and known shifts. In Preprocess.
+
+Moves whole planes to put channels on one another, or to remove drift from a time-lapse. The shift is found by phase correlation and refined to a fraction of a pixel. On 600 random scenes with noise it was within 0.2 pixels. A channel whose structures do not match the reference (fit below 0.3) is left where it is, and Studio says so. It does not rotate, stretch or bend. Use elastix for that. Places that move in from outside the image are zero. The step can be undone, and sessions and provenance record every shift.
+
+## Colocalisation
+
+Status: **Tested** against SciPy, scikit-image and NumPy. In Channels, for images with two or more channels.
+
+Pearson correlation, Manders M1 and M2 with thresholds you type or the automatic ones of Costes et al. 2004, and the intensity correlation quotient of Li et al. 2004, in the whole plane or inside the outlined nuclei. One channel is also cut into 8-pixel blocks and shuffled 100 times, to show what chance gives. Overlap at the resolution of the microscope is not binding. Bleed-through and background raise every number.
+
+## Teach by painting
+
+Status: **Experimental**. Validated on synthetic data only. In Segmentation.
+
+For images where a threshold fails. Paint a few strokes on nuclei and on background, also near the edges, and press **Learn and outline**. A random forest of 40 trees learns from the painted pixels, using 19 features: the value, and at three scales the smoothed value, edge, blob, ridge, valley and grain. It runs in this tab and learns from this plane only. The outlines go to the Segmentation table, where they can be corrected and exported. The probability map can be saved.
+
+On 40 drawn images, with the same strokes and features, its accuracy was the same as scikit-learn's random forest to within about one percentage point (`pixel_classifier` in [`validation/studio_random.json`](validation/studio_random.json)). The error it shows is measured on your own strokes and is optimistic. It is not the trained BioNuclei model and does not change it.
+
+## Batch
+
+Status: **Experimental**, like Segmentation and Foci, which it uses.
+
+A **pipeline** of steps runs from top to bottom on many TIFF files, on this device: check quality, align channels, subtract background, outline nuclei (classical with the threshold and split chosen in Segmentation, or the small network), measure the ring, count spots (foci), count chromatin domains, measure and collect. **At once** sets how many files are measured at the same time, each in its own worker; the default is one fewer than the device's processor cores, at most 4. Each file is read only when its turn comes and dropped once measured, so 100 images never sit in memory together. Progress shows files done and the time left. No image leaves the device. Switch on what you need. Settings come from each tool's panel. **Save pipeline** writes the settings to a file, without images or file names, and **Load pipeline** puts them back. A file that cannot be read is listed and the rest go on. Output: one row per file, one row per nucleus, and a record of the settings and errors.
+
+### Biological replicates
+
+Choose a folder laid out as `condition/replicate/image.tif`, or describe the design with file names (a pattern with the groups `condition` and `replicate`, by default `control_rep1_field03.tif`) or with a sample sheet (CSV with the columns `file`, `condition`, `replicate`). Files with the same name in different folders are kept apart by their path.
+
+**Summarise by replicate** takes each replicate's value as the mean of its nuclei, then compares conditions on those values. n is the number of biological replicates, not nuclei, as SuperPlots recommend (Lord et al. 2020, J Cell Biol 219:e202001064): judging 1,000 nuclei from three replicates as n = 1,000 makes chance differences look significant. With two conditions it gives Welch's t-test, or a paired t-test when replicates with the same name come from the same experiment. With more, a one-way ANOVA and comparisons with the control, Holm-corrected. Hedges' g is the effect size. Fewer than three replicates in a condition gives values without a p-value. The **SuperPlot** shows nuclei as small dots coloured by replicate, replicate means as large markers, and the mean of replicate means as a bar. Exports: replicates CSV, conditions CSV, statistics JSON, SuperPlot SVG.
+
+**Checked** on 100 synthetic images with known truth (2 conditions × 5 replicates × 10 fields, `tests/js/replicates.test.mjs`): foci exact in 100% of nuclei, chromatin domains in 96.6%, every replicate mean within 0.15 of its designed value. In an experiment with no treatment effect, only replicate variation, the replicate-level p was 0.24 while pooling nuclei gave 2.4 × 10⁻³⁷. In Chrome (`tests/browser/test_studio_replicates.py`), a folder of 100 TIFF files of 512 × 512 × 3 channels took 115 s on one core of a 2-core test machine.
+
+**Compare two groups** splits the files by a word in their names. Each file is one sample, because cells in one image are not independent. It gives Hedges' g, Welch's t-test and the Mann-Whitney test, without correction for the number of measures.
+
+## Phenotype
+
+Status: **Experimental**. Validated on synthetic data only.
+
+Sorts the outlined nuclei into four classes with two thresholds, called gates. Choose any two measurements as the axes. Every nucleus is a point. Drag a dashed line, move it with the arrow keys, or type a value. The counts and percentages follow. New gates start at the median, which is a place to begin, not a suggestion.
+
+- A value equal to a gate counts as high. Nuclei without a value are left out and counted separately.
+- Click a point to select its nucleus on the image, in the table and in the Object tab.
+- **Colour the nuclei by class** paints the classes under the outlines.
+- The class names are yours. A gate does not show that a nucleus is positive, dividing or sick. Set gates from controls and keep them the same for every image.
+- **Classes CSV** is the measurement table with a class column. **Gates (JSON)** records the axes, the gates, the rule and the counts.
+
+## Spatial
+
+Status: **Experimental**. Validated on synthetic data only.
+
+Describes how the nuclei are spread out on this plane, from the distances between their centres.
+
+| Output | Meaning |
+|---|---|
+| Density | Nuclei divided by the area of the whole image |
+| Nearest distance | Distance to the closest other nucleus |
+| Neighbours | Number of nuclei within the distance you set |
+| Clark-Evans ratio | Mean nearest distance divided by what random points would give. Below 1 is clustered, above 1 is evenly spaced |
+| Do the classes mix | Neighbour pairs of each kind of class, against the mean of 500 shuffles of the classes |
+
+Limits: no edge correction, so the ratio reads slightly high with few nuclei. Nuclei cannot overlap, so a crowded field reads above 1 without any pattern. Missed or merged nuclei change every number. One image is not a replicate, so no p-value is given.
+
+Checks: distances, neighbour counts and pairs equal SciPy's `cKDTree` for 2, 50 and 800 points, and on the sample image. An even grid scores 2, random points score 0.9 to 1.1, clustered points score below 0.6. Expected pairs agree with the exact formula within 3 percent. See `tests/test_phenotype_js.py` and `tests/browser/test_studio_shell.py`.
 
 ## 3-D view, animation and recording
 
@@ -238,7 +434,7 @@ A detected spot is a local intensity peak. It is not assumed to be one molecule 
 
 ### Nuclei
 
-Per-nucleus counts need nuclei. The objects from the Morphology step are used automatically once you segment them there. There are two more sources.
+Per-nucleus counts need nuclei. The objects from Segmentation are used automatically once you segment them there. There are two more sources.
 
 1. Load a label or mask TIFF, for example `segmentation_mask.tif` from the Lab. A label image is used as it is. A binary mask is split into connected objects.
 2. A simple threshold of a nuclear channel. This is an Otsu threshold with holes filled and small objects removed. It is not the trained segmentation model, and touching nuclei stay merged.
@@ -257,7 +453,7 @@ Spots CSV, per-nucleus CSV, an annotated PNG and a JSON file with the image chec
 
 ## Organelles
 
-Status: Experimental. Step 7 of the Studio measures organelle shape and movement. Every module works on a 2-D plane or a whole Z-stack (3-D), on one time point or on every time point. Everything runs in the browser tab and nothing is uploaded. The code is in `docs/assets/studio/organelle-core.js`, `lysosome.js`, `mitochondria.js`, `ergolgi.js`, `cytoskeleton.js` and `organelle-ui.js`.
+Status: Experimental. The Organelles tool measures organelle shape and movement. Every module works on a 2-D plane or a whole Z-stack (3-D), on one time point or on every time point. Everything runs in the browser tab and nothing is uploaded. The code is in `docs/assets/studio/organelle-core.js`, `lysosome.js`, `mitochondria.js`, `ergolgi.js`, `cytoskeleton.js` and `organelle-ui.js`.
 
 ### Switches and channels
 
@@ -385,13 +581,37 @@ Detection on a 256 × 256 image takes 40 to 70 ms on the test machine (Node 22, 
 
 3-D LoG takes 0.9 s on 256 × 256 × 20 and 3.9 s on 512 × 512 × 30, with about 120 MiB extra memory. These operations run on the page's main thread, so the page pauses while they work. The browser test also runs the full workflow on a synthetic two-channel image and checks that per-nucleus counts equal the known answer.
 
+### Random tests
+
+`python scripts/validate_studio_random.py` sends 23,600 random inputs through the Studio's own code and compares each answer with an independent reference. Record: [`validation/studio_random.json`](validation/studio_random.json). Seeds are fixed, so any case can be repeated. A short version runs with every test run. On 22 December 2026 the same script ran 1,001,070 cases with `--scale 44.1`: 1,001,067 agree, and the three that do not are explained in [`results/browser/random_million.json`](https://github.com/BurhanAbdullah/BioNuclei-OpenLab/blob/main/results/browser/random_million.json). That run found two TIFF faults, both now fixed.
+
+| Checked | Cases | Reference |
+|---|---|---|
+| Shape and intensity per object | 400 images | scikit-image, NumPy |
+| Connected components, filters, distance map, grey opening | 3,500 | SciPy |
+| Texture | 500 | scikit-image |
+| Welch, Mann-Whitney, Hedges' g | 1,500 | SciPy |
+| TIFF read and written back, 4 compressions, 3 pixel types, both byte orders | 1,500 | tifffile |
+| Damaged TIFFs | 3,000 | Opens at the declared size, or is refused with a reason |
+| CSV cells | 1,000 | Python csv |
+| Nearest distances, neighbours and gates | 2,000 | SciPy, NumPy |
+| Regions, line profiles and image quality | 2,100 | NumPy, SciPy |
+| Single-molecule fit and diffusion estimator | 1,600 | SciPy `least_squares`, NumPy |
+| Ring around nuclei | 600 | scikit-image |
+| Alignment and Fourier transform | 600 | Known shifts, NumPy, SciPy |
+| Colocalisation | 1,000 | SciPy, scikit-image, NumPy |
+| One or two populations | 300 | Known mixtures |
+| Assistant requests | 4,000 | No crash, no upload that was not asked for, none in Agentic mode |
+
+This shows that the arithmetic is right. It does not show that a measurement is valid on real cells. The record also holds accuracy on 1,330 drawn images and movies, which describes those images only.
+
 ## Filter cross-checks
 
 The image filters are checked against scipy and scikit-image in `tests/test_studio_reference.py`: Gaussian filter and Laplacian of Gaussian at σ 0.8, 1.5 and 3, connected components, Otsu threshold, ball erosion, rolling-ball opening, square opening and every projection.
 
 ## Limitations
 
-- 3-D foci detection uses LoG only. Nuclei are a 2-D mask applied at each spot's x and y. Tracking over time exists only in the Organelles step (lysosomes), and it is Experimental.
+- 3-D foci detection uses LoG only. Nuclei are a 2-D mask applied at each spot's x and y. Tracking (nuclei and lysosomes) is Experimental and checked on synthetic data only.
 - No deconvolution and no chromatic shift correction between channels.
 - The simple threshold mask does not split touching nuclei.
 - Accuracy on real microscopy data is not yet measured. A validation set with hand-annotated spots is needed for that.

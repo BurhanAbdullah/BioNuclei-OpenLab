@@ -25,14 +25,27 @@ from playwright.sync_api import sync_playwright
 
 SITE_URL = os.environ.get(
     "BIONUCLEI_PUBLIC_SITE_URL",
-    "https://burhanabdullah.github.io/BioNuclei-DomainRobust/bionuclei-app.html",
+    "https://burhanabdullah.github.io/BioNuclei-OpenLab/bionuclei-app.html",
 )
 API_BASE = os.environ.get(
     "BIONUCLEI_PUBLIC_API_URL",
     "https://bionuclei-community-analyzer.onrender.com",
 ).rstrip("/")
+# Pixel-space columns the server always writes to results/measurements.csv
+# (src/bionuclei/inference.py, docs/QUANTITATIVE_UNITS.md). Kept in step by a unit test.
+REQUIRED_MEASUREMENT_COLUMNS = frozenset({"instance_id", "area_pixels", "centroid_row_px", "centroid_col_px"})
 ANALYSIS_TIMEOUT_MS = int(os.environ.get("BIONUCLEI_ANALYSIS_TIMEOUT_MS", "1200000"))
 
+
+
+def github_api_headers() -> dict[str, str]:
+    """Headers for GitHub API reads. In Actions the job's read-only token lifts the
+    anonymous rate limit that shared runners hit (HTTP 403)."""
+    headers = {"Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28"}
+    token = os.environ.get("GITHUB_TOKEN", "").strip()
+    if token:
+        headers["Authorization"] = f"Bearer {token}"
+    return headers
 
 def build_uint16_fixture(path: Path) -> str:
     """Create a deterministic, microscopy-like 512x512 uint16 TIFF with a 65535 sentinel."""
@@ -271,8 +284,8 @@ def main() -> None:
             # commit. A healthy Render instance can still be stale after a merge;
             # it must not be used to validate a code revision it does not contain.
             main_commit_response = requests.get(
-                "https://api.github.com/repos/BurhanAbdullah/BioNuclei-DomainRobust/commits/main",
-                headers={"Accept": "application/vnd.github+json"},
+                "https://api.github.com/repos/BurhanAbdullah/BioNuclei-OpenLab/commits/main",
+                headers=github_api_headers(),
                 timeout=20,
             )
             state["latest_main_commit_http_status"] = main_commit_response.status_code
@@ -287,9 +300,9 @@ def main() -> None:
             # look stale, but any runtime, dependency, asset, or Render-config change
             # still blocks the upload. This fails closed on divergence/truncation.
             comparison = requests.get(
-                "https://api.github.com/repos/BurhanAbdullah/BioNuclei-DomainRobust/compare/"
+                "https://api.github.com/repos/BurhanAbdullah/BioNuclei-OpenLab/compare/"
                 f"{deployed_commit}...{expected_main_commit}",
-                headers={"Accept": "application/vnd.github+json"},
+                headers=github_api_headers(),
                 timeout=20,
             )
             state["render_main_comparison_http_status"] = comparison.status_code
@@ -958,7 +971,7 @@ def main() -> None:
                             f"ZIP overlay has invalid shape/dtype: {overlay.shape!r}/{overlay.dtype!r}")
 
                     measurement_fields, measurement_rows = read_zip_csv(archive, "results/measurements.csv")
-                    require({"instance_id", "area_pixels", "centroid_row", "centroid_col"}.issubset(measurement_fields),
+                    require(REQUIRED_MEASUREMENT_COLUMNS.issubset(measurement_fields),
                             f"ZIP measurements.csv has unexpected columns: {measurement_fields!r}")
                     require(len(measurement_rows) == nuclei_count,
                             "ZIP measurements.csv row count differs from the segmentation instance count")

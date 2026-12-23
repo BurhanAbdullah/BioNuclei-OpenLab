@@ -11,6 +11,16 @@ import sys
 import urllib.request
 
 
+# Phrases the deployed homepage must contain. tests/test_site_chrome.py checks the same
+# list against docs/index.html before merge, so a deploy never fails on it.
+REQUIRED_HOMEPAGE_CONTENT = (
+    "BioNuclei is an automated analysis pipeline designed specifically for nuclear instance segmentation",
+    "Nuclear instance segmentation and quantification",
+    'href="bionuclei-lab.html"',
+    'href="research.html"',
+)
+
+
 def main() -> int:
     if len(sys.argv) != 2:
         print("usage: check_website.py URL", file=sys.stderr)
@@ -39,13 +49,7 @@ def main() -> int:
         print("WEBSITE_CHECK_FAILED: expected BioNuclei site title not found", file=sys.stderr)
         return 1
 
-    required = (
-        "BioNuclei is an automated analysis pipeline designed specifically for nuclear instance segmentation",
-        "Nuclear instance segmentation and quantification",
-        'href="bionuclei-lab.html"',
-        'href="research.html"',
-    )
-    missing = [item for item in required if item not in body]
+    missing = [item for item in REQUIRED_HOMEPAGE_CONTENT if item not in body]
     if missing:
         print(f"WEBSITE_CHECK_FAILED: missing homepage content: {missing}", file=sys.stderr)
         return 1

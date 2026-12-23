@@ -6,11 +6,13 @@ BioNuclei's own code is MIT (`LICENSE`). This file lists what BioNuclei ships or
 
 | Component | Version | Licence | File | Used by |
 |---|---|---|---|---|
-| UTIF.js (Photopea) | 3.1.0 | MIT | `docs/assets/vendor/UTIF-3.1.0.js`, licence `UTIF-LICENSE.txt` | Image Studio, Lab previews |
+| UTIF.js (Photopea) | 3.1.0, with changes marked "BioNuclei change" in the file | MIT | `docs/assets/vendor/UTIF-3.1.0.js`, licence `UTIF-LICENSE.txt` | Image Studio, Lab previews |
 | pako (inflate) | 1.0.11 | MIT | `docs/assets/vendor/pako_inflate-1.0.11.min.js`, licence `pako-LICENSE.txt` | Compressed TIFF decoding |
 | supabase-js | 2.120.0 | MIT | `docs/assets/vendor/supabase-js-2.120.0.js`, licence `supabase-js-LICENSE.txt`. Taken from the npm package, whose SHA-512 matched the registry | Account sign-in on the analysis page |
-| Inter | variable, latin | SIL Open Font License 1.1 | `docs/assets/fonts/LICENSE-inter.txt` | Site text |
-| Source Serif 4 | variable, latin | SIL Open Font License 1.1 | `docs/assets/fonts/LICENSE-source-serif-4.txt` | Headings |
+| Red Hat Text | variable, latin, from @fontsource-variable/red-hat-text 5.3.1 | SIL Open Font License 1.1 | `docs/assets/fonts/LICENSE-red-hat-text.txt` | Site text |
+| Inter | variable, latin | SIL Open Font License 1.1 | `docs/assets/fonts/LICENSE-inter.txt` | Fallback text face |
+| Red Hat Display | variable, latin, from @fontsource-variable/red-hat-display 5.3.1 | SIL Open Font License 1.1 | `docs/assets/fonts/LICENSE-red-hat-display.txt` | Headings |
+| Source Serif 4 | variable, latin | SIL Open Font License 1.1 | `docs/assets/fonts/LICENSE-source-serif-4.txt` | No longer used for headings; files kept for pages that may reference it |
 | JetBrains Mono | variable, latin | SIL Open Font License 1.1 | `docs/assets/fonts/LICENSE-jetbrains-mono.txt` | Code |
 
 The site loads no script, font or style from another domain. The People page shows GitHub avatars from github.com.
@@ -53,8 +55,22 @@ The Studio's organelle modules (`organelle-core.js`, `lysosome.js`, `mitochondri
 |---|---|
 | BBBC039 (training and evaluation) | Not yet recorded here. Check the terms on the Broad Bioimage Benchmark Collection page before redistributing any image |
 | Other evaluation datasets in `docs/DATASETS.md` | Not yet recorded here |
+| BBBC038, fluorescence subset prepared by StarDist (E11, training and test; test split also scores the segmentation methods, `results/browser/segmentation_methods.json`) | CC0 1.0. Cite Caicedo et al. 2019, doi 10.1038/s41592-019-0612-7. Checked 16 Dec 2026 on https://bbbc.broadinstitute.org/BBBC038. Not redistributed here, only the trained weights are |
+| BBBC050, 3-D mouse embryo nuclei (E8 onward, training) | CC BY 3.0 Unported, licensor Akira Funahashi, commercial use allowed. Cite Tokuoka et al. 2020, npj Syst Biol Appl 6:32. Checked 16 Dec 2026 on https://bbbc.broadinstitute.org/BBBC050 |
+| NIS3D, 3-D embryo nuclei (E8 onward, test only) | CC BY 4.0 (Zenodo record 10.5281/zenodo.11456029). Cite Zheng et al. 2023, NeurIPS Datasets and Benchmarks. Checked 16 Dec 2026 |
+| BlastoSPIM (considered, not used) | No licence named on its download page as of 16 Dec 2026, so it is not used |
 
 Datasets are downloaded by scripts and are not stored in this repository.
+
+## Validation data and tools that are not shipped
+
+| Item | Use | Licence |
+|---|---|---|
+| `bulk_water` recording, trackpy-examples (commit 09fb307) | Check of single-molecule tracking on real beads. Downloaded by the person who runs the script, not copied here | BSD-3-Clause or CC BY 3.0 |
+| trackpy 0.7 | Independent reference in the same check, and in the tracking check | BSD-3-Clause |
+| Fluo-N2DL-HeLa, first 20 frames of sequence 02, as shipped in trackastra | Check of nucleus tracking. Not copied here | trackastra is BSD-3-Clause. The images are Cell Tracking Challenge data, whose conditions require permission for public use outside the challenge. Numbers withdrawn until permission is given (D16) |
+| Fluo-N2DL-HeLa tracking markers as polygons, most-ieeta/Cell-tracking-challenge | Human answers for the same check. Not copied here | No licence stated. Cell Tracking Challenge ground truth: same conditions, see D16 |
+| FociRad test crops, github.com/Khaisang/FociRad | Dose-response check of spot counting. Not copied here | No licence stated |
 
 ## Optional tools named in the plans (not installed by default)
 

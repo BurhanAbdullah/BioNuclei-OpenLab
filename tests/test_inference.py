@@ -247,3 +247,54 @@ def test_cpu_tiling_with_64px_overlap_matches_whole_image_prediction():
         reference = model(x).argmax(dim=1).numpy()[0]
         tiled = inference._predict_classes(model, x, tile_size=160, overlap=64)
     assert (tiled == reference).mean() > 0.999
+
+
+
+def test_empty_prediction_preserves_full_calibrated_csv_schema(monkeypatch, tmp_path):
+    import csv
+
+    input_path = tmp_path / "empty.tif"
+    tifffile.imwrite(input_path, np.zeros((8, 8), dtype=np.uint16))
+    output_path = tmp_path / "results"
+    calibration = inference.SpatialCalibration(0.1, 0.2, "test", "µm")
+
+    monkeypatch.setattr(inference, "_load_model", lambda *_args, **_kwargs: object())
+    monkeypatch.setattr(inference, "_predict_classes", lambda *_args, **_kwargs: np.zeros((8, 8), dtype=np.uint8))
+    monkeypatch.setattr(inference, "_instances_from_classes", lambda _classes: np.zeros((8, 8), dtype=np.int32))
+    monkeypatch.setattr(inference, "read_spatial_calibration", lambda _path: calibration)
+    monkeypatch.setattr(inference.gc, "collect", lambda: None)
+    monkeypatch.setattr(inference, "_trim_cpu_allocator", lambda: False)
+
+    result = inference.predict(input_path, tmp_path / "checkpoint.pt", output_path)
+    with (output_path / "measurements.csv").open(newline="", encoding="utf-8") as handle:
+        reader = csv.DictReader(handle)
+        rows = list(reader)
+
+    assert result["n_instances"] == 0
+    assert rows == []
+    assert {"area_um2", "perimeter_um", "eccentricity", "circularity"} <= set(reader.fieldnames)
+
+
+def test_empty_prediction_preserves_pixel_only_csv_schema_without_calibration(monkeypatch, tmp_path):
+    import csv
+
+    input_path = tmp_path / "empty.tif"
+    tifffile.imwrite(input_path, np.zeros((8, 8), dtype=np.uint16))
+    output_path = tmp_path / "results"
+
+    monkeypatch.setattr(inference, "_load_model", lambda *_args, **_kwargs: object())
+    monkeypatch.setattr(inference, "_predict_classes", lambda *_args, **_kwargs: np.zeros((8, 8), dtype=np.uint8))
+    monkeypatch.setattr(inference, "_instances_from_classes", lambda _classes: np.zeros((8, 8), dtype=np.int32))
+    monkeypatch.setattr(inference, "read_spatial_calibration", lambda _path: None)
+    monkeypatch.setattr(inference.gc, "collect", lambda: None)
+    monkeypatch.setattr(inference, "_trim_cpu_allocator", lambda: False)
+
+    inference.predict(input_path, tmp_path / "checkpoint.pt", output_path)
+    with (output_path / "measurements.csv").open(newline="", encoding="utf-8") as handle:
+        reader = csv.DictReader(handle)
+        rows = list(reader)
+
+    assert rows == []
+    assert "area_pixels" in reader.fieldnames
+    assert "eccentricity" in reader.fieldnames
+    assert "area_um2" not in reader.fieldnames

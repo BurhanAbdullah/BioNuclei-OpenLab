@@ -13,7 +13,7 @@ BioNuclei keeps image-coordinate measurements and calibrated physical measuremen
 | Centroid and bounding-box coordinates | `*_um` | µm |
 | Major/minor axis length | `*_axis_length_um` | µm |
 | Equivalent diameter | `equivalent_diameter_um` | µm |
-| Perimeter | `perimeter_um` | µm |
+| Perimeter | `perimeter_um` | µm |\n| Eccentricity, solidity, extent, circularity | matching field names | dimensionless |\n| Orientation | `orientation_rad` | rad |
 
 Dimensionless morphology values (for example, eccentricity, solidity and circularity) have no length unit. Fluorescence intensity remains in detector units (a.u.) and is not a spatial measurement.
 
@@ -57,3 +57,11 @@ TIFF metadata can be absent, incomplete or incorrect. Calibration is traceable t
 ## Invalid or incomplete calibration metadata
 
 A missing Y pixel dimension may inherit the X dimension when the source format omits Y. An explicitly present but non-positive, non-finite, or unparsable Y value is rejected rather than silently interpreted as an isotropic pixel. The reader then tries the next supported metadata source. This prevents malformed anisotropic metadata from producing plausible but incorrect physical measurements.
+
+
+
+## Shape descriptors
+
+The per-instance output also reports eccentricity, solidity, extent, orientation and circularity. These descriptors are calculated from calibrated physical geometry when X/Y pixel calibration is available; otherwise they are calculated in pixel coordinates. Eccentricity describes ellipse elongation, solidity is object area divided by convex-hull area, extent is object area divided by bounding-box area, and orientation is reported in radians. Circularity is calculated as (4πA/P²), using the same area and pixel-edge perimeter convention as the corresponding coordinate system. These are geometric descriptors, not biological classifications.
+
+The CSV header is defined independently of the number of detected nuclei. An empty segmentation retains the same pixel/physical measurement schema that applies to non-empty predictions, while containing zero data rows.

@@ -12,7 +12,7 @@ import {
   skeletonize, pruneSpurs, skeletonGraph, structureTensor, skeletonDirections, nematicOrder, trends, meanOf, medianOf,
   round, units, coords,
 } from './organelle-core.js?v=6456c7674d';
-import { SOFTWARE } from './stack.js?v=8ccf33ec96';
+import { SOFTWARE } from './stack.js?v=80ede77285';
 
 export const CYTO_PRESETS = {
   actin: { label: 'Actin (phalloidin, Lifeact)', ridgeSigmas: [1, 1.5], sigmaWin: 3, centre: 'centroid' },

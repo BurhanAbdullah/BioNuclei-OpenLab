@@ -1,211 +1,140 @@
-<!doctype html><html lang="en" class="no-js"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>BioNuclei | Nuclear Instance Segmentation</title>
-<meta name="description" content="BioNuclei is open scientific software for nuclear instance segmentation and quantification in fluorescence microscopy images.">
+<!doctype html><html lang="en" class="no-js"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self' https://bionuclei-community-analyzer.onrender.com https://neokbveqyydrfxgebvcf.supabase.co; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"><meta name="referrer" content="strict-origin-when-cross-origin"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BioNuclei | Quantitative fluorescence microscopy, in the open</title>
+<meta name="description" content="Open software that segments nuclei, counts foci and measures organelles in fluorescence microscopy images, in your browser or on a CPU server, with every step recorded and every result traceable.">
 <meta property="og:title" content="BioNuclei | Nuclear instance segmentation and quantification">
 <meta property="og:description" content="Turn fluorescence microscopy images into reproducible nuclear measurements, with every step inspectable.">
-<meta property="og:type" content="website"><meta property="og:url" content="https://burhanabdullah.github.io/BioNuclei-DomainRobust/"><meta property="og:image" content="https://burhanabdullah.github.io/BioNuclei-DomainRobust/assets/social-card.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="BioNuclei nucleus outlines on a BBBC039 test image, with Dice 0.970 and AJI 0.873"><meta name="twitter:card" content="summary_large_image"><link rel="canonical" href="https://burhanabdullah.github.io/BioNuclei-DomainRobust/"><script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareSourceCode","name":"BioNuclei","description":"Open-source nuclear instance segmentation and quantification for fluorescence microscopy, with a browser Lab, per-nucleus measurements and auditable reports.","codeRepository":"https://github.com/BurhanAbdullah/BioNuclei-DomainRobust","programmingLanguage":"Python","license":"https://opensource.org/licenses/MIT","url":"https://burhanabdullah.github.io/BioNuclei-DomainRobust/","version":"0.1.0","author":{"@type":"Person","name":"Burhan Abdullah","affiliation":{"@type":"Organization","name":"SRM University Delhi-NCR"}},"keywords":"nuclear segmentation, instance segmentation, fluorescence microscopy, bioimage analysis, U-Net"}</script>
-<link rel="icon" href="assets/logo-mark.svg" type="image/svg+xml">
-<link rel="preload" href="assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<meta property="og:type" content="website"><meta property="og:url" content="https://burhanabdullah.github.io/BioNuclei-OpenLab/"><meta property="og:image" content="https://burhanabdullah.github.io/BioNuclei-OpenLab/assets/social-card.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="BioNuclei nucleus outlines on a BBBC039 test image, with Dice 0.970 and AJI 0.873"><meta name="twitter:card" content="summary_large_image"><link rel="canonical" href="https://burhanabdullah.github.io/BioNuclei-OpenLab/"><script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareSourceCode","name":"BioNuclei","description":"Open-source nuclear instance segmentation and quantification for fluorescence microscopy, with a browser Lab, per-nucleus measurements and auditable reports.","codeRepository":"https://github.com/BurhanAbdullah/BioNuclei-OpenLab","programmingLanguage":"Python","license":"https://opensource.org/licenses/MIT","url":"https://burhanabdullah.github.io/BioNuclei-OpenLab/","version":"0.1.0","author":{"@type":"Person","name":"Burhan Abdullah","affiliation":{"@type":"Organization","name":"SRM University Delhi-NCR"}},"keywords":"nuclear segmentation, instance segmentation, fluorescence microscopy, bioimage analysis, U-Net"}</script>
+<link rel="icon" href="assets/logo-mark.svg" type="image/svg+xml"><link rel="icon" href="assets/favicon-32.png" type="image/png" sizes="32x32"><link rel="apple-touch-icon" href="assets/apple-touch-icon.png"><meta name="theme-color" content="#7b1638"><link rel="manifest" href="manifest.webmanifest"><script src="assets/pwa.js?v=f0d5a7cbb2" defer></script>
+<link rel="preload" href="assets/fonts/red-hat-text-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/source-serif-4-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/site.css?v=e0c4e69e35"><link rel="stylesheet" href="assets/landing.css?v=7e994658fb">
+
+<link rel="stylesheet" href="assets/site.css?v=ecf9179abe">
+<link rel="stylesheet" href="assets/home.css?v=6fc7038cc9">
 </head>
-<body class="lp">
-<a class="lp-skip" href="#main">Skip to content</a>
-<header class="lp-nav" data-nav>
-  <a class="lp-brand" href="index.html"><img src="assets/logo-mark.svg" alt="" width="30" height="30"><span>BioNuclei</span></a>
-  <nav class="lp-links" aria-label="Primary" data-nav-links>
-    <a href="bionuclei.html">Platform</a>
-    <a href="#pipeline">How it works</a>
-    <a href="#ecosystem">Ecosystem</a>
-    <a href="research.html">Research</a>
-    <a href="results.html">Results</a>
-    <a href="https://github.com/BurhanAbdullah/BioNuclei-DomainRobust">GitHub</a>
-  </nav>
-  <div class="lp-nav-end">
-    <a class="lp-btn primary small" href="bionuclei-lab.html">Open Lab</a>
-    <button class="lp-menu" type="button" aria-label="Open navigation" aria-expanded="false" data-menu><span></span><span></span></button>
-  </div>
-</header>
-
+<body class="home">
+<a class="skip-link" href="#main">Skip to content</a><nav class="site-nav" aria-label="Primary"><div class="wrap nav-inner"><a class="brand" href="index.html"><img src="assets/logo-mark.svg" class="mark" alt="" width="30" height="30"><span>BioNuclei</span></a><div class="nav-links"><div class="nav-group"><button class="nav-group-label" type="button" aria-expanded="false">Platform</button><div class="nav-submenu"><a href="bionuclei.html">Overview<small>What BioNuclei does and how</small></a><a href="bionuclei-studio.html">Image Studio<small>Studio 1.x: analyse images in your browser</small></a><a href="bionuclei-studio2.html">Studio 2.0<small>Ask in words, approve the plan</small></a><a href="studio2-guide.html">Assistant guide<small>Set up and use the Studio 2.0 assistant</small></a><a href="bionuclei-lab.html">Lab<small>Trained nuclei model on the server</small></a><a href="bionuclei-analysis.html">Analyses<small>Every measurement</small></a><a href="bionuclei-formats.html">Formats<small>TIFF, OME-TIFF, ND2 and more</small></a><a href="microscope-integration.html">Microscopes<small>Exporting from your system</small></a><a href="bionuclei-use.html">How to use<small>From image to report</small></a></div></div><div class="nav-group"><button class="nav-group-label" type="button" aria-expanded="false">Ecosystem</button><div class="nav-submenu"><a href="biomcp.html">BioMCP<small>Imaging Workbench and agent tools</small></a><a href="biofm.html">BioFM<small>Foundation model plans</small></a><a href="biowf.html">BioWF<small>Reproducible workflows</small></a><a href="bioskills.html">BioSkills<small>Packaged analysis skills</small></a></div></div><a href="gallery.html">Gallery</a><a href="team.html">People</a></div><div class="nav-cta"><a class="nav-github" href="https://github.com/BurhanAbdullah/BioNuclei-OpenLab" aria-label="BioNuclei on GitHub"><svg viewBox="0 0 16 16" aria-hidden="true" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg><span>GitHub</span></a><button class="nav-install" type="button" data-install-app hidden>Install app</button><a class="btn primary small" href="bionuclei-studio.html">Open Studio</a><button class="nav-toggle" type="button" aria-expanded="false" aria-label="Open navigation">Menu</button></div></div></nav>
 <main id="main">
-  <section class="lp-hero" data-hero data-dark>
-    <div class="lp-hero-bg" aria-hidden="true"><i class="g1"></i><i class="g2"></i><i class="g3"></i></div>
-    <div class="lp-hero-inner">
-      <div class="lp-glass lp-hero-copy">
-        <p class="lp-kicker">Nuclear instance segmentation and quantification</p>
-        <h1>See the nuclei.<br><em>Measure what matters.</em></h1>
-        <p class="lp-lead">BioNuclei is an automated analysis pipeline designed specifically for nuclear instance segmentation and quantification in fluorescence microscopy. AI predicts semantic regions. Deterministic scientific software extracts individual nuclei, measurements and provenance.</p>
-        <div class="lp-actions">
-          <a class="lp-btn primary" href="bionuclei-lab.html">Open Lab</a>
-          <a class="lp-btn glass" href="bionuclei.html">Explore BioNuclei</a>
-          <a class="lp-btn link" href="research.html">Read the research →</a>
-        </div>
-        <ul class="lp-facts">
-          <li><b>ND2 · TIFF · OME-TIFF</b><span>16-bit kept intact</span></li>
-          <li><b>Boundary U-Net</b><span>evaluation mode only</span></li>
-          <li><b>Disposable</b><span>uploads deleted after use</span></li>
-        </ul>
-      </div>
 
-      <figure class="lp-stage" data-stage>
-        <div class="lp-stage-frame lp-glass">
-          <div class="lp-stage-view" data-reveal-view>
-            <img class="lp-stage-fallback" src="assets/bionuclei-microscopy-illustration.svg" alt="Illustrative fluorescence microscopy field used as a product visual" width="1200" height="760">
-            <canvas data-field="raw" aria-hidden="true"></canvas>
-            <canvas data-field="seg" aria-hidden="true"></canvas>
-            <div class="lp-handle" data-handle role="slider" tabindex="0" aria-label="Reveal instance outlines" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"><span></span></div>
-            <span class="lp-tag left">Fluorescence</span>
-            <span class="lp-tag right">Instances</span>
-          </div>
-          <div class="lp-stage-bar">
-            <span class="lp-chip"><i></i><b data-count>0</b> objects outlined</span>
-            <span class="lp-chip ghost">Drag to compare</span>
-          </div>
-        </div>
-        <figcaption>Illustrative rendering of the idea, generated in your browser. It is not BioNuclei model output.</figcaption>
-      </figure>
+<section class="home-hero" aria-labelledby="heroTitle">
+  <div class="wrap home-hero-grid">
+    <div class="home-hero-copy">
+      <p class="home-hero-line">Open software for fluorescence microscopy</p>
+      <h1 id="heroTitle"><span>Find every nucleus.</span> <span>Show how you measured it.</span></h1>
+      <p class="home-hero-lead">Segment and measure nuclei, in your browser or on our server.</p>
+      <div class="actions">
+        <a class="btn primary" href="bionuclei-studio.html">Open Studio</a>
+        <a class="btn home-btn-light" href="bionuclei-lab.html">Open Lab</a>
+        <button class="btn home-btn-light" type="button" data-install-app hidden>Install app</button>
+        
+      </div>
+      <p class="home-hero-note">Studio images never leave your device.</p>
     </div>
-    <a class="lp-scroll" href="#pipeline" aria-label="Scroll to how it works"><span></span></a>
-  </section>
 
-  <section id="evidence" class="lp-section lp-evidence" aria-labelledby="evTitle">
-    <div class="lp-wrap">
-      <div class="lp-head" data-reveal>
-        <p class="lp-kicker">Measured, not claimed</p>
-        <h2 id="evTitle">Real output on a held-out benchmark image.</h2>
-        <p>The released model with the Lab&rsquo;s decoder on <a href="https://bbbc.broadinstitute.org/BBBC039">BBBC039</a>, a public benchmark of U2OS nuclei with expert outlines. This is the test image with the median score, not the best one.</p>
+    <figure class="specimen" id="specimen" aria-labelledby="specimenCaption">
+      <div class="specimen-view" data-specimen style="--split:50%">
+        <img class="specimen-layer specimen-truth" src="assets/showcase/showcase_truth.webp" width="696" height="520" alt="BBBC039 test image of U2OS nuclei stained with Hoechst. Left of the divider: outlines drawn by experts. Right of the divider: outlines found by BioNuclei." fetchpriority="high">
+        <img class="specimen-layer specimen-model" src="assets/showcase/showcase_prediction.webp" width="696" height="520" alt="">
+        <img class="specimen-layer specimen-raw" src="assets/showcase/showcase_raw.webp" width="696" height="520" alt="" hidden>
+        <span class="specimen-divider" aria-hidden="true"></span>
+        <span class="specimen-tag specimen-tag-left" aria-hidden="true">Expert outlines</span>
+        <span class="specimen-tag specimen-tag-right" aria-hidden="true">BioNuclei outlines</span>
       </div>
-      <figure class="lp-ev-figure" data-reveal>
-        <div class="lp-ev-panels">
-          <div><img src="assets/showcase/showcase_raw.webp" width="696" height="520" loading="lazy" alt="Hoechst-stained U2OS nuclei, BBBC039 test image, contrast stretched"><span>Input &middot; 16-bit Hoechst</span></div>
-          <div><img src="assets/showcase/showcase_prediction.webp" width="696" height="520" loading="lazy" alt="The same image with BioNuclei nucleus outlines in wine red"><span>BioNuclei &middot; 131 nuclei</span></div>
-          <div><img src="assets/showcase/showcase_truth.webp" width="696" height="520" loading="lazy" alt="The same image with expert ground-truth outlines in teal"><span>Expert ground truth &middot; 142 nuclei</span></div>
-        </div>
-        <figcaption>On this image: Dice 0.975, aggregated Jaccard index (AJI) 0.891. The misses are mostly touching nuclei merged into one, the main remaining error across the benchmark.</figcaption>
-      </figure>
-      <dl class="lp-ev-stats" data-reveal>
-        <div><dt>Dice</dt><dd>0.970</dd><dd class="lp-ev-note">Pixel overlap with expert masks</dd></div>
-        <div><dt>AJI</dt><dd>0.873</dd><dd class="lp-ev-note">Instance-level agreement, penalizes merges and splits</dd></div>
-        <div><dt>Test images</dt><dd>50</dd><dd class="lp-ev-note">Official held-out split, never used in training</dd></div>
-        <div><dt>Count error</dt><dd>12.7</dd><dd class="lp-ev-note">Mean nuclei per image. Dense clusters are undercounted</dd></div>
-      </dl>
-      <div class="lp-actions" data-reveal>
-        <a class="lp-btn primary" href="bionuclei-app.html?sample=bbbc039">Try this image in the Lab</a>
-        <a class="lp-btn glass" href="bionuclei-science.html#model">How it was measured</a>
+      <div class="specimen-controls">
+        <label class="specimen-range"><span class="sr-only">Move the divider between expert and BioNuclei outlines</span>
+          <input type="range" min="0" max="100" value="50" step="1" data-specimen-range>
+        </label>
+        <button class="specimen-toggle" type="button" aria-pressed="false" data-specimen-raw>Signal only</button>
       </div>
-    </div>
-  </section>
-
-  <section id="pipeline" class="lp-section lp-pipeline" aria-labelledby="pipeTitle">
-    <div class="lp-wrap">
-      <div class="lp-head" data-reveal>
-        <p class="lp-kicker">Inside a BioNuclei run</p>
-        <h2 id="pipeTitle">Seven steps from file to evidence.</h2>
-        <p>Each stage below is real code in the repository. Select one to see what it does, why it matters and what you get from it.</p>
-      </div>
-      <div class="lp-rail" role="tablist" aria-label="Pipeline stages" data-rail>
-        <div class="lp-rail-line" aria-hidden="true"><i data-rail-fill></i><b data-pulse></b></div>
-      </div>
-      <div class="lp-stage-detail lp-glass light" data-detail aria-live="polite"></div>
-    </div>
-  </section>
-
-  <section class="lp-section lp-features" aria-labelledby="featTitle">
-    <div class="lp-wrap">
-      <div class="lp-head" data-reveal>
-        <p class="lp-kicker">Built for real experiments</p>
-        <h2 id="featTitle">Bring the whole experiment, not one image.</h2>
-        <p>The Lab checks every file before anything leaves your computer, then runs only what you choose.</p>
-      </div>
-      <div class="lp-cards">
-        <article class="lp-card lp-glass light" data-reveal>
-          <div class="lp-card-art tray" aria-hidden="true"><i>1</i><i>2</i><i>3</i><i class="x">4</i></div>
-          <h3>Experiment tray</h3>
-          <p>Drop 5 to 20 images. Each is numbered, labelled by condition and replicate from its file name, and checked for format, size, bit depth, stacks and duplicates.</p>
-        </article>
-        <article class="lp-card lp-glass light" data-reveal>
-          <div class="lp-card-art dyes" aria-hidden="true"><i style="--c:#4b5bdc">DAPI</i><i style="--c:#2f9e5b">488</i><i style="--c:#c2410c">594</i></div>
-          <h3>Knows its channels</h3>
-          <p>Reads channel names and wavelengths from ND2 and OME metadata, identifies common dyes, and analyzes the nuclear stain. It warns you if you pick another channel.</p>
-        </article>
-        <article class="lp-card lp-glass light" data-reveal>
-          <div class="lp-card-art gate" aria-hidden="true"><i class="ok">Ready</i><i class="no">Brightfield</i></div>
-          <h3>Says no, with a reason</h3>
-          <p>Brightfield, histology, blank or tiny images are rejected with an explanation instead of producing numbers that look real but are not.</p>
-        </article>
-        <article class="lp-card lp-glass light" data-reveal>
-          <div class="lp-card-art report" aria-hidden="true"><i></i><i></i><i></i></div>
-          <h3>Reports you can audit</h3>
-          <p>Masks, overlays, per-nucleus tables, specialist evidence with SHA-256 digests and provenance in one bundle. Your original image is never included.</p>
-        </article>
-      </div>
-      <div class="lp-center" data-reveal><a class="lp-btn primary" href="bionuclei-lab.html">Try it in the Lab</a></div>
-    </div>
-  </section>
-
-  <section id="ecosystem" data-dark class="lp-section lp-eco" aria-labelledby="ecoTitle">
-    <div class="lp-wrap lp-eco-grid">
-      <div class="lp-head" data-reveal>
-        <p class="lp-kicker">The ecosystem</p>
-        <h2 id="ecoTitle">One scientific core, clearly bounded parts.</h2>
-        <p>Select a component to see what it does and where it stands today. Status labels are kept honest: only what runs is called operational.</p>
-        <div class="lp-eco-panel lp-glass" data-eco-panel aria-live="polite"></div>
-      </div>
-      <div class="lp-eco-map" data-reveal>
-        <svg viewBox="0 0 520 520" role="group" aria-label="BioNuclei ecosystem map" data-eco-map></svg>
-      </div>
-    </div>
-  </section>
-
-  <section id="cite" class="lp-section lp-cite" aria-labelledby="citeTitle">
-    <div class="lp-wrap lp-cite-grid">
-      <div data-reveal>
-        <p class="lp-kicker">For your research</p>
-        <h2 id="citeTitle">Open, reproducible and citable.</h2>
-        <ul class="lp-cite-points">
-          <li><b>Open source.</b> MIT-licensed code, released checkpoint and every evaluation script on GitHub.</li>
-          <li><b>Reproducible.</b> Each result records the checkpoint SHA-256, decoder, input hash and software version.</li>
-          <li><b>Private by design.</b> Uploads are deleted after processing and never used to train the model.</li>
-          <li><b>Honest scope.</b> 2-D fluorescence nuclei. Not for clinical diagnosis or whole-cell segmentation.</li>
-        </ul>
-        <div class="lp-actions"><a class="lp-btn glass" href="https://github.com/BurhanAbdullah/BioNuclei-DomainRobust">View on GitHub</a><a class="lp-btn glass" href="research.html">Validation record</a></div>
-      </div>
-      <div class="lp-cite-box" data-reveal>
-        <div class="lp-cite-bar"><span>Cite BioNuclei</span><button type="button" class="lp-copy" data-copy="#bibtex">Copy BibTeX</button></div>
-<pre id="bibtex">@software{abdullah_bionuclei_2026,
-  author  = {Abdullah, Burhan},
-  title   = {BioNuclei: domain-robust nuclear instance
-             segmentation and quantification for
-             fluorescence microscopy},
-  year    = {2026},
-  version = {0.1.0},
-  url     = {https://github.com/BurhanAbdullah/BioNuclei-DomainRobust},
-  license = {MIT}
-}</pre>
-      </div>
-    </div>
-  </section>
-
-  <section data-dark class="lp-section lp-boundary" aria-labelledby="boundTitle">
-    <div class="lp-wrap">
-      <div class="lp-glass lp-boundary-card" data-reveal>
-        <p class="lp-kicker">Scientific boundary</p>
-        <h2 id="boundTitle">AI predicts. Deterministic scientific software measures.</h2>
-        <p>BioNuclei is not a clinical diagnostic tool, not an online continuous-learning system, and not a general-purpose whole-cell imaging suite. Every result should remain inspectable and traceable to its computational provenance.</p>
-        <div class="lp-actions"><a class="lp-btn primary" href="research.html">Validation record</a><a class="lp-btn glass" href="results.html">Verified results</a></div>
-      </div>
-    </div>
-  </section>
-</main>
-
-<footer class="lp-footer" data-dark>
-  <div class="lp-wrap lp-foot">
-    <div><a class="lp-brand" href="index.html"><img src="assets/logo-mark.svg" alt="" width="26" height="26"><span>BioNuclei</span></a><p>Nuclear instance segmentation and quantification for fluorescence microscopy.</p></div>
-    <div><h3>Product</h3><a href="bionuclei-lab.html">BioNuclei Lab</a><a href="bionuclei-analysis.html">Analyses</a><a href="bionuclei-formats.html">Supported formats</a><a href="bionuclei-lab.html#manual">ImageJ.JS manual mode</a></div>
-    <div><h3>Evidence</h3><a href="research.html">Validation record</a><a href="results.html">Verified results</a><a href="datasets.html">Datasets</a></div>
-    <div><h3>Project</h3><a href="biomcp.html">BioMCP</a><a href="https://github.com/BurhanAbdullah/BioNuclei-DomainRobust">GitHub</a><a href="https://doi.org/10.5281/zenodo.6657260">Dataset DOI</a><span>MIT License</span></div>
+      
+      <figcaption id="specimenCaption">Real output, <a href="https://bbbc.broadinstitute.org/BBBC039">BBBC039</a> test image. Picked by median score, not because it is the best. Image: public domain (CC0). Test set: Dice 0.970, AJI 0.873. Independent BBBC038 images: Dice 0.753, AJI 0.550.</figcaption>
+    </figure>
   </div>
-  <div class="lp-wrap lp-foot-bottom"><span>BioNuclei scientific software · <span data-year></span></span><span>Evidence before claims.</span></div>
-</footer>
-<script>document.addEventListener('click',e=>{const b=e.target.closest('[data-copy]');if(!b)return;const n=document.querySelector(b.dataset.copy);const t=n?n.textContent:'';const done=()=>{b.textContent='Copied';setTimeout(()=>{b.textContent='Copy BibTeX'},1800)};if(navigator.clipboard){navigator.clipboard.writeText(t).then(done).catch(()=>{});}else{const r=document.createRange();r.selectNodeContents(n);const sel=getSelection();sel.removeAllRanges();sel.addRange(r);b.textContent='Press Ctrl+C';}});</script><script src="assets/field.js?v=9b01346c63" defer></script><script src="assets/landing.js?v=93af93eca5" defer></script>
+</section>
+
+<section class="home-products" aria-labelledby="prodTitle">
+  <div class="wrap">
+    <h2 id="prodTitle" class="home-center-title">Microscopy analysis, from your browser to the server</h2>
+    <ul class="product-tiles" role="list">
+      <li><a class="product-tile" href="bionuclei-studio.html"><img src="assets/banners/tile-studio.webp" alt="Mouse kidney, three-channel confocal stack, maximum projection" width="640" height="480" loading="lazy"><span class="product-name">Image Studio</span><span class="product-line">Analyse images in your browser</span><span class="product-more">Learn more</span></a></li>
+      <li><a class="product-tile" href="bionuclei-lab.html"><img src="assets/banners/tile-lab.webp" alt="Human cell nuclei during mitosis, fluorescence, inferno colour map" width="640" height="480" loading="lazy"><span class="product-name">Lab</span><span class="product-line">Trained nuclei model on our server</span><span class="product-more">Learn more</span></a></li>
+      <li><a class="product-tile" href="bionuclei-analysis.html"><img src="assets/banners/tile-analyses.webp" alt="Lily of the valley root section, four-channel fluorescence" width="640" height="480" loading="lazy"><span class="product-name">Analyses</span><span class="product-line">Every measurement</span><span class="product-more">Learn more</span></a></li>
+      
+    </ul>
+  </div>
+</section>
+
+<section class="home-section home-dark" id="pipeline" aria-labelledby="pipeTitle">
+  <div class="wrap">
+    <div class="split">
+      <div class="split-media"><figure class="howto-clip"><video controls muted playsinline preload="none" width="1280" height="760" poster="assets/video/studio-how-it-works.jpg" aria-describedby="studioHowtoText"><source src="assets/video/studio-how-it-works.mp4" type="video/mp4"><track kind="captions" src="assets/video/studio-how-it-works.en.vtt" srclang="en" label="English">Your browser cannot play this video. <a href="assets/video/studio-how-it-works.mp4">Download it</a>.</video><figcaption><b>Image Studio, a real session</b> <span class="howto-len">61 s</span><span id="studioHowtoText">Outline nuclei, look at one, sort them into classes, measure distances and a line profile, turn a synthetic stack in 3-D and export. Nothing uploaded.</span></figcaption></figure></div>
+      <div class="split-copy">
+        <h2>Image Studio</h2>
+        <p>Open a TIFF or OME-TIFF in your browser. Nuclei, foci, chromatin, organelles, tracking (also live, from the folder your microscope saves into), regions, batch and 3-D. Your image stays on your device.</p>
+        <p class="split-note">Most Studio analyses are experimental.</p>
+        <div class="actions"><a class="btn primary" href="bionuclei-studio.html">Open Studio</a></div>
+      </div>
+    </div>
+    <div class="split split-flip" id="assistant">
+      <div class="split-media"><a class="home-shot" href="studio2-guide.html#watch"><img src="assets/video/studio2-ask.jpg" width="1280" height="760" loading="lazy" alt="Studio 2.0: a typed request, the approved plan and nuclei outlined on the sample image"><span class="home-shot-play">Watch the video</span></a></div>
+      <div class="split-copy">
+        <h2>Studio 2.0</h2>
+        <p>The same Studio with an assistant. Type what you want, approve the plan, read a summary. It runs in your browser, so the image stays there.</p>
+        <p class="split-note">Nothing to install. Its analysis tools are mostly experimental.</p>
+        <div class="actions"><a class="btn primary" href="studio2-guide.html">See how it works</a><a class="btn home-btn-light" href="bionuclei-studio2.html">Open Studio 2.0</a></div>
+      </div>
+    </div>
+    <div class="split" id="molecules">
+      <div class="split-media"><figure class="howto-clip"><video controls muted playsinline preload="none" width="1280" height="760" poster="assets/video/studio-molecules.jpg" aria-describedby="studio-molecules-text"><source src="assets/video/studio-molecules.mp4" type="video/mp4"><track kind="captions" src="assets/video/studio-molecules.en.vtt" srclang="en" label="English">Your browser cannot play this video. <a href="assets/video/studio-molecules.mp4">Download it</a>.</video><figcaption><b>Single molecules, with known answers</b> <span class="howto-len">37 s</span><span id="studio-molecules-text">A movie simulated by code, with two kinds of molecules drawn at 0.05 and 1 µm²/s. Studio finds and links them and measures 0.056 and 1.0. Recorded 17 December 2026.</span></figcaption></figure></div>
+      <div class="split-copy">
+        <h2>Single molecules</h2>
+        <p>Find molecules to a fraction of a pixel, link them through time and measure diffusion. Try it on a simulated movie first.</p>
+        <p class="split-note">Experimental. Tested on simulated movies and one real recording of beads in water.</p>
+        <div class="actions"><a class="btn primary" href="bionuclei-studio2.html">Open Studio 2.0</a></div>
+      </div>
+    </div>
+    <div class="split split-flip">
+      <div class="split-media"><figure class="howto-clip"><video controls muted playsinline preload="none" width="1280" height="760" poster="assets/video/lab-how-it-works.jpg" aria-describedby="labHowtoText"><source src="assets/video/lab-how-it-works.mp4" type="video/mp4"><track kind="captions" src="assets/video/lab-how-it-works.en.vtt" srclang="en" label="English">Your browser cannot play this video. <a href="assets/video/lab-how-it-works.mp4">Download it</a>.</video><figcaption><b>The Lab, a real run</b> <span class="howto-len">37 s</span><span id="labHowtoText">Real run of the same Lab software on the sample image, on a local copy of the server: 131 nuclei, reviews, table, report, then the data is deleted. The public server is slower.</span></figcaption></figure></div>
+      <div class="split-copy">
+        <h2>Lab</h2>
+        <p>Upload one 2-D image. The trained model returns masks, measurements, eight rule-based reviews and a report. Uploads need your consent, travel encrypted and get deleted.</p>
+        <div class="actions"><a class="btn primary" href="bionuclei-lab.html">Open Lab</a></div>
+      </div>
+    </div>
+  </div>
+  <div class="wrap home-steps">
+    <div class="home-steps-head">
+      <h2 id="pipeTitle">From file to report</h2>
+      <p class="intro">In the Lab, BioNuclei is an automated analysis pipeline designed specifically for nuclear instance segmentation.</p>
+      <figure class="home-illustration">
+        <img src="assets/bionuclei-microscopy-illustration.svg" alt="Illustrative fluorescence microscopy field used as a product visual" width="1200" height="760">
+        <figcaption>Illustration, not model output.</figcaption>
+      </figure>
+    </div>
+    
+  </div>
+</section>
+
+<section class="home-band" id="open" aria-labelledby="openTitle">
+  <div class="home-band-image" role="img" aria-label="Mouse kidney, lily of the valley root, human cells in mitosis, kidney stack coloured by depth, and BBBC039 nuclei"></div>
+  <div class="wrap home-band-copy">
+    <div>
+      <h2 id="openTitle">Open source</h2>
+      <p>Code and model are public. Research software, not for diagnosis.</p>
+      <div class="actions"><a class="btn primary" href="https://github.com/BurhanAbdullah/BioNuclei-OpenLab">View on GitHub</a><a class="btn home-btn-light" href="bionuclei.html">How it works</a></div>
+    </div>
+    <div class="home-people">
+      <h3>People</h3>
+      <p><a href="https://github.com/BurhanAbdullah">Burhan Abdullah</a>, project lead</p>
+      <p><a href="https://github.com/drfarhananjum">Dr Farhan Anjum</a>, subject expert</p>
+      <p><a href="team.html">Contributors</a></p>
+    </div>
+  </div>
+  <p class="wrap home-band-credit">Images are public domain. <a href="gallery.html">Image credits</a></p>
+</section>
+
+
+</main>
+<footer class="site-footer"><div class="wrap"><div class="foot-grid"><div><a class="foot-brand" href="index.html"><img src="assets/logo-mark.svg" alt="" width="28" height="28"><span>BioNuclei</span></a><p>Open software for fluorescence microscopy. Built by Burhan Abdullah.</p></div><div><h3>Use</h3><a href="bionuclei-studio.html">Image Studio</a><a href="bionuclei-studio2.html">Studio 2.0</a><a href="bionuclei-lab.html">Lab</a><a href="bionuclei-analysis.html">Analyses</a><a href="bionuclei-formats.html">Formats</a><a href="bionuclei-use.html">How to use</a><a href="studio2-guide.html">Assistant guide</a></div><div><h3>Research</h3><a href="results.html">Results</a><a href="research.html">Research record</a><a href="datasets.html">Datasets</a><a href="bionuclei-science.html">Model and data</a><a href="architecture.html">Architecture</a></div><div><h3>Project</h3><a href="gallery.html">Gallery</a><a href="team.html">People</a><a href="community.html">Community</a><a href="biomcp.html">Ecosystem</a></div><div><h3>Code</h3><a href="https://github.com/BurhanAbdullah/BioNuclei-OpenLab">GitHub repository</a><a href="https://github.com/BurhanAbdullah/BioNuclei-OpenLab/blob/main/docs/LIMITATIONS.md">Limitations</a><a href="https://github.com/BurhanAbdullah/BioNuclei-OpenLab/blob/main/SECURITY.md">Security</a><a href="https://github.com/BurhanAbdullah/BioNuclei-OpenLab/blob/main/docs/LICENSES_AND_THIRD_PARTY.md">Licences</a></div></div><div class="foot-bottom"><span>&copy; <span data-year>2026</span> Burhan Abdullah. Open source.</span><span>Research software. Not for clinical diagnosis.</span></div></div></footer>
+<script src="assets/site.js?v=e84d9286f9"></script>
+<script src="assets/home.js?v=ac7b04d647"></script>
 </body></html>

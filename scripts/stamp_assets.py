@@ -90,6 +90,10 @@ def stamp(html: str) -> str:
 
 def main() -> int:
     print(f"stamped {stamp_modules()} studio module(s)")
+    # Studio 2.0 is generated from the Studio page, before the pages are stamped.
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import build_studio2
+    build_studio2.main([])
     changed = 0
     for page in sorted(DOCS.glob("*.html")):
         text = page.read_text(encoding="utf-8")
@@ -98,7 +102,13 @@ def main() -> int:
             page.write_text(new, encoding="utf-8")
             changed += 1
     print(f"stamped {changed} page(s)")
-    return 0
+    # V2 pages live in docs/v2 and carry the same kind of fingerprints.
+    import build_v2
+    build_v2.main([])
+    # The installable-app service worker lists fingerprinted URLs, so rebuild it last.
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import build_app
+    return build_app.main([])
 
 
 if __name__ == "__main__":

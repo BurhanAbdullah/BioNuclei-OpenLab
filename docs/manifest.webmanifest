@@ -1,0 +1,101 @@
+{
+  "id": "./bionuclei-studio.html",
+  "name": "BioNuclei",
+  "short_name": "BioNuclei",
+  "description": "Segment and measure nuclei in fluorescence microscopy images. Image Studio works offline on your device.",
+  "lang": "en",
+  "dir": "ltr",
+  "start_url": "./app.html?source=app",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": [
+    "window-controls-overlay",
+    "standalone"
+  ],
+  "orientation": "any",
+  "background_color": "#ffffff",
+  "theme_color": "#7b1638",
+  "categories": [
+    "education",
+    "productivity",
+    "utilities"
+  ],
+  "icons": [
+    {
+      "src": "assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "assets/logo-mark.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "assets/app-screenshot-studio.jpg",
+      "sizes": "1440x900",
+      "type": "image/jpeg",
+      "form_factor": "wide",
+      "label": "Image Studio analysing nuclei"
+    },
+    {
+      "src": "assets/app-screenshot-lab.jpg",
+      "sizes": "1280x760",
+      "type": "image/jpeg",
+      "form_factor": "wide",
+      "label": "Lab results with the per-nucleus table"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Image Studio",
+      "short_name": "Studio",
+      "url": "./bionuclei-studio.html?source=app-shortcut",
+      "icons": [
+        {
+          "src": "assets/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Sign in",
+      "short_name": "Sign in",
+      "url": "./bionuclei-app.html?access=signin",
+      "icons": [
+        {
+          "src": "assets/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Continue as guest",
+      "short_name": "Guest",
+      "url": "./bionuclei-app.html?access=guest",
+      "icons": [
+        {
+          "src": "assets/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    }
+  ],
+  "prefer_related_applications": false
+}

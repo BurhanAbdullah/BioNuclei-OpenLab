@@ -2,7 +2,7 @@
   "name": "io.github.burhanabdullah/biomcp",
   "title": "BioMCP",
   "description": "MCP interoperability layer for validated biomedical and bioimaging scientific tools.",
-  "repository": "https://github.com/BurhanAbdullah/BioNuclei-DomainRobust",
+  "repository": "https://github.com/BurhanAbdullah/BioNuclei-OpenLab",
   "package": {
     "python": "bionuclei-domainrobust",
     "command": "biomcp"

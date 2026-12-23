@@ -1,0 +1,290 @@
+{
+ "data": "BBBC038 fluorescence subset (CC0), the 45 validation images of E11",
+ "score": "Dice of nucleus pixels, painted pixels left out",
+ "images": 45,
+ "median": {
+  "painted_percent": 0.59,
+  "taught": 0.923,
+  "classical": 0.901
+ },
+ "lowest_tenth": {
+  "taught": 0.85,
+  "classical": 0.698
+ },
+ "taught_is_higher_on": 35,
+ "limits": [
+  "Strokes are drawn from expert outlines by a program, not by a person."
+ ],
+ "rows": [
+  {
+   "image": "00071198d059ba7f5914a526d124d28e6d010c92466da21d4a04cd5413362552.tif",
+   "painted_percent": 0.63,
+   "taught": 0.8687619047619047,
+   "classical": 0.7963021995537137
+  },
+  {
+   "image": "05040e2e959c3f5632558fc9683fec88f0010026c555b499066346f67fdd0e13.tif",
+   "painted_percent": 0.7,
+   "taught": 0.9308619091751622,
+   "classical": 0.930833744449926
+  },
+  {
+   "image": "0c6507d493bf79b2ba248c5cca3d14df8b67328b89efa5f4a32f97a06a88c92c.tif",
+   "painted_percent": 0.63,
+   "taught": 0.9502380730090562,
+   "classical": 0.9379544810652564
+  },
+  {
+   "image": "12f89395ad5d21491ab9cec137e247652451d283064773507d7dc362243c5b8e.tif",
+   "painted_percent": 0.56,
+   "taught": 0.8814673818999827,
+   "classical": 0.7229111608050417
+  },
+  {
+   "image": "1815cf307859b3e13669041d181aa3b3dbbac1a95aef4c42164b223110c09168.tif",
+   "painted_percent": 0.62,
+   "taught": 0.9228855721393034,
+   "classical": 0.8375599725839616
+  },
+  {
+   "image": "1e8408fbb1619e7a0bcdd0bcd21fae57e7cb1f297d4c79787a9d0f5695d77073.tif",
+   "painted_percent": 0.59,
+   "taught": 0.9114906832298136,
+   "classical": 0.9149797570850202
+  },
+  {
+   "image": "237802ac5005f9cf782367156c46c383efd9e05088e5768ca883cbbe24abadb1.tif",
+   "painted_percent": 0.55,
+   "taught": 0.9477088948787062,
+   "classical": 0.9604130808950087
+  },
+  {
+   "image": "29ea4f6eb4545f43868a9b40a60000426bf8dfd9d062546656a37bd2a2aaf9ec.tif",
+   "painted_percent": 0.14,
+   "taught": 0.8709274182824012,
+   "classical": 0.6586681901859963
+  },
+  {
+   "image": "2dd9d8c797fc695665326fc8fd0eb5cd292139fa478ccb5acb7fb352f7030063.tif",
+   "painted_percent": 0.6,
+   "taught": 0.8893203883495145,
+   "classical": 0.7899882675009777
+  },
+  {
+   "image": "319b6cb8b0d24b38db5e3c6fbb13b062e2766d9af5ff9bccb8f439ac0d870e52.tif",
+   "painted_percent": 0.59,
+   "taught": 0.8274041771861372,
+   "classical": 0.696
+  },
+  {
+   "image": "3852c7e45bd885b9537e276861ab50b99bb42f0f8e717d2f88174c62862ca3ff.tif",
+   "painted_percent": 0.56,
+   "taught": 0.8506447831184056,
+   "classical": 0.5938771898778977
+  },
+  {
+   "image": "3ca8181367fc1258a418f7bf5044533c83e02a59c1a96def043295c429c297a8.tif",
+   "painted_percent": 0.36,
+   "taught": 0.9621254542205278,
+   "classical": 0.9665325622328388
+  },
+  {
+   "image": "449fe932622db3b49366a260ddd20077219f96fb2dc0f912ad4f60b087876f3b.tif",
+   "painted_percent": 0.63,
+   "taught": 0.9305713039686001,
+   "classical": 0.8868623539469934
+  },
+  {
+   "image": "4b274461c6d001a7a9aeaf5952b40ac4934d1be96b9c176edfd628a8f77e6df2.tif",
+   "painted_percent": 0.62,
+   "taught": 0.8981906562246826,
+   "classical": 0.8583790020190366
+  },
+  {
+   "image": "514ccfc78cb55988a238d3ac9dc83460aa88382c95d56bcc0559962d9fe481ef.tif",
+   "painted_percent": 0.34,
+   "taught": 0.9658898496775111,
+   "classical": 0.9701851373928635
+  },
+  {
+   "image": "56d0da5b663ddd49955478c00ca03118c367ff7dd6a646b8c875b0acb207d1c5.tif",
+   "painted_percent": 0.37,
+   "taught": 0.9518515243016513,
+   "classical": 0.9562998143902173
+  },
+  {
+   "image": "5b12df18e4ae4df5af06052584cf0e6bef58ee2a220653890636eef88a944e14.tif",
+   "painted_percent": 0.63,
+   "taught": 0.9317154413514157,
+   "classical": 0.9257766184491345
+  },
+  {
+   "image": "60cb718759bff13f81c4055a7679e81326f78b6a193a2d856546097c949b20ff.tif",
+   "painted_percent": 0.67,
+   "taught": 0.9245830311820159,
+   "classical": 0.9234046494396592
+  },
+  {
+   "image": "64eeef16fdc4e26523d27bfa71a1d38d2cb2e4fa116c0d0ea56b1322f806f0b9.tif",
+   "painted_percent": 0.57,
+   "taught": 0.9244456073788186,
+   "classical": 0.7572444376481382
+  },
+  {
+   "image": "6b72b61b80060a9e79a4747f9c5d5af135af9db466681c2d1086f784c7130699.tif",
+   "painted_percent": 0.12,
+   "taught": 0.9346113422568121,
+   "classical": 0.9352054398010847
+  },
+  {
+   "image": "724b6b7044522f6d5ea35b55f8fa71d0a45a28687be2b7cac3149943ab816eec.tif",
+   "painted_percent": 0.14,
+   "taught": 0.849554192844513,
+   "classical": 0.46265060240963857
+  },
+  {
+   "image": "7978812d0e2e034ee1f9c141f019705582fcaa290e4a01c6c75a62753285cb23.tif",
+   "painted_percent": 0.36,
+   "taught": 0.9797390192720519,
+   "classical": 0.9533048216356405
+  },
+  {
+   "image": "7f4d7b549d0f1a110191e2aded872943d85892bc30667f19fe9de97a5370b08e.tif",
+   "painted_percent": 0.61,
+   "taught": 0.9362023405058513,
+   "classical": 0.9111969111969112
+  },
+  {
+   "image": "88d5a03f8ecd459f076a06e0d5035149193bfdd727c30905de19054dcb9018ae.tif",
+   "painted_percent": 0.6,
+   "taught": 0.9308419733394098,
+   "classical": 0.8831944271675581
+  },
+  {
+   "image": "8efed2e62c919e6d70a2ab548b1a33014877fe8a23f177ef25a9dee25ffe8842.tif",
+   "painted_percent": 0.12,
+   "taught": 0.8142156825020587,
+   "classical": 0.826660263303509
+  },
+  {
+   "image": "9620c33d8ef2772dbc5bd152429f507bd7fafb27e12109003292b671e556b089.tif",
+   "painted_percent": 0.13,
+   "taught": 0.8859801161968414,
+   "classical": 0.8814198124953729
+  },
+  {
+   "image": "9c95eae11da041189e84cda20bdfb75716a6594684de4b6ce12a9aaadbb874c9.tif",
+   "painted_percent": 0.55,
+   "taught": 0.8346930012881065,
+   "classical": 0.700199203187251
+  },
+  {
+   "image": "a101a00fea63f0c43abe5323f4f890bec881eb0caa3bc8498991ff5fd207ed91.tif",
+   "painted_percent": 0.55,
+   "taught": 0.8777703156480859,
+   "classical": 0.7745379876796714
+  },
+  {
+   "image": "a6593632dcbbe4c9e9429a9cec573d26fd8c91a47d554d315f25e7c2e0280ee3.tif",
+   "painted_percent": 0.64,
+   "taught": 0.8961161982949163,
+   "classical": 0.9023689877961235
+  },
+  {
+   "image": "aaa52100fafaa50877e777229cdf6cde7c422f145ff6719449b80631d9a3b0f6.tif",
+   "painted_percent": 0.13,
+   "taught": 0.9290475854699696,
+   "classical": 0.9473976618556214
+  },
+  {
+   "image": "b1a239838c7dbb34ffea851ad537899f24da62f4e3f3fd6d835ff7b922f27313.tif",
+   "painted_percent": 0.32,
+   "taught": 0.9509834254143646,
+   "classical": 0.9474911097632045
+  },
+  {
+   "image": "b67a6e5da8b1cfa5319d94a7d3f8b706725753346c37a4636bf7382e98b3c5df.tif",
+   "painted_percent": 0.62,
+   "taught": 0.9213597158802638,
+   "classical": 0.9005376344086021
+  },
+  {
+   "image": "bbce7ebc40323a0eff6574d0c3842f50f907f55fbfb46c777f0ed9a49e98ff9b.tif",
+   "painted_percent": 0.34,
+   "taught": 0.9737047745565367,
+   "classical": 0.9694763151162105
+  },
+  {
+   "image": "c04fa1a74a980d790ba6f3e595fd9851f14370bb71c7cbb7846c33ca9d72687f.tif",
+   "painted_percent": 0.66,
+   "taught": 0.9226106284097797,
+   "classical": 0.8532349777163055
+  },
+  {
+   "image": "c6216cdc42f61bc345434986db42e2ef9b9741aee3210b7a808e952e319d2305.tif",
+   "painted_percent": 0.57,
+   "taught": 0.8521964942653105,
+   "classical": 0.8296795952782462
+  },
+  {
+   "image": "ce88df7356d9d4a8d5944a93768f4c4b593de2d35616f7448c2b37b9fd60dd1f.tif",
+   "painted_percent": 0.56,
+   "taught": 0.8819837431834551,
+   "classical": 0.7046536224219989
+  },
+  {
+   "image": "d2ce593bddf9998ce3b76328c0151d0ba4b644c293aca7f6254e521c448b305f.tif",
+   "painted_percent": 0.59,
+   "taught": 0.9107692307692308,
+   "classical": 0.9100067159167227
+  },
+  {
+   "image": "d7db360fabfce9828559a21f6bffff589ae868e0dc6101d7c1212de34a25e3cb.tif",
+   "painted_percent": 0.37,
+   "taught": 0.96234879436033,
+   "classical": 0.9478186719480662
+  },
+  {
+   "image": "dae976f161fe42dc58dee87d4bf2eb9f65736597cab0114138641b2a39a5c42b.tif",
+   "painted_percent": 0.65,
+   "taught": 0.9071391884951207,
+   "classical": 0.7309537895221192
+  },
+  {
+   "image": "df9a4212ecb67bb4e58eba62f293b91f9d6f1dde73e38fa891c75661d419fc97.tif",
+   "painted_percent": 0.6,
+   "taught": 0.947497346288887,
+   "classical": 0.9397310310476507
+  },
+  {
+   "image": "e5a6c5e01e6a4ef676a2d975374e995dd55792ea317a8e110bebc37da83a4ce8.tif",
+   "painted_percent": 0.12,
+   "taught": 0.9357889497262319,
+   "classical": 0.9095959842097568
+  },
+  {
+   "image": "ed4b8e0d756836be7acb2e2b7799c473b52424e3092a71d3c6d23558e500dc4c.tif",
+   "painted_percent": 0.59,
+   "taught": 0.919543163402029,
+   "classical": 0.8529062870699882
+  },
+  {
+   "image": "f43169e3d8b4f71e687945b9e72cbfdfe2e40e68842568e6a30c60d64c1378b6.tif",
+   "painted_percent": 0.62,
+   "taught": 0.9324427480916031,
+   "classical": 0.9108199492814878
+  },
+  {
+   "image": "f7eaaf420b5204c4a42577428b7cd897a53ef07b759ccbba3ed30a3548ca5605.tif",
+   "painted_percent": 0.65,
+   "taught": 0.9040760036775973,
+   "classical": 0.9421579532814238
+  },
+  {
+   "image": "fc5452f612a0f972fe55cc677055ede662af6723b5c1615ad539b8a4bd279bdb.tif",
+   "painted_percent": 0.7,
+   "taught": 0.8346509671993272,
+   "classical": 0.6667101572183444
+  }
+ ]
+}

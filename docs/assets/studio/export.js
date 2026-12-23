@@ -2,7 +2,7 @@
 // metadata, calibration), CSV tables and JSON provenance. Exports are new files.
 // The source file is never written.
 
-import { provenance } from './history.js?v=1a1417be41';
+import { provenance } from './history.js?v=a03a6fac09';
 
 const TYPE = { BYTE: 1, ASCII: 2, SHORT: 3, LONG: 4, RATIONAL: 5 };
 const SIZE = { 1: 1, 2: 1, 3: 2, 4: 4, 5: 8 };
@@ -113,7 +113,7 @@ function csvCell(v) {
   if (v == null) return '';
   if (typeof v === 'number') return Number.isFinite(v) ? String(Math.round(v * 1e6) / 1e6) : '';
   const s = String(v);
-  return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+  return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 }
 
 export function toCsv(rows, columns = null) {

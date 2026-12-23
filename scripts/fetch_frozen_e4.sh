@@ -14,7 +14,7 @@
 set -euo pipefail
 
 out="${1:?usage: fetch_frozen_e4.sh OUTPUT_DIR}"
-repo="${GITHUB_REPOSITORY:-BurhanAbdullah/BioNuclei-DomainRobust}"
+repo="${GITHUB_REPOSITORY:-BurhanAbdullah/BioNuclei-OpenLab}"
 tag="evidence-package-40061151659"
 package="BioNuclei-evidence-package-40061151659.tar.gz"
 package_sha256="aef466d4d1a9c76d5378b519243641e7d160a5506aa94073fe760d130651a0f9"

@@ -1,6 +1,6 @@
 /* BioNuclei Image Studio. Builds on workstation.css (Lab shell and tokens). */
 body.studio .ws-shell{grid-template-columns:232px minmax(0,1fr)}
-body.studio .ws-main{max-width:1180px}
+body.studio .ws-main{max-width:1840px}
 body.studio .ws-card{margin-bottom:16px}
 body.studio h1{font-family:var(--serif);font-size:1.7rem;margin:0 0 6px}
 body.studio h2{font-size:1.08rem;margin:0 0 10px}
@@ -24,7 +24,7 @@ body.studio h3{font-size:.95rem;margin:14px 0 6px}
 .st-viewer-head h2{margin:0}
 .st-viewer-tools{display:flex;gap:8px}
 .st-canvas-wrap{position:relative;background:#05070a;border-radius:12px;overflow:auto;max-height:72vh;display:flex;justify-content:safe center;align-items:flex-start}
-.st-canvas-wrap canvas{display:block;image-rendering:pixelated;flex:none}
+.st-canvas-wrap canvas{display:block;image-rendering:pixelated;flex:none;max-width:none}
 .st-zoom{min-width:3.2em;text-align:center;font-variant-numeric:tabular-nums}
 #overlayCanvas{position:absolute;pointer-events:none}
 .st-canvas-wrap.is-cropping{cursor:crosshair}
@@ -108,7 +108,7 @@ body.studio h3{font-size:.95rem;margin:14px 0 6px}
 .st-status-line{display:flex;align-items:center;gap:8px;margin:-4px 0 6px}
 .st-meaning{margin:0 0 14px;font-size:.88rem}
 .st-meaning summary{cursor:pointer;font-weight:650;color:var(--wine)}
-.st-meaning p{margin:8px 0 0;max-width:72ch;color:var(--grey)}
+.st-meaning p{margin:8px 0 0;max-width:none;color:var(--grey)}
 /* Guided tour */
 .st-tour{position:fixed;right:24px;bottom:24px;z-index:60;width:min(380px,calc(100vw - 32px));padding:18px 20px;background:var(--surface-elevated,#fff);color:var(--ink);border:1px solid var(--border-subtle);border-radius:14px;box-shadow:0 18px 50px rgba(0,0,0,.22)}
 .st-tour h2{font-size:1.1rem;margin:2px 0 6px}
@@ -131,3 +131,71 @@ body.studio h3{font-size:.95rem;margin:14px 0 6px}
 .st-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}
 .st-tab{border:1px solid var(--border-subtle);background:var(--surface-elevated);color:var(--text-primary);border-radius:999px;padding:5px 12px;font:inherit;font-size:.82rem;font-weight:600;cursor:pointer}
 .st-tab[aria-selected=true]{border-color:var(--accent);color:var(--accent)}
+
+/* Workstation shell: top-bar actions, bottom status bar, tool rail links. */
+.st-bar-doc{min-width:0;flex:1 1 auto;display:flex;align-items:center}
+.st-bar-name{min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.86rem;font-weight:600;color:var(--grey);font-variant-numeric:tabular-nums}
+body.has-image .st-bar-name{color:var(--ink)}
+.st-bar-actions{display:flex;gap:6px;flex:none}
+body.studio .ws-bar{gap:16px}
+body.studio .ws-bar-end{margin-left:0}
+.ws-steps li{padding:0}
+.ws-steps li>a{display:flex;gap:12px;align-items:flex-start;padding:10px;border-radius:10px;color:inherit;text-decoration:none;width:100%}
+.ws-steps li>a>span{flex:none;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;border:1.5px solid currentColor;font-size:.75rem;font-weight:700;font-variant-numeric:tabular-nums}
+.ws-steps li>a:hover{background:var(--soft);color:var(--ink)}
+.ws-steps li>a:focus-visible{outline:2px solid var(--wine);outline-offset:1px}
+.ws-steps li.is-current>a{background:var(--wine-pale);color:var(--wine)}
+.ws-steps li.is-current>a>span{background:var(--wine);border-color:var(--wine);color:#fff}
+.st-statusbar{position:fixed;left:0;right:0;bottom:0;z-index:25;display:flex;align-items:center;gap:12px;min-height:40px;padding:6px 20px;background:#fff;border-top:1px solid var(--border-subtle);font-size:.84rem}
+.st-statusbar .st-msg{margin:0;flex:1 1 auto;min-width:0;padding:4px 10px}
+.st-status-idle{flex:1 1 auto;color:var(--grey)}
+.st-status-link{flex:none;color:var(--grey);font-weight:600;white-space:nowrap}
+.st-status-link:hover{color:var(--wine)}
+body.studio{padding-bottom:48px}
+@keyframes stFlash{from{box-shadow:0 0 0 3px var(--wine)}to{box-shadow:0 0 0 3px transparent}}
+.ws-card.st-flash{animation:stFlash 1.2s ease-out 1}
+@media (prefers-reduced-motion: reduce){.ws-card.st-flash{animation:none;box-shadow:0 0 0 3px var(--wine)}}
+.ws-card{scroll-margin-top:68px}
+
+/* Wide screens: the image stays in view in the centre while the tools scroll beside it. */
+@media (min-width:1200px){
+  body.studio .ws-shell{grid-template-columns:220px minmax(0,1fr)}
+  body.studio .ws-main{max-width:none;display:grid;grid-template-columns:minmax(0,1fr) minmax(420px,40%);column-gap:20px;align-items:start;padding-top:8px}
+  body.studio #studioWork:not([hidden]),body.studio .st-grid{display:contents}
+  body.studio .ws-main>*,body.studio #studioWork>*,body.studio .st-grid>*{grid-column:2}
+  body.studio:not(.has-image) #openCard{grid-column:1 / -1;max-width:920px;justify-self:center;width:100%}
+  body.studio #viewerCard{grid-column:1;grid-row:1 / span 60;position:sticky;top:64px;align-self:start;margin-top:16px}
+  body.studio #viewerCard .st-canvas-wrap{max-height:calc(100vh - 230px)}
+  body.studio.has-image #openCard{padding:16px}
+  body.studio.has-image #openCard .ws-muted,body.studio.has-image #openCard .ws-sample:first-of-type{display:none}
+  body.studio.has-image #openCard .st-drop{padding:14px}
+}
+body.studio .ws-nav a,body.studio .ws-bar-end>*,.st-bar-actions>*{white-space:nowrap}
+body.studio .ws-rail{max-height:calc(100vh - 56px - 48px)}
+@media (min-width:1200px) and (max-width:1500px){
+  body.studio .ws-nav a:not([aria-current]){display:none}
+  body.studio .st-local{font-size:0;padding:8px;gap:0}
+  body.studio .st-local i{margin:0}
+}
+@media (min-width:1200px){body.studio .ws-main .st-ops{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:900px){
+  .st-bar-actions{display:none}
+  .st-bar-doc{display:none}
+}
+@media (max-width:640px){
+  body.studio .st-local{font-size:0;padding:8px;gap:0}
+  body.studio .ws-bar{gap:8px;padding:0 12px}
+  .st-statusbar{padding:4px 10px;min-height:36px}
+  .st-statusbar .st-msg{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .st-status-link{display:none}
+}
+
+@media (max-width:1199px){body.studio .st-local{font-size:0;padding:8px;gap:0}body.studio .st-local i{margin:0}}
+/* 3-D panel: conversions when an image is not yet a Z-stack */
+.v3-conv{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:8px 0}
+.v3-split{display:inline-flex;flex-wrap:wrap;gap:8px;align-items:center}
+.v3-split input{width:5.5em;margin-left:6px}
+.v3-convmsg{min-height:1.2em;margin:4px 0 0}
+
+[data-install-app][hidden],[data-install-row][hidden]{display:none!important}
+body.studio.has-image [data-install-row]{display:none}

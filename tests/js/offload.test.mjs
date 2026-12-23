@@ -22,7 +22,19 @@ test('Node has no Worker, so tasks run inline', () => {
 });
 
 test('every task in the table is reachable through runTask', () => {
-  assert.deepEqual(Object.keys(TASKS).sort(), ['detect', 'detect3d', 'segment3d', 'segmentClassical', 'subtractBackground']);
+  assert.deepEqual(Object.keys(TASKS).sort(), ['align', 'cellTerritories', 'chromatin', 'classifyPixels', 'detect', 'detect3d', 'localiseFrames', 'segment3d', 'segmentClassical', 'segmentSmall', 'segmentWith', 'subtractBackground']);
+});
+
+test('the segmentation-method, territory and chromatin tasks equal the direct calls', async () => {
+  const { segmentWith, cellTerritories } = await import('../../docs/assets/studio/segment-methods.js');
+  const { analyseChromatin } = await import('../../docs/assets/studio/chromatin.js');
+  const plane = blobs(), opts = { threshold: 'li', split: 'gradient', minArea: 20 };
+  const a = await runTask('segmentWith', [plane, 96, 96, opts]), b = segmentWith(plane, 96, 96, opts);
+  assert.ok(a.count > 0); assert.deepEqual(Array.from(a.labels), Array.from(b.labels));
+  const t1 = await runTask('cellTerritories', [a.labels, 96, 96, { method: 'voronoi', maxDistance: 20 }]), t2 = cellTerritories(a.labels, 96, 96, { method: 'voronoi', maxDistance: 20 });
+  assert.deepEqual(Array.from(t1.labels), Array.from(t2.labels));
+  const c1 = await runTask('chromatin', [plane, a.labels, 96, 96, {}]), c2 = analyseChromatin(plane, a.labels, 96, 96, {});
+  assert.deepEqual(c1.nuclei.map(n => n.domain_count), c2.nuclei.map(n => n.domain_count));
 });
 
 test('inline background subtraction equals the direct call, pixel for pixel', async () => {

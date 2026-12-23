@@ -1,10 +1,10 @@
 // 3-D view, animation and recording panel for Image Studio.
 
-import { VolumeRenderer, RENDER_MODES } from './viewer3d.js?v=a0b219a283';
-import { downsampleFactors, channelTexture, boxExtent, orthoSlice, defaultCamera, cameraMatrices, lerpCamera, niceLength, VOLUME_LIMITS } from './volume.js?v=eda2576cd7';
+import { VolumeRenderer, RENDER_MODES } from './viewer3d.js?v=723e263f72';
+import { downsampleFactors, channelTexture, boxExtent, orthoSlice, defaultCamera, cameraMatrices, lerpCamera, niceLength, VOLUME_LIMITS } from './volume.js?v=7b6f2785dd';
 import { hexToRgb, mapValue } from './display.js?v=62d025bec9';
 import { encodeGif } from './gif.js?v=73ec4b2162';
-import { SOFTWARE } from './stack.js?v=8ccf33ec96';
+import { SOFTWARE, plural } from './stack.js?v=80ede77285';
 
 const html = String.raw;
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -160,7 +160,7 @@ export function mount(studio, root) {
       st.built = { stack: s, channels: visible, factors, dims, ext, ms: performance.now() - t0, windows: visible.map(c => ({ ...studio.display[c] })) };
       st.channels = visible.map(c => ({ c, name: s.channels[c].name || `Channel ${c + 1}`, visible: true, color: studio.display[c]?.color || '#ffffff', gain: 1, opacity: 1 }));
       const down = factors.some(f => f > 1);
-      q('#v3Info').textContent = `${s.width} x ${s.height} x ${s.sizeZ} voxels, ${visible.length} channel(s)${s.sizeT > 1 ? `, time point ${st.t + 1}` : ''}. ${down ? `Shown downsampled to ${dims.join(' x ')} (factors ${factors.join(', ')}) to fit the graphics card. Slices below use the full data.` : 'Shown at full resolution.'}${ext.zAssumed ? ' The file has no Z step, so voxels are drawn as cubes.' : ''}`;
+      q('#v3Info').textContent = `${s.width} × ${s.height} × ${s.sizeZ} voxels, ${plural(visible.length, 'channel')}${s.sizeT > 1 ? `, time point ${st.t + 1}` : ''}. ${down ? `Shown downsampled to ${dims.join(' x ')} (factors ${factors.join(', ')}) to fit the graphics card. Slices below use the full data.` : 'Shown at full resolution.'}${ext.zAssumed ? ' The file has no Z step, so voxels are drawn as cubes.' : ''}`;
       q('#v3Main').hidden = false; buildChannels(); buildCrop(); syncOrthoRanges(); fitCanvas(); updateLabel(); st.dirty = true; drawOrtho();
       q('#v3TRow').hidden = s.sizeT < 2; q('#anTime').hidden = s.sizeT < 2; q('#v3T').max = s.sizeT - 1; q('#v3T').value = st.t; q('#v3TOut').textContent = `${st.t + 1} of ${s.sizeT}`;
       studio.message(`3-D view ready in ${st.built.ms.toFixed(0)} ms.`);
@@ -368,7 +368,7 @@ export function mount(studio, root) {
   q('#anTime').addEventListener('click', () => startAnim({ kind: 'time', fps: 2 }));
   q('#anKey').addEventListener('click', () => {
     st.keyframes.push(snapshot());
-    q('#anKeyInfo').textContent = `${st.keyframes.length} keyframe(s). ${st.keyframes.length < 2 ? 'Add at least two to play.' : 'Play moves smoothly between them.'}`;
+    q('#anKeyInfo').textContent = `${plural(st.keyframes.length, 'keyframe')}. ${st.keyframes.length < 2 ? 'Add at least two to play.' : 'Play moves smoothly between them.'}`;
     q('#anPlayKeys').disabled = st.keyframes.length < 2; q('#anClearKeys').disabled = false;
   });
   q('#anClearKeys').addEventListener('click', () => { st.keyframes = []; q('#anPlayKeys').disabled = true; q('#anClearKeys').disabled = true; q('#anKeyInfo').textContent = 'Keyframes cleared.'; });
@@ -488,12 +488,43 @@ export function mount(studio, root) {
   window.addEventListener('resize', () => { if (st.built) fitCanvas(); });
   modeHelp();
 
+  // When the image cannot be shown in 3-D as read, offer the conversions that would make it 3-D or 4-D.
+  function renderNeed(s) {
+    const box = q('#v3Need');
+    const n = s.planes.length, C = s.sizeC;
+    const perC = n / C;
+    const parts = [`<p>The 3-D view needs a Z-stack. This image is read as ${s.sizeZ} Z plane, ${s.sizeT} time point${s.sizeT === 1 ? '' : 's'} and ${C} channel${C === 1 ? '' : 's'}.</p>`];
+    const opts = [];
+    if (s.sizeT > 1) opts.push(`<button class="ws-btn small" type="button" data-v3conv="t2z">Use the ${s.sizeT} time points as Z planes (3-D)</button>`);
+    if (s.sizeT === 1 && C > 1) opts.push(`<button class="ws-btn small" type="button" data-v3conv="c2z">Use the ${C} channels as Z planes (3-D)</button>`);
+    if (perC >= 4) opts.push(`<span class="v3-split"><label>Z planes per time point <input id="v3Zper" type="number" min="2" max="${perC}" step="1" value="${Math.max(2, Math.round(Math.sqrt(perC)))}"></label> <button class="ws-btn small" type="button" data-v3conv="zt">Split into Z and time (4-D)</button></span>`);
+    if (opts.length) parts.push(`<p>Convert it here. Each change is recorded and can be undone.</p><div class="v3-conv">${opts.join('')}</div><p class="v3-convmsg" role="status"></p>`);
+    else parts.push('<p>A single 2-D plane has no depth to show. Open a Z-stack (TIFF or OME-TIFF with several planes) to view it in 3-D.</p>');
+    box.innerHTML = parts.join('');
+    box.querySelectorAll('[data-v3conv]').forEach(b => b.addEventListener('click', () => convert(b.dataset.v3conv)));
+  }
+
+  async function convert(kind) {
+    const s = studio.stack; if (!s) return;
+    const n = s.planes.length, C = s.sizeC, say = t => { const m = q('.v3-convmsg'); if (m) m.textContent = t; };
+    const { reinterpretPages } = await import('./ops.js?v=278433bc63');
+    let sizes;
+    if (kind === 't2z') sizes = { sizeC: C, sizeZ: s.sizeT * s.sizeZ, sizeT: 1 };
+    else if (kind === 'c2z') sizes = { sizeC: 1, sizeZ: C * s.sizeZ, sizeT: 1 };
+    else {
+      const z = Math.round(+q('#v3Zper').value), per = n / C;
+      if (!(z >= 2) || per % z) { say(`${per} planes per channel do not split evenly into ${z || '?'} Z planes. Choose a number that divides ${per}.`); return; }
+      sizes = { sizeC: C, sizeZ: z, sizeT: per / z };
+    }
+    await studio.apply('Converting axes…', () => reinterpretPages(s, { ...sizes, order: 'CZT' }));
+  }
+
   let last = null;
   studio.onChange(s => {
     q('#v3Empty').hidden = !!s;
     const ok = s && s.sizeZ > 1;
     q('#v3Need').hidden = !s || ok;
-    q('#v3Need').textContent = s ? `The 3-D view needs a Z-stack. This image has ${s.sizeZ} Z plane, so it can only be shown in 2-D. If the planes were read as time points or channels, fix that under Inspect.` : '';
+    if (s && !ok) renderNeed(s);
     q('#v3Body').hidden = !ok;
     if (s !== last) {
       if (st.built && st.built.stack !== s) { stopAnim(); if (st.rec) stopRecording(); st.built = null; q('#v3Main').hidden = true; q('#v3Info').textContent = 'The image changed. Build the 3-D view again to show it.'; }

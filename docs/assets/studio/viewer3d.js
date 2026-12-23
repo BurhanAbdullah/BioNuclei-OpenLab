@@ -9,7 +9,7 @@
 // Texture x follows image x, texture y is flipped so image rows run down the screen,
 // texture z is the Z plane index.
 
-import { cameraMatrices } from './volume.js?v=eda2576cd7';
+import { cameraMatrices } from './volume.js?v=7b6f2785dd';
 
 const VERT = `#version 300 es
 in vec2 pos; out vec2 ndc;

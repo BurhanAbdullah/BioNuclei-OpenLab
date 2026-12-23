@@ -114,4 +114,4 @@ No stage is considered complete merely because a demo works. Each stage should s
 
 ## Identity
 
-The repository remains named **BioNuclei-DomainRobust** during this transition. A broader BioMCP identity should only be adopted when the implementation, deployment and validation are substantive enough to justify it.
+The repository was renamed from **BioNuclei-DomainRobust** to **BioNuclei-OpenLab** in December 2026. GitHub redirects the old repository links. The website moved to `burhanabdullah.github.io/BioNuclei-OpenLab/`, and the old website address no longer works. A broader BioMCP identity should only be adopted when the implementation, deployment and validation are substantive enough to justify it.

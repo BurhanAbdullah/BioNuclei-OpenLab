@@ -49,3 +49,71 @@ Generate it with `scripts/make_signing_key.py`, set `BIONUCLEI_SIGNING_KEY` on R
 ## D10. First PyPI release
 
 The package is ready to publish as `bionuclei` (the name is free on PyPI and TestPyPI as of 9 December 2026). Publishing is public and permanent for that version number. Steps are in `docs/RELEASING.md`: add the trusted publisher on PyPI, create the `pypi` environment on GitHub, then push tag `v0.1.0`. Recommendation: do it, with yourself as required reviewer on the `pypi` environment. Nothing is published until you do.
+
+## D11. GPU analysis mode
+
+The December 2026 directive asks for local and remote GPU analysis (Cellpose, StarDist, CellSAM, micro-SAM, large 3-D, fine-tuning). Rule 6 says CPU only and asks for your approval before anything that costs money. Options: (a) stay CPU only, and add Cellpose and StarDist as optional CPU extras for local installs (`pip install bionuclei[cellpose]`), with no hosted GPU, (b) also document a "bring your own GPU" local mode that users run on their own machines, at no cost to the project, (c) rent a hosted GPU service, which costs money every month and changes the privacy terms. Recommendation: (a) now, (b) later if users ask. (c) needs a budget, a privacy review and an update to rule 6.
+
+## D12. Language model for the analysis assistant
+
+The directive asks for a natural-language assistant that plans and runs analyses. The planning can be done with fixed rules in the browser (no data leaves the page), or with a hosted language model (the request text, never the image, is sent to a provider, with consent). Options: (a) rule-based planner only, (b) hosted model with per-use consent and a stated provider, (c) both, with (a) as the default. Recommendation: (c), but build (a) first. Choosing a provider involves cost and a data-processing agreement, so it is yours to decide.
+
+Update (16 Dec 2026): (a) is built in the local runtime, plus an optional local model through Ollama on the user's own computer (no cost to the project, nothing leaves the computer). A hosted provider, option (b), is still open.
+
+## D13. Capacity for very large simultaneous use (asked: 100,000 people at once)
+
+What scales today at no cost:
+- Image Studio runs in each visitor's browser. More users add no server load.
+- The website is static files. Pages are cached by GitHub's CDN. GitHub Pages has a soft limit of 100 GB of traffic per month. 100,000 first visits at about 1.5 MB each is about 150 GB.
+
+What does not scale: the Lab server. It runs on one Render starter instance with 2 analyses at a time (`BIONUCLEI_MAX_CONCURRENT_JOBS=2`). Extra jobs queue, and past the queue limit the server answers HTTP 429 with Retry-After. It degrades safely but serves a few analyses per minute, not thousands.
+
+Options:
+1. Keep the Lab as a limited demo and send heavy use to Studio and the local package (`bionuclei predict`). Cost: none. Recommended now.
+2. Move the static site to a host without a bandwidth cap (for example Cloudflare Pages free tier). Cost: none, needs a maintainer account and a DNS or URL decision.
+3. Scale the Lab horizontally: several CPU instances behind a shared job queue and shared storage, with autoscaling. Cost: recurring hosting fees that grow with use. Needs a budget before any work.
+
+Recommendation: 1 and 2 now. Decide 3 only with a budget and real usage numbers.
+
+Decision (maintainer, 2026-12-14): no budget. Option 1 applies: the Lab stays a limited demo, and the site points heavy use to Image Studio and the local package. Option 2 is still open and needs the maintainer's account.
+
+Update (15 Dec 2026): installable app and load test.
+- BioNuclei installs as an app from the browser (Chrome, Edge, Android, iPhone, Mac Safari). Image Studio then runs offline on each device. Each install downloads about 2 MB once, so app users add no server load.
+- A local copy of the Lab server with production limits answered 1000 simultaneous users and 1000 simultaneous uploads with no failures (see `COMPUTE_BUDGET.md`). It runs 2 analyses at a time and queues 8. Everyone else gets a clear "busy, try again in a minute".
+- For a million app installs, GitHub Pages traffic becomes the limit: about 2 TB in total over time, against a soft cap of 100 GB a month. Option 2 above (a host without a bandwidth cap) covers this at no cost.
+- App store listings (Apple App Store, Google Play) cost money (Apple 99 USD a year, Google 25 USD once) and were not set up.
+
+## D14. Keeping code and methods secret
+
+Request (15 Dec 2026): make the app and site reverse-engineering proof, so that only the repository owner knows how it works.
+
+Facts:
+- The repository is public. Anyone can read the code, tests, documents and history.
+- Code that runs in a visitor's browser (Image Studio, the site) is always downloadable and readable. Minifying or obfuscating it only slows a reader down.
+- Code that runs only on the server (the Lab model, decoding, reports, keys) is not visible to visitors. Only its answers are.
+- Making the repository private does not delete copies made while it was public.
+
+Options:
+1. Stay open source and keep secrets out of the repository (today's setup). Cost: none.
+2. Make the repository private and move the site to a host that serves private repositories for free (for example Cloudflare Pages). The Render server keeps deploying from the private repository. Visitors still receive the browser code. Cost: none, needs the owner's accounts and a URL decision (the GitHub Pages address would stop working).
+3. Option 2 plus moving valuable logic out of the browser into the server, accepting slower or online-only features. Cost: engineering time, and more server load against the no-budget limit (D13).
+4. Keep GitHub Pages with a private repository. Needs a paid GitHub plan. Cost: money, so not done without approval.
+
+Recommendation: decide D7 (IP strategy) first. If methods must stay secret, take option 2 and choose per feature what moves to the server.
+
+## D15. Pillow advisory CVE-2026-137940 (22 December 2026)
+
+Every Pillow release, 13.0.0 included, is listed with no fixed version. The fault is in `ImageMath` integer divide and modulo, which can crash a program given a crafted TIFF. BioNuclei never calls `ImageMath` (searched in `src`, `webapp`, `scripts` and `tests`), so it is not reachable through BioNuclei. The "Known vulnerabilities in Python dependencies" check fails until Pillow publishes a fix.
+
+- **Option A, recommended:** leave the check failing and upgrade as soon as a fixed Pillow is released. Nothing to change.
+- **Option B:** add `--ignore-vuln CVE-2026-137940` to `.github/workflows/security.yml` with a comment and a review date, so the check is green again. This hides the advisory until someone removes the line.
+
+## D16. Cell Tracking Challenge data: permission (22 December 2026)
+
+The Cell Tracking Challenge's conditions of use (celltrackingchallenge.net/datasets) require explicit permission from the organisers for public scientific use outside the challenge, and permission from the organisers and each data provider for commercial use. Cloning the datasets or their annotations is forbidden. On 21 and 22 December, 20 frames of Fluo-N2DL-HeLa (via trackastra) and its markers (via most-ieeta/Cell-tracking-challenge) were used to check Studio's tracking, and the numbers were published. That was done before these conditions were checked. Nothing of the data was copied into this repository.
+
+- **Done now, reversible:** the numbers are withdrawn from the site, the docs and the records. The scripts stay. The test that quoted them now checks that they stay withdrawn.
+- **Option A, recommended:** email the organisers (address on celltrackingchallenge.net), describe BioNuclei and its MIT licence, and ask permission to (1) publish the tracking check and (2) train a tracker (planned E12) on the 2-D training datasets and release its weights. Restore the numbers only with a written yes.
+- **Option B:** do not use challenge data. Build E12 only on data with an open licence that covers training and release.
+- The same question applies to FociRad and to most-ieeta/Cell-tracking-challenge, which state no licence: their use is for measurement only and nothing is copied, but a yes from their authors would make that certain.
+

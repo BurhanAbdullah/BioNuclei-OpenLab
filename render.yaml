@@ -14,7 +14,7 @@ services:
       - key: BIONUCLEI_TRUST_PROXY
         value: "1"
       - key: BIONUCLEI_MAX_UPLOAD_BYTES
-        value: "67108864"
+        value: "26214400"
 
   - type: web
     name: bionuclei-community
@@ -37,8 +37,8 @@ services:
       - key: BIONUCLEI_TRUST_PROXY
         value: "1"
       - key: BIONUCLEI_MAX_UPLOAD_BYTES
-        value: "67108864"
+        value: "26214400"
       - key: BIONUCLEI_RESULT_RETENTION_HOURS
-        value: "24"
+        value: "1"
       - key: BIONUCLEI_RESEARCH_RETENTION_DAYS
         value: "90"

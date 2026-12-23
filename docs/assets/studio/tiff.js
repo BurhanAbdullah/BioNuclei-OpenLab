@@ -3,7 +3,7 @@
 // metadata, and builds a Stack with X, Y, Z, C and T axes. Every assumption the
 // reader has to make is written to stack.notes.
 
-import { makeStack, sha256, StudioError, LIMITS, DEFAULT_COLORS } from './stack.js?v=8ccf33ec96';
+import { makeStack, sha256, StudioError, LIMITS, DEFAULT_COLORS } from './stack.js?v=80ede77285';
 
 const UNIT_ALIASES = { micron: 'µm', microns: 'µm', um: 'µm', 'µm': 'µm', 'μm': 'µm', nm: 'nm', mm: 'mm', cm: 'cm', m: 'm' };
 const TO_MICRON = { 'µm': 1, nm: 1e-3, mm: 1e3, cm: 1e4, m: 1e6 };
@@ -41,7 +41,9 @@ export function parseImageJ(desc) {
   const num = k => (out[k] != null && out[k] !== '' && Number.isFinite(+out[k]) ? +out[k] : null);
   return {
     channels: num('channels') || 1, slices: num('slices') || 1, frames: num('frames') || 1,
-    images: num('images'), unit: normUnit(out.unit), spacing: num('spacing'), raw: out,
+    images: num('images'), unit: normUnit(out.unit), spacing: num('spacing'),
+    // Seconds between time points: finterval, or 1/fps. ImageJ writes either.
+    frameInterval: num('finterval') || (num('fps') ? 1 / num('fps') : null), raw: out,
   };
 }
 
@@ -74,6 +76,8 @@ export function parseOme(desc) {
     x: phys('PhysicalSizeX'), y: phys('PhysicalSizeY'), z: phys('PhysicalSizeZ'),
     unitX: normUnit(attr(desc, 'Pixels', 'PhysicalSizeXUnit') || 'µm'),
     unitZ: normUnit(attr(desc, 'Pixels', 'PhysicalSizeZUnit') || 'µm'),
+    // Seconds between time points (OME TimeIncrement, converted from its unit).
+    timeIncrement: (() => { const v = phys('TimeIncrement'); if (v == null || !(v > 0)) return null; const u = (attr(desc, 'Pixels', 'TimeIncrementUnit') || 's').trim(); const f = { s: 1, ms: 1e-3, 'µs': 1e-6, us: 1e-6, min: 60, h: 3600 }[u]; return f ? v * f : null; })(),
     channelNames, imageCount,
     externalData: /<(?:\w+:)?UUID\b[^>]*FileName="/.test(desc),
   };
@@ -112,6 +116,7 @@ function pageFormat(page) {
   const spp = first(page, 277, 1);
   const fmt = first(page, 339, 1);
   const photometric = first(page, 262, 1);
+  if (!(spp >= 1)) throw new StudioError('The TIFF declares no samples per pixel. The file is corrupt.');
   if (photometric === 3) throw new StudioError('Palette (indexed colour) TIFFs are display images, not measurement data.', 'Export the raw channels from your acquisition software.');
   if (bits === 1) throw new StudioError('1-bit TIFFs hold masks, not fluorescence intensities.');
   if (first(page, 284, 1) === 2 && spp > 1) throw new StudioError('Planar-configuration TIFFs with several samples per pixel are not supported.', 'Re-save the file in Fiji as a standard TIFF.');
@@ -156,7 +161,7 @@ export async function readTiff(buffer, { UTIF, name = 'image.tif' } = {}) {
   // Keep full-resolution image pages; skip thumbnails and reduced-resolution pages (NewSubfileType bit 0).
   const pages = ifds.filter(p => tag(p, 256) && (first(p, 254, 0) & 1) === 0);
   if (!pages.length) throw new StudioError('The TIFF contains no image pages.');
-  if (pages.length < ifds.length) notes.push(`${ifds.length - pages.length} thumbnail or reduced-resolution page(s) were skipped.`);
+  if (pages.length < ifds.length) notes.push(`Skipped ${ifds.length - pages.length} thumbnail or reduced-resolution pages.`);
   // UTIF fills missing bytes instead of failing, so check that every strip or tile lies inside the file.
   for (const p of pages) {
     const offsets = tag(p, 273) || tag(p, 324) || [];
@@ -165,6 +170,27 @@ export async function readTiff(buffer, { UTIF, name = 'image.tif' } = {}) {
       if (offsets[i] + (counts[i] || 0) > bytes) throw new StudioError('The TIFF is incomplete: image data runs past the end of the file. The file may be truncated or corrupt.', 'Copy the original file again and retry.');
     }
   }
+  // Check the declared sizes before decoding, so a corrupt header cannot use up the memory of the tab.
+  let total = 0;
+  for (const p of pages) {
+    const w = first(p, 256, 0), h = first(p, 257, 0), bits = (tag(p, 258) || [1]), perPixel = bits[0] * Math.max(bits.length, first(p, 277, 1)) / 8;
+    if (!(w > 0 && h > 0)) throw new StudioError('The TIFF declares an image without width or height. The file is corrupt.');
+    total += w * h * Math.max(1, first(p, 277, 1)); // every sample becomes a channel plane, so count samples, not pixels
+    if (w * h > LIMITS.maxPlanePixels || total > LIMITS.maxTotalPixels) throw new StudioError(`The TIFF declares ${total.toLocaleString('en')} pixels, above what this browser tab can open.`, 'Open a smaller region or fewer planes. If the image is not that large, the file is corrupt.');
+    const tiled = tag(p, 324), counts = tag(p, 279), rows = Math.min(first(p, 278, h) || h, h);
+    if (tiled) {
+      const tw = first(p, 322, 0), th = first(p, 323, 0);
+      if (!(tw > 0 && th > 0) || tw * th > LIMITS.maxPlanePixels || tiled.length < Math.ceil(w / tw) * Math.ceil(h / th)) throw new StudioError('The TIFF is incomplete: some image tiles are missing. The file may be corrupt.');
+    } else {
+      const strips = tag(p, 273);
+      if (!strips || strips.length < Math.ceil(h / rows)) throw new StudioError('The TIFF is incomplete: some rows are missing. The file may be corrupt.');
+      const need = Math.ceil(w * perPixel) * h;
+      if (first(p, 259, 1) === 1 && (strips.length === 1 ? strips[0] + need > bytes : counts && counts.reduce((a, b) => a + b, 0) < need)) throw new StudioError('The TIFF is incomplete: image data is missing. The file may be truncated or corrupt.', 'Copy the original file again and retry.');
+    }
+  }
+  // Refuse pages that disagree before decoding any of them: a damaged header can declare hundreds of samples per pixel.
+  const shape = p => [first(p, 256, 0), first(p, 257, 0), (tag(p, 258) || [1])[0], first(p, 277, 1)].join();
+  if (pages.some(p => shape(p) !== shape(pages[0]))) throw new StudioError('The pages in this TIFF have different sizes or pixel types.', 'Image Studio needs every page to have the same size and type.');
   for (const p of pages) {
     try { UTIF.decodeImage(buffer, p, ifds); } catch (e) { throw new StudioError('A TIFF page could not be decoded. The file may be corrupt or use unsupported compression.'); }
   }
@@ -202,6 +228,7 @@ export async function readTiff(buffer, { UTIF, name = 'image.tif' } = {}) {
       const at = omeIndexer(ome.order, { C: sizeC, Z: sizeZ, T: sizeT });
       for (let i = 0; i < P; i++) { const { c, z, t } = at(i); planes[(t * sizeZ + z) * sizeC + c] = pageChannels[i][0]; }
       if (ome.x) calibration = { x: ome.x, y: ome.y || ome.x, z: ome.z, unit: ome.unitX || 'µm' };
+      if (ome.timeIncrement) calibration = { ...(calibration || { x: null, y: null, z: null, unit: null }), t: ome.timeIncrement };
       if (ome.channelNames.length === sizeC && ome.channelNames.some(Boolean)) names = ome.channelNames.map((n, i) => ({ name: n || `Channel ${i + 1}`, color: DEFAULT_COLORS[i % DEFAULT_COLORS.length] }));
     }
   } else if (ij && !(keep > 1)) {
@@ -226,7 +253,9 @@ export async function readTiff(buffer, { UTIF, name = 'image.tif' } = {}) {
     if (P > 1) notes.push('The file has no axis metadata. Pages were treated as Z planes. Use Reinterpret pages if they are channels or time points.');
   }
 
-  if (!calibration) {
+  if (!(calibration && calibration.x)) {
+    const keepT = calibration && calibration.t;
+    calibration = null;
     const xres = rational(p0, 282), yres = rational(p0, 283);
     const resUnit = first(p0, 296, 2);
     if (ij && xres) {
@@ -237,11 +266,14 @@ export async function readTiff(buffer, { UTIF, name = 'image.tif' } = {}) {
     } else if (xres && resUnit === 2 && ![72, 96, 150, 300, 600].includes(Math.round(xres))) {
       calibration = { x: 25400 / xres, y: 25400 / (yres || xres), z: null, unit: 'µm' };
     }
-    if (!calibration) notes.push('No pixel size was found in the file. Measurements are in pixels.');
+    if (calibration && keepT) calibration.t = keepT;
+    if (!calibration && keepT) calibration = { x: null, y: null, z: null, unit: null, t: keepT };
+    if (!(calibration && calibration.x)) notes.push('No pixel size was found in the file. Measurements are in pixels.');
   }
+  if (ij && ij.frameInterval > 0 && !(calibration && calibration.t)) calibration = { ...(calibration || { x: null, y: null, z: null, unit: null }), t: ij.frameInterval };
   if (calibration && calibration.unit && calibration.unit !== 'µm' && TO_MICRON[calibration.unit]) {
     const f = TO_MICRON[calibration.unit];
-    calibration = { x: calibration.x * f, y: calibration.y * f, z: calibration.z != null ? calibration.z * f : null, unit: 'µm' };
+    calibration = { ...calibration, x: calibration.x * f, y: calibration.y * f, z: calibration.z != null ? calibration.z * f : null, unit: 'µm' };
   }
 
   let dtype = fmt0.dtype;

@@ -23,7 +23,7 @@ export function mountTour(button, { steps = STEPS, doc = document, openSample = 
   function onKey(e) { if (e.key === 'Escape') close(); }
 
   function show(i) {
-    const visible = el => !!el && el.getClientRects().length > 0;
+    const visible = el => !!el && !el.closest('[hidden]');
     const available = steps.filter(s => visible(doc.querySelector(s.target)));
     const hiddenLater = steps.length - available.length;
     if (!available.length) return;
@@ -31,6 +31,7 @@ export function mountTour(button, { steps = STEPS, doc = document, openSample = 
     const step = available[index];
     const target = doc.querySelector(step.target);
     if (lastTarget) lastTarget.classList.remove('st-tour-target');
+    doc.dispatchEvent(new CustomEvent('studio-show-tool', { detail: step.target.slice(1) }));
     target.classList.add('st-tour-target');
     lastTarget = target;
     target.scrollIntoView({ block: 'start', behavior: 'smooth' });

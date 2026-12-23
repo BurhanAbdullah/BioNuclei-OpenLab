@@ -6,47 +6,116 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>Image Studio | BioNuclei</title>
 <meta name="description" content="Preprocess and quantify fluorescence microscopy images in your browser: channels, projections, background subtraction, foci and puncta counting, nuclear morphology, chromatin domains and 3-D volume rendering with recording, all with full provenance. Images stay on your device.">
-<link rel="icon" href="assets/logo-mark.svg" type="image/svg+xml">
-<link rel="preload" href="assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/site.css?v=e0c4e69e35">
-<link rel="stylesheet" href="assets/workstation.css?v=a9b9efa535">
-<link rel="stylesheet" href="assets/theme.css?v=3636d31a9d">
+<link rel="icon" href="assets/logo-mark.svg" type="image/svg+xml"><link rel="icon" href="assets/favicon-32.png" type="image/png" sizes="32x32"><link rel="apple-touch-icon" href="assets/apple-touch-icon.png"><meta name="theme-color" content="#7b1638"><link rel="manifest" href="manifest.webmanifest"><script src="assets/updates.js?v=2d961f0cd5" defer></script><script src="assets/pwa.js?v=f0d5a7cbb2" defer></script>
+<link rel="preload" href="assets/fonts/red-hat-text-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/site.css?v=ecf9179abe">
+<link rel="stylesheet" href="assets/workstation.css?v=121bde76ef">
+<link rel="stylesheet" href="assets/theme.css?v=cc4579ecf3">
 <script src="assets/theme.js?v=6fa4932db6"></script>
-<link rel="stylesheet" href="assets/studio.css?v=ace1e7632e">
+<link rel="stylesheet" href="assets/studio.css?v=41148ae7d2">
+<link rel="stylesheet" href="assets/studio-pro.css?v=8bc2a37bf8">
 </head>
 <body class="ws studio">
 <a class="ws-skip" href="#studioMain">Skip to workspace</a>
-<header class="ws-bar">
-  <a class="ws-brand" href="index.html"><img src="assets/logo-mark.svg" alt="" width="28" height="28"><span>BioNuclei <b>Studio</b></span></a>
+<svg class="st-sprite" aria-hidden="true" focusable="false">
+  <symbol id="i-open" viewBox="0 0 24 24"><path d="M3.5 6.5h6l2 2h9v10h-17z"/></symbol>
+  <symbol id="i-inspect" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v6M12 7.5v.5"/></symbol>
+  <symbol id="i-channels" viewBox="0 0 24 24"><circle cx="9" cy="10" r="5"/><circle cx="15" cy="10" r="5"/><circle cx="12" cy="15" r="5"/></symbol>
+  <symbol id="i-process" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/><circle cx="9" cy="7" r="1.8"/><circle cx="15" cy="12" r="1.8"/><circle cx="7" cy="17" r="1.8"/></symbol>
+  <symbol id="i-segment" viewBox="0 0 24 24"><ellipse cx="8.5" cy="9" rx="4.5" ry="3.5"/><ellipse cx="15.5" cy="15" rx="4.5" ry="3.5"/></symbol>
+  <symbol id="i-foci" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="9" cy="10" r="1"/><circle cx="14" cy="9" r="1"/><circle cx="13" cy="14.5" r="1"/><circle cx="9.5" cy="15" r="1"/></symbol>
+  <symbol id="i-chromatin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M7.5 10c2-2 4 2 6 0s3-1 3-1M7 14.5c2-1.5 4 1.5 6 0s3.5-.5 3.5-.5"/></symbol>
+  <symbol id="i-organelle" viewBox="0 0 24 24"><path d="M5 14c0-5 4-8 9-8 3 0 5 2 5 4 0 5-5 8-10 8-2.5 0-4-1.5-4-4z"/><path d="M8.5 13c1.5-2 2.5 1 4-1s2.5 1 4-1"/></symbol>
+  <symbol id="i-track" viewBox="0 0 24 24"><circle cx="5" cy="17" r="2"/><circle cx="12" cy="9" r="2"/><circle cx="19" cy="13" r="2"/><path d="M6.4 15.6l4.2-5.2M13.8 9.8l3.4 2.4"/></symbol>
+  <symbol id="i-molecule" viewBox="0 0 24 24"><path d="M4 18l3-4 2 2 3-6 2 3 3-5"/><circle cx="18.5" cy="6" r="1.8"/></symbol>
+  <symbol id="i-gate" viewBox="0 0 24 24"><path d="M4 4v16h16"/><path d="M4 12h16M12 4v16" stroke-dasharray="2 2"/><circle cx="16" cy="8" r="1.3"/><circle cx="8" cy="15.5" r="1.3"/></symbol>
+  <symbol id="i-spatial" viewBox="0 0 24 24"><circle cx="6" cy="7" r="2"/><circle cx="17" cy="6" r="2"/><circle cx="12" cy="16.5" r="2"/><path d="M8 7l7-1M7 9l4 6M16 8l-3 7"/></symbol>
+  <symbol id="i-region" viewBox="0 0 24 24"><path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4"/><path d="M8 15l3-5 2 3 3-4"/></symbol>
+  <symbol id="i-batch" viewBox="0 0 24 24"><rect x="4" y="8" width="12" height="12" rx="1"/><path d="M8 8V4h12v12h-4"/></symbol>
+  <symbol id="i-view2d" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="1"/><path d="M4 15l5-4 4 3 3-2 4 3"/></symbol>
+  <symbol id="i-view3d" viewBox="0 0 24 24"><path d="M12 3.5l7.5 4.2v8.6L12 20.5l-7.5-4.2V7.7z"/><path d="M4.5 7.7L12 12l7.5-4.3M12 12v8.5"/></symbol>
+  <symbol id="i-export" viewBox="0 0 24 24"><path d="M12 15V4M7.5 8.5L12 4l4.5 4.5"/><path d="M5 13v6.5h14V13"/></symbol>
+  <symbol id="i-assistant" viewBox="0 0 24 24"><path d="M4.5 5.5h15v10h-8l-4.5 3.5v-3.5h-2.5z"/><path d="M8.5 10.5h7"/></symbol>
+  <symbol id="i-device" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="11" rx="1"/><path d="M9 20h6M12 16v4"/></symbol>
+  <symbol id="i-rail" viewBox="0 0 24 24"><path d="M14.5 7l-5 5 5 5"/></symbol>
+  <symbol id="i-full" viewBox="0 0 24 24"><path d="M4.5 9V4.5H9M15 4.5h4.5V9M19.5 15v4.5H15M9 19.5H4.5V15"/></symbol>
+  <symbol id="i-crop" viewBox="0 0 24 24"><path d="M7 3.5V17h13.5M3.5 7H17v13.5"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z"/><circle cx="12" cy="12" r="2.6"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 4l8.5 4.5L12 13 3.5 8.5z"/><path d="M3.5 12.5L12 17l8.5-4.5M3.5 16L12 20.5 20.5 16"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5.5 5.5"/></symbol>
+  <symbol id="i-install" viewBox="0 0 24 24"><path d="M12 4v10M8 10.5l4 4 4-4"/><path d="M4.5 14.5v5h15v-5"/></symbol>
+  <symbol id="i-keys" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="11" rx="1.5"/><path d="M7 11h.5M10.5 11h.5M14 11h.5M17 11h.5M8 14.5h8"/></symbol>
+</svg>
+<a class="ws-skip" href="#studioMain">Skip to workspace</a>
+<header class="ws-bar st-appbar">
+  <a class="ws-brand" href="index.html"><img src="assets/logo-mark.svg" alt="" width="24" height="24"><span>BioNuclei <b>Studio</b></span></a>
+  <nav class="st-verswitch" aria-label="Studio version"><a href="bionuclei-studio.html" aria-current="page" title="Studio 1.x: the manual workstation">1.x</a><a href="bionuclei-studio2.html" title="Studio 2.0: with an assistant and BioMCP (Experimental)">2.0 <small>BioMCP</small></a></nav>
   <nav class="ws-nav" aria-label="Primary">
     <a href="bionuclei-lab.html">Lab</a>
     <a href="bionuclei-studio.html" aria-current="page">Image Studio</a>
     <a href="bionuclei-analysis.html">Analyses</a>
     <a href="research.html">Research</a>
-    <a href="https://github.com/BurhanAbdullah/BioNuclei-DomainRobust/blob/main/docs/IMAGE_STUDIO.md">Docs</a>
   </nav>
-  <div class="ws-bar-end"><span class="st-local" title="Image Studio runs in this browser tab. Images are not uploaded."><i aria-hidden="true"></i>Runs on your device</span></div>
+  <div class="st-bar-doc" aria-live="off"><span class="st-bar-name" id="barImage">No image open</span></div>
+  <div class="st-bar-actions" role="group" aria-label="Image actions">
+    <button class="ws-btn ghost small" type="button" id="barUndo" disabled title="Undo the last operation (Ctrl+Z)">Undo</button>
+    <button class="ws-btn ghost small" type="button" id="barRedo" disabled title="Redo (Ctrl+Shift+Z)">Redo</button>
+    <button class="ws-btn ghost small" type="button" id="barSave" disabled title="Save the steps and display settings as a session file">Save session</button>
+    <a class="ws-btn small st-primary" href="#exportCard" id="barExport">Export</a>
+  </div>
+  <div class="ws-bar-end">
+    <span class="st-chip" id="chipLocal" title="Image Studio runs in this browser tab. Images are not uploaded."><svg class="st-ic"><use href="#i-device"/></svg><span>Local processing</span></span>
+    <span class="st-chip" id="chipModel" title="The trained model runs on the Lab server. Its availability is checked only when you choose it in Segmentation." data-state="unchecked"><span>Trained model: not checked</span></span>
+    <button class="ws-btn ghost small st-icon-btn" type="button" id="paletteOpen" title="Find a command (Ctrl+K)" aria-haspopup="dialog"><svg class="st-ic"><use href="#i-search"/></svg><span class="st-sr">Find a command</span></button>
+    <button class="ws-btn ghost small st-icon-btn" type="button" id="barInstall" data-install-app title="Install app" hidden><svg class="st-ic"><use href="#i-install"/></svg><span class="st-sr">Install app</span></button>
+    <button class="ws-btn ghost small st-icon-btn" type="button" id="keysOpen" title="Keyboard shortcuts (?)" aria-haspopup="dialog"><svg class="st-ic"><use href="#i-keys"/></svg><span class="st-sr">Keyboard shortcuts</span></button>
+    <button class="ws-btn ghost small" type="button" id="barUpdates" data-check-updates="studio" title="Check for updates to this Studio" aria-haspopup="dialog">Updates</button>
+    <a class="ws-btn ghost small" href="https://github.com/BurhanAbdullah/BioNuclei-OpenLab/blob/main/docs/IMAGE_STUDIO.md" id="barHelp">Help</a>
+  </div>
 </header>
 
 <div class="ws-shell">
-  <aside class="ws-rail" aria-label="Studio steps">
-    <p class="ws-label">Workflow</p>
-    <ol class="ws-steps" id="studioSteps">
-      <li data-step="open"><span>1</span><div><b>Open</b><small>TIFF or OME-TIFF</small></div></li>
-      <li data-step="inspect"><span>2</span><div><b>Inspect</b><small>Axes, channels, calibration</small></div></li>
-      <li data-step="process"><span>3</span><div><b>Preprocess</b><small>Channels, crop, background, projection</small></div></li>
-      <li data-step="morph"><span>4</span><div><b>Morphology</b><small>Segment objects, measure shape</small></div></li>
-      <li data-step="foci"><span>5</span><div><b>Foci</b><small>Spot detection and counts</small></div></li>
-      <li data-step="chromatin"><span>6</span><div><b>Chromatin</b><small>Domains, texture, group comparison</small></div></li>
-      <li data-step="organelles"><span>7</span><div><b>Organelles</b><small>Lysosomes, mitochondria, ER, Golgi, cytoskeleton</small></div></li>
-      <li data-step="view3d"><span>8</span><div><b>3-D view</b><small>Volume, slices, animation, recording</small></div></li>
-      <li data-step="export"><span>9</span><div><b>Export</b><small>Images, tables, provenance</small></div></li>
-    </ol>
-    <div class="ws-rail-note">
-      <p class="ws-label">Private by design</p>
-      <p>Everything on this page runs in your browser. Your image is not uploaded. Nuclear segmentation with the trained model runs in the <a href="bionuclei-app.html">Lab</a>.</p>
-    </div>
+  <aside class="ws-rail st-rail" aria-label="Studio tools">
+    <button class="st-rail-toggle" type="button" id="railToggle" aria-expanded="true" aria-controls="studioSteps" title="Collapse the tool rail"><svg class="st-ic"><use href="#i-rail"/></svg><span class="st-sr">Collapse the tool rail</span></button>
+    <nav id="studioSteps" class="st-tools" aria-label="Tools">
+      <p class="st-group">Project</p>
+      <ul>
+        <li data-step="open"><a href="#openCard" title="Open an image, a sample or a session"><svg class="st-ic"><use href="#i-open"/></svg><span>Open</span></a></li>
+      </ul>
+      <p class="st-group">Image</p>
+      <ul>
+        <li data-step="inspect"><a href="#inspCard" title="Axes, channels, calibration"><svg class="st-ic"><use href="#i-inspect"/></svg><span>Inspect</span></a></li>
+        <li data-step="channels"><a href="#channelsCard" title="Colour, range, brightness and contrast per channel"><svg class="st-ic"><use href="#i-channels"/></svg><span>Channels</span></a></li>
+        <li data-step="process"><a href="#procCard" title="Crop, channels, projection, background, history"><svg class="st-ic"><use href="#i-process"/></svg><span>Preprocess</span></a></li>
+      </ul>
+      <p class="st-group">Analysis</p>
+      <ul>
+        <li data-step="regions"><a href="#regionCard" title="Draw shapes and lines and read the pixels"><svg class="st-ic"><use href="#i-region"/></svg><span>Regions</span></a></li>
+        <li data-step="morph"><a href="#morphCard" title="Segment objects and measure their shape"><svg class="st-ic"><use href="#i-segment"/></svg><span>Segmentation</span></a></li>
+        <li data-step="foci"><a href="#fociCard" title="Spot detection and counts per nucleus"><svg class="st-ic"><use href="#i-foci"/></svg><span>Foci</span></a></li>
+        <li data-step="chromatin"><a href="#chromatinCard" title="Domains, texture, radial profile, group comparison"><svg class="st-ic"><use href="#i-chromatin"/></svg><span>Chromatin</span></a></li>
+        <li data-step="organelles"><a href="#organelleCard" title="Lysosomes, mitochondria, ER, Golgi, cytoskeleton"><svg class="st-ic"><use href="#i-organelle"/></svg><span>Organelles</span></a></li>
+        <li data-step="tracking"><a href="#trackCard" title="Follow nuclei and divisions through a time-lapse"><svg class="st-ic"><use href="#i-track"/></svg><span>Tracking</span></a></li>
+        <li data-step="molecules"><a href="#moleculeCard" title="Follow single molecules and measure diffusion"><svg class="st-ic"><use href="#i-molecule"/></svg><span>Molecules</span></a></li>
+        <li data-step="phenotype"><a href="#phenoCard" title="Sort nuclei into classes with two thresholds"><svg class="st-ic"><use href="#i-gate"/></svg><span>Phenotype</span></a></li>
+        <li data-step="spatial"><a href="#spatialCard" title="Distances, neighbours and clustering"><svg class="st-ic"><use href="#i-spatial"/></svg><span>Spatial</span></a></li>
+      </ul>
+      <p class="st-group">View</p>
+      <ul>
+        <li data-step="viewer"><a href="#viewerCard" title="2-D viewer"><svg class="st-ic"><use href="#i-view2d"/></svg><span>2-D viewer</span></a></li>
+        <li data-step="view3d"><a href="#view3dCard" title="Volume, slices, time, animation, recording"><svg class="st-ic"><use href="#i-view3d"/></svg><span>3-D</span></a></li>
+      </ul>
+      <p class="st-group">Output</p>
+      <ul>
+        <li data-step="batch"><a href="#batchCard" title="Measure many files with the same settings"><svg class="st-ic"><use href="#i-batch"/></svg><span>Batch</span></a></li>
+        <li data-step="export"><a href="#exportCard" title="Images, tables, figures, provenance"><svg class="st-ic"><use href="#i-export"/></svg><span>Export</span></a></li>
+        <li data-step="assistant" class="is-planned" aria-disabled="true"><span class="st-planned" title="The assistant is in Studio 2.0. Open 2.0 at the top of this page."><svg class="st-ic"><use href="#i-assistant"/></svg><span>Assistant</span><em>In 2.0</em></span></li>
+      </ul>
+    </nav>
+    <p class="st-rail-note">Images stay in this browser. Only the trained model sends one plane to our server, and only after you agree.</p>
   </aside>
+
+  <div class="st-presets" id="presetBar" role="group" aria-label="Setting presets" hidden></div>
 
   <main class="ws-main" id="studioMain">
     <section class="ws-card" id="openCard" aria-labelledby="openTitle">
@@ -58,47 +127,62 @@
         <span class="st-drop-title">Drop a TIFF here or <u>browse files</u></span>
         <span class="ws-muted">The file is read in this tab only.</span>
       </label>
+      <div class="st-versions" role="group" aria-label="Choose your workspace">
+        <a class="st-version is-current" href="bionuclei-studio.html" aria-current="page"><b>Studio 1.x</b><span>You run each step yourself. Everything works in this browser.</span><em>Available</em></a>
+        <a class="st-version" href="bionuclei-studio2.html"><b>Studio 2.0</b><span>The same workstation with an assistant. Ask in words, approve the plan and read a summary. The trained model can run on your own computer.</span><em>Available</em></a>
+      </div>
       <p class="ws-sample"><span>No image at hand?</span> <button id="studioSample" class="ws-btn ghost small" type="button">Use a sample image</button> <span class="ws-muted">BBBC039 U2OS nuclei, public domain (CC0), 16-bit.</span></p>
+      <p class="ws-sample" id="openLive"><span>Imaging now?</span> <button id="studioLive" class="ws-btn ghost small" type="button">Follow a live folder</button> <span class="ws-muted" id="studioLiveNote">Choose the folder your acquisition software saves each frame to. Studio tracks nuclei as frames arrive. Experimental.</span></p>
         <p class="ws-sample"><span>New here?</span> <button id="tourStart" class="ws-btn ghost small" type="button">Take the one-minute tour</button></p>
-      <div id="studioMsg" class="st-msg" role="status" aria-live="polite" hidden></div>
-      <button id="studioCancel" class="ws-btn ghost small" type="button" hidden>Cancel</button>
+        <p class="ws-sample" data-install-row hidden><span>Use it offline?</span> <button class="ws-btn ghost small" type="button" data-install-app hidden>Install app</button></p>
     </section>
 
     <div id="studioWork" hidden>
       <section class="ws-card st-viewer-card" aria-labelledby="viewTitle" id="viewerCard">
         <div class="st-viewer-head">
-          <h2 id="viewTitle">Image</h2>
-          <div class="st-viewer-tools">
-            <button class="ws-btn ghost small" type="button" id="cropMode" aria-pressed="false">Select crop area</button>
-            <button class="ws-btn ghost small" type="button" id="zoomOut" aria-label="Zoom out">−</button>
-            <span class="ws-muted st-zoom" id="zoomLevel" aria-live="polite">100%</span>
-            <button class="ws-btn ghost small" type="button" id="zoomIn" aria-label="Zoom in">+</button>
-            <button class="ws-btn ghost small" type="button" id="fitView">Fit</button>
+          <h2 id="viewTitle" class="st-sr">Image viewer</h2>
+          <div class="st-viewer-tools" role="toolbar" aria-label="Viewer">
+            <button class="st-tool" type="button" id="layersToggle" aria-pressed="false" aria-controls="layersDock" title="Show or hide the layers panel (L)"><svg class="st-ic"><use href="#i-layers"/></svg><span>Layers</span></button>
+            <button class="st-tool" type="button" id="cropMode" aria-pressed="false" title="Select a crop area (C)"><svg class="st-ic"><use href="#i-crop"/></svg><span>Select crop area</span></button>
+            <span class="st-tool-sep" aria-hidden="true"></span>
+            <button class="st-tool" type="button" id="zoomOut" aria-label="Zoom out" title="Zoom out (-)">−</button>
+            <span class="st-zoom" id="zoomLevel" aria-live="polite">100%</span>
+            <button class="st-tool" type="button" id="zoomIn" aria-label="Zoom in" title="Zoom in (+)">+</button>
+            <button class="st-tool" type="button" id="fitView" title="Fit to the viewer (F)">Fit</button>
+            <button class="st-tool" type="button" id="zoomActual" title="Actual size, one image pixel per screen pixel (1)">1:1</button>
+            <span class="st-tool-sep" aria-hidden="true"></span>
+            <button class="st-tool" type="button" id="overlayToggle" aria-pressed="true" title="Show or hide overlays (O)">Overlays</button>
+            <button class="st-tool" type="button" id="imageOnly" aria-pressed="false" title="Show only the image (I)">Image only</button>
+            <button class="st-tool" type="button" id="viewFull" title="Full screen (Shift+F)"><svg class="st-ic"><use href="#i-full"/></svg><span class="st-sr">Full screen</span></button>
           </div>
         </div>
+        <aside class="st-dock" id="layersDock" aria-label="Layers" hidden></aside>
         <div class="st-canvas-wrap" id="canvasWrap">
           <canvas id="studioCanvas" aria-label="Image preview. Display settings change only this view, not the data."></canvas>
           <canvas id="overlayCanvas" aria-hidden="true"></canvas>
         </div>
+        <div class="st-scalebar" id="scaleBar" hidden><i></i><span></span></div>
         <div class="st-sliders">
-          <label id="zWrap" hidden>Z plane <input id="zSlider" type="range" min="0" value="0"> <output id="zOut">1</output></label>
-          <label id="tWrap" hidden>Time point <input id="tSlider" type="range" min="0" value="0"> <output id="tOut">1</output></label>
-          <span class="ws-muted" id="cursorInfo" aria-live="off">Move over the image to read pixel values.</span>
+          <label id="zWrap" hidden>Z <input id="zSlider" type="range" min="0" value="0"> <output id="zOut">1</output> <button class="st-tool st-play" type="button" id="zPlay">▶</button></label>
+          <label id="tWrap" hidden>Time <input id="tSlider" type="range" min="0" value="0"> <output id="tOut">1</output> <button class="st-tool st-play" type="button" id="tPlay">▶</button></label>
+          <span class="st-cursor" id="cursorInfo" aria-live="off">Move over the image to read pixel values.</span>
         </div>
-        <p class="ws-fine">Display settings below change only what you see. Pixel values stay as recorded until you apply an operation, and every applied operation is listed in the history.</p>
+        <p class="ws-fine st-viewer-note">Display settings change only this view. Pixel values change only through an operation, and every operation is listed in the history.</p>
       </section>
 
       <div class="st-grid">
-        <section class="ws-card" aria-labelledby="chTitle">
+        <section class="ws-card" aria-labelledby="chTitle" id="channelsCard">
           <h2 id="chTitle">Channels and display</h2>
           <div id="channelList" class="st-channels"></div>
+          <div id="colocMount"></div>
         </section>
 
-        <section class="ws-card" aria-labelledby="inspTitle">
+        <section class="ws-card" aria-labelledby="inspTitle" id="inspCard">
           <p class="ws-label">Step 2 · Inspect</p>
           <h2 id="inspTitle">Image details</h2>
           <dl id="metaList" class="st-meta"></dl>
           <div id="metaNotes"></div>
+          <div id="qualityMount"></div>
           <details class="st-details" id="reinterpretBox" hidden>
             <summary>Reinterpret pages</summary>
             <p class="ws-muted">The file has no axis metadata. If its pages are channels or time points rather than Z planes, set the layout here.</p>
@@ -114,9 +198,9 @@
       </div>
 
       <section class="ws-card" aria-labelledby="procTitle" id="procCard">
-        <p class="ws-label">Step 3 · Preprocess</p>
+        <p class="ws-label">Step 4 · Preprocess</p>
         <h2 id="procTitle">Preprocessing</h2>
-        <p class="ws-muted">Each operation creates a new version of the image and keeps the previous one, so you can undo or reset to the original at any time.</p>
+        <p class="ws-muted">Each operation creates a new version of the image and keeps the previous one, so you undo or reset to the original at any time.</p>
         <div class="st-ops">
           <div class="st-op" id="opCrop">
             <h3>Crop</h3>
@@ -135,6 +219,18 @@
               <label>to <input id="cropT1" type="number" min="1" value="1"></label>
               <button class="ws-btn ghost small" type="button" id="cropZTApply">Crop Z and time</button>
             </div>
+          </div>
+
+          <div class="st-op" id="opAlign">
+            <h3>Align</h3>
+            <p class="ws-muted">Moves whole planes. It does not rotate, stretch or bend them. Both channels must show the same structures.</p>
+            <div class="st-row">
+              <label>What <select id="alWhat"><option value="channels">Channels to each other</option><option value="time">Time points (remove drift)</option></select></label>
+              <label>Use channel <select id="alRef"></select></label>
+              <label title="A larger shift than this is never applied">Largest shift (px) <input id="alMax" type="number" min="1" max="500" value="50"></label>
+              <button class="ws-btn small" type="button" id="alApply">Align</button>
+            </div>
+            <p class="ws-muted" id="alSay">&#8203;</p>
           </div>
 
           <div class="st-op" id="opChannels">
@@ -189,24 +285,33 @@
         <ol id="historyList" class="st-history"><li class="ws-muted">No operations applied. This is the original image.</li></ol>
       </section>
 
+      <section class="ws-card" aria-labelledby="regionTitle" id="regionCard">
+        <p class="ws-label">Step 5 · Regions</p>
+        <h2 id="regionTitle">Measure regions and lines</h2>
+        <p class="st-status-line"><span class="ws-badge st-tested">Tested</span> <span class="ws-muted">Checked against NumPy and SciPy.</span></p>
+        <details class="st-meaning"><summary>What this result does and does not mean</summary><p>Counts, means and profiles of the pixel values under the shape you draw, on the channel, plane and time point you see. A pixel counts when its centre is inside. Values are not corrected for background or exposure, so compare images only when they were recorded the same way.</p></details>
+        <div id="regionMount"><p class="ws-muted">Loading the region module.</p></div>
+      </section>
+
       <section class="ws-card" aria-labelledby="morphTitle" id="morphCard">
-        <p class="ws-label">Step 4 · Morphology</p>
+        <p class="ws-label">Step 6 · Segmentation</p>
         <h2 id="morphTitle">Segment objects and measure their shape</h2>
-        <p class="st-status-line"><span class="ws-badge is-plane st-exp" title="Validated on synthetic data only">Experimental</span> <span class="ws-muted">Validated on synthetic data only.</span></p>
-        <details class="st-meaning"><summary>What this result does and does not mean</summary><p>Classical thresholding and watershed splitting, not the trained BioNuclei model. The method is checked against scikit-image on synthetic images only. Counts and shapes depend on the threshold and on touching nuclei being split correctly, so check the outline overlay before you use the numbers. Not for clinical use.</p></details>
+        <p class="st-status-line"><span class="ws-badge is-plane st-exp" title="Outlines are checked on real images. Shape measures on synthetic images only">Experimental</span> <span class="ws-muted">Outlines checked on 50 real images with expert outlines. Shape measures checked on synthetic data only.</span></p>
+        <details class="st-meaning"><summary>What this result does and does not mean</summary><p>On 50 real images with 2,460 nuclei outlined by experts (BBBC038), the small network scored F1 0.87 and the classical method 0.73. One in five to ten nuclei is missed, merged or split, and other microscopes may do worse. Shape measures are checked against scikit-image on synthetic images only. Counts and shapes depend on the threshold and on touching nuclei being split correctly, so check the outline overlay before you use the numbers. Not for clinical use.</p></details>
         <div id="morphMount"><p class="ws-muted">Loading the morphology module.</p></div>
+        <div id="teachMount"></div>
       </section>
 
       <section class="ws-card" aria-labelledby="fociTitle" id="fociCard">
-        <p class="ws-label">Step 5 · Foci and puncta</p>
+        <p class="ws-label">Step 7 · Foci and puncta</p>
         <h2 id="fociTitle">Foci and puncta counting</h2>
         <p class="st-status-line"><span class="ws-badge is-plane st-exp" title="Validated on synthetic data only">Experimental</span> <span class="ws-muted">Validated on synthetic data only.</span></p>
-        <details class="st-meaning"><summary>What this result does and does not mean</summary><p>Spot detection (LoG, blob or adaptive threshold), checked on synthetic images with known spot positions. It has not yet been compared with manual counts on real images. A count is the number of local peaks above your threshold, which is not proof that each one is a biological focus. Not for clinical use.</p></details>
+        <details class="st-meaning"><summary>What this result does and does not mean</summary><p>Spot detection (LoG, blob or adaptive threshold), checked on synthetic images with known spot positions. It has not yet been compared with manual counts on real images. A count is the number of local peaks above your threshold, and a peak is no proof of a biological focus. Not for clinical use.</p></details>
         <div id="fociMount"><p class="ws-muted">Loading the foci module.</p></div>
       </section>
 
       <section class="ws-card" aria-labelledby="chromatinTitle" id="chromatinCard">
-        <p class="ws-label">Step 6 · Chromatin</p>
+        <p class="ws-label">Step 8 · Chromatin</p>
         <h2 id="chromatinTitle">Chromatin and DNA domains</h2>
         <p class="st-status-line"><span class="ws-badge is-plane st-exp" title="Validated on synthetic data only">Experimental</span> <span class="ws-muted">Validated on synthetic data only.</span></p>
         <details class="st-meaning"><summary>What this result does and does not mean</summary><p>Texture, domain and radial measures computed from pixel intensities, checked on synthetic images only. They depend on staining, exposure, pixel size and focus, so compare only images acquired the same way. Group comparisons treat biological replicates, not cells, as the unit. Not for clinical use.</p></details>
@@ -214,24 +319,64 @@
       </section>
 
       <section class="ws-card" aria-labelledby="orgTitle" id="organelleCard">
-        <p class="ws-label">Step 7 · Organelles</p>
+        <p class="ws-label">Step 9 · Organelles</p>
         <h2 id="orgTitle">Organelle shape and dynamics in 2-D and 3-D</h2>
         <div id="organelleMount"><p class="ws-muted">Loading the organelle module.</p></div>
       </section>
 
+      <section class="ws-card" aria-labelledby="trackTitle" id="trackCard">
+        <p class="ws-label">Step 10 · Tracking</p>
+        <h2 id="trackTitle">Follow nuclei through time</h2>
+        <p class="st-status-line"><span class="ws-badge is-plane st-exp" title="Validated on synthetic data only">Experimental</span> <span class="ws-muted">Validated on synthetic data only.</span></p>
+        <details class="st-meaning"><summary>What this result does and does not mean</summary><p>Classical segmentation of each saved frame, then linking by position. It analyses a finished recording, or follows a folder while your acquisition software saves one TIFF per frame into it. It only reads files that are already saved, so it never controls or slows the microscope. Checked on synthetic movies, where it fails when nuclei overlap, move further than their own diameter between frames, or are very dim. A division is a candidate from size and position, not a confirmed mitosis. Not for clinical use.</p></details>
+        <div id="trackMount"><p class="ws-muted">Loading the tracking module.</p></div>
+      </section>
+
+      <section class="ws-card" aria-labelledby="molTitle" id="moleculeCard">
+        <p class="ws-label">Step 11 · Single molecules</p>
+        <h2 id="molTitle">Track single molecules</h2>
+        <p class="st-status-line"><span class="ws-badge is-plane st-exp" title="Validated on synthetic data only">Experimental</span> <span class="ws-muted">Validated on synthetic data only.</span></p>
+        <details class="st-meaning"><summary>What this result does and does not mean</summary><p>It finds bright spots in each frame of a finished recording, links them by position and estimates how fast they diffuse. It is not live tracking. A spot is a diffraction-limited signal: whether it is one molecule depends on your labelling and is for you to show. Links can swap when molecules are close together, fast ones leave the focal plane, and two populations in the fit are not proof of two states. Checked on simulated movies, and on one real recording of beads in water. Not yet checked on single molecules in cells. Not for clinical use.</p></details>
+        <div id="moleculeMount"><p class="ws-muted">Loading the single-molecule module.</p></div>
+      </section>
+
+      <section class="ws-card" aria-labelledby="phenoTitle" id="phenoCard">
+        <p class="ws-label">Step 12 · Phenotype</p>
+        <h2 id="phenoTitle">Sort nuclei into classes</h2>
+        <p class="st-status-line"><span class="ws-badge is-plane st-exp" title="Validated on synthetic data only">Experimental</span> <span class="ws-muted">Validated on synthetic data only.</span></p>
+        <details class="st-meaning"><summary>What this result does and does not mean</summary><p>Two thresholds split the measured nuclei into four classes. The counts are exact for the thresholds you set. The classes are yours: a gate does not show that a nucleus is positive, dividing or sick. Set gates from your controls, and keep them the same for every image.</p></details>
+        <div id="phenoMount"><p class="ws-muted">Loading the phenotype module.</p></div>
+      </section>
+
+      <section class="ws-card" aria-labelledby="spatialTitle" id="spatialCard">
+        <p class="ws-label">Step 13 · Spatial</p>
+        <h2 id="spatialTitle">How the nuclei are spread out</h2>
+        <p class="st-status-line"><span class="ws-badge is-plane st-exp" title="Validated on synthetic data only">Experimental</span> <span class="ws-muted">Validated on synthetic data only.</span></p>
+        <details class="st-meaning"><summary>What this result does and does not mean</summary><p>Distances between nucleus centres, on this plane only. Checked against SciPy on synthetic points. Clustering can come from how cells were plated, from the field you chose or from missed nuclei, so compare several fields and replicates.</p></details>
+        <div id="spatialMount"><p class="ws-muted">Loading the spatial module.</p></div>
+      </section>
+
       <section class="ws-card" aria-labelledby="v3Title" id="view3dCard">
-        <p class="ws-label">Step 8 · 3-D view</p>
+        <p class="ws-label">Step 14 · 3-D view</p>
         <h2 id="v3Title">3-D volume, animation and recording</h2>
         <div id="view3dMount"><p class="ws-muted">Loading the 3-D module.</p></div>
       </section>
 
+      <section class="ws-card" aria-labelledby="batchTitle" id="batchCard">
+        <p class="ws-label">Step 15 · Batch</p>
+        <h2 id="batchTitle">Measure many files</h2>
+        <p class="st-status-line"><span class="ws-badge is-plane st-exp" title="Uses Experimental tools">Experimental</span> <span class="ws-muted">It uses Segmentation and Foci, which are Experimental.</span></p>
+        <details class="st-meaning"><summary>What this result does and does not mean</summary><p>The same settings are used for every file, one file at a time, in this tab. Check the outlines on a few files first, because one setting rarely suits every image. The comparison counts each file as one sample. Cells in one image are not independent, so it never counts cells as samples.</p></details>
+        <div id="batchMount"><p class="ws-muted">Loading the batch module.</p></div>
+      </section>
+
       <section class="ws-card" aria-labelledby="expTitle" id="exportCard">
-        <p class="ws-label">Step 9 · Export</p>
+        <p class="ws-label">Step 16 · Export</p>
         <h2 id="expTitle">Export</h2>
         <p class="ws-muted">Exports are new files. The original file is never changed.</p>
         <div class="st-row">
           <button class="ws-btn small" type="button" id="expTiff">Current image as TIFF</button>
-          <button class="ws-btn ghost small" type="button" id="expChannel">Visible channel(s) as TIFF</button>
+          <button class="ws-btn ghost small" type="button" id="expChannel">Visible channels as TIFF</button>
           <button class="ws-btn ghost small" type="button" id="expSplit">Each channel as its own TIFF</button>
           <button class="ws-btn ghost small" type="button" id="expPng">Composite view as PNG</button>
           <button class="ws-btn ghost small" type="button" id="expProv">Provenance (JSON)</button>
@@ -247,11 +392,46 @@
     </div>
   </main>
 </div>
+<dialog class="st-keys" id="keysDialog" aria-labelledby="keysTitle">
+  <h2 id="keysTitle">Keyboard shortcuts</h2>
+  <dl>
+    <dt><kbd>Ctrl</kbd> <kbd>Z</kbd></dt><dd>Undo</dd>
+    <dt><kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>Z</kbd></dt><dd>Redo</dd>
+    <dt><kbd>F</kbd></dt><dd>Fit image to the viewer</dd>
+    <dt><kbd>1</kbd></dt><dd>Actual size</dd>
+    <dt><kbd>+</kbd> <kbd>-</kbd></dt><dd>Zoom in and out</dd>
+    <dt><kbd>,</kbd> <kbd>.</kbd></dt><dd>Previous and next Z plane</dd>
+    <dt><kbd>Shift</kbd> <kbd>,</kbd> <kbd>.</kbd></dt><dd>Previous and next time point</dd>
+    <dt><kbd>C</kbd></dt><dd>Select a crop area</dd>
+    <dt><kbd>O</kbd></dt><dd>Show or hide overlays</dd>
+    <dt><kbd>B</kbd></dt><dd>Compare with the previous version</dd>
+    <dt><kbd>Shift</kbd> <kbd>F</kbd></dt><dd>Full screen viewer</dd>
+    <dt><kbd>[</kbd></dt><dd>Show or hide the names in the toolbar</dd>
+    <dt><kbd>I</kbd></dt><dd>Image only</dd>
+    <dt><kbd>L</kbd></dt><dd>Show or hide the layers panel</dd>
+    <dt><kbd>P</kbd> <kbd>E</kbd> <kbd>G</kbd></dt><dd>Labels: paint, erase, fill</dd>
+    <dt><kbd>M</kbd></dt><dd>Labels: start the next nucleus</dd>
+    <dt><kbd>Esc</kbd></dt><dd>Put the label tool away</dd>
+    <dt><kbd>Ctrl</kbd> <kbd>K</kbd></dt><dd>Find a command</dd>
+    <dt><kbd>?</kbd></dt><dd>This list</dd>
+  </dl>
+  <button class="ws-btn small" type="button" id="keysClose">Close</button>
+</dialog>
+<dialog class="st-palette" id="paletteDialog" aria-label="Find a command">
+  <input id="paletteInput" type="text" role="combobox" aria-expanded="true" aria-controls="paletteList" aria-autocomplete="list" aria-label="Find a command" placeholder="Type a command, such as paint or export" autocomplete="off" spellcheck="false">
+  <ul id="paletteList" role="listbox" aria-label="Commands"></ul>
+</dialog>
+<div class="st-statusbar" role="region" aria-label="Status">
+  <span class="st-status-idle" id="statusIdle">Ready</span>
+  <div id="studioMsg" class="st-msg" role="status" aria-live="polite" hidden></div>
+  <button id="studioCancel" class="ws-btn ghost small" type="button" hidden>Cancel</button>
+  <a class="st-status-link" href="#procCard" id="barHistory">History: original image</a>
+</div>
 
 <script src="assets/vendor/pako_inflate-1.0.11.min.js?v=2ca27e9a8d"></script>
 <script src="assets/studio/boot.js?v=f1e6a9a0a7"></script>
 <script src="assets/bionuclei-config.js"></script>
-<script src="assets/vendor/UTIF-3.1.0.js?v=e3e76115f4"></script>
-<script type="module" src="assets/studio/app.js?v=81218e7677"></script>
+<script src="assets/vendor/UTIF-3.1.0.js?v=77017a6c82"></script>
+<script type="module" src="assets/studio/app.js?v=a1a006ea8d"></script>
 </body>
 </html>

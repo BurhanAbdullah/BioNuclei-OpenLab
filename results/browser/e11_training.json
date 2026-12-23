@@ -1,0 +1,315 @@
+{
+ "config": {
+  "experiment": "E11, a small network that runs inside the browser page",
+  "question": "Can a network small enough to run in a browser tab outline nuclei better than the Studio's classical method on real images it has not seen?",
+  "data": {
+   "name": "BBBC038 fluorescence subset prepared for StarDist (dsb2018.zip, release 0.1.0)",
+   "url": "https://github.com/stardist/stardist/releases/download/0.1.0/dsb2018.zip",
+   "licence": "CC0 1.0 (BBBC038)",
+   "train_images": 447,
+   "test_images": 50
+  },
+  "split": {
+   "validation": "every 10th training image in file-name order",
+   "test": "the 50 images of the official test folder, scored once, after every choice was made on the validation images"
+  },
+  "model": {
+   "type": "U-Net",
+   "channels": [
+    12,
+    24,
+    48
+   ],
+   "classes": [
+    "background",
+    "inside",
+    "border"
+   ]
+  },
+  "training": {
+   "seed": 11,
+   "crop": 192,
+   "batch": 8,
+   "epochs": 30,
+   "learning_rate": 0.003,
+   "device": "CPU",
+   "augmentation": [
+    "flip",
+    "quarter turns",
+    "scale 0.6 to 1.7",
+    "brightness curve 0.6 to 1.6",
+    "noise"
+   ]
+  },
+  "comparison": "Studio's classical method with its default settings, on the same 50 images"
+ },
+ "train_images": 402,
+ "validation_images": 45,
+ "parameters": 66723,
+ "threads": 2,
+ "seconds": 756,
+ "peak_memory_mb": 2192,
+ "chosen_epoch": 21,
+ "log": [
+  {
+   "epoch": 1,
+   "loss": 1.9773,
+   "seconds": 96
+  },
+  {
+   "epoch": 2,
+   "loss": 1.6831,
+   "seconds": 118
+  },
+  {
+   "epoch": 3,
+   "loss": 1.2832,
+   "seconds": 141,
+   "validation": {
+    "images": 45,
+    "nuclei": 1948,
+    "found": 1620,
+    "pooled_f1": 0.6272,
+    "median_dice": 0.7656,
+    "median_f1": 0.7083,
+    "mean_dice": 0.7728,
+    "mean_f1": 0.6519,
+    "mean_ap50": 0.5215
+   }
+  },
+  {
+   "epoch": 4,
+   "loss": 0.8799,
+   "seconds": 163
+  },
+  {
+   "epoch": 5,
+   "loss": 0.6672,
+   "seconds": 183
+  },
+  {
+   "epoch": 6,
+   "loss": 0.597,
+   "seconds": 203,
+   "validation": {
+    "images": 45,
+    "nuclei": 1948,
+    "found": 1642,
+    "pooled_f1": 0.79,
+    "median_dice": 0.9091,
+    "median_f1": 0.8395,
+    "mean_dice": 0.9017,
+    "mean_f1": 0.8222,
+    "mean_ap50": 0.72
+   }
+  },
+  {
+   "epoch": 7,
+   "loss": 0.5853,
+   "seconds": 227
+  },
+  {
+   "epoch": 8,
+   "loss": 0.5592,
+   "seconds": 248
+  },
+  {
+   "epoch": 9,
+   "loss": 0.5438,
+   "seconds": 268,
+   "validation": {
+    "images": 45,
+    "nuclei": 1948,
+    "found": 1694,
+    "pooled_f1": 0.7957,
+    "median_dice": 0.881,
+    "median_f1": 0.8434,
+    "mean_dice": 0.8754,
+    "mean_f1": 0.8053,
+    "mean_ap50": 0.6998
+   }
+  },
+  {
+   "epoch": 10,
+   "loss": 0.5405,
+   "seconds": 290
+  },
+  {
+   "epoch": 11,
+   "loss": 0.5215,
+   "seconds": 313
+  },
+  {
+   "epoch": 12,
+   "loss": 0.5228,
+   "seconds": 333,
+   "validation": {
+    "images": 45,
+    "nuclei": 1948,
+    "found": 1758,
+    "pooled_f1": 0.8343,
+    "median_dice": 0.9116,
+    "median_f1": 0.8552,
+    "mean_dice": 0.8991,
+    "mean_f1": 0.8236,
+    "mean_ap50": 0.725
+   }
+  },
+  {
+   "epoch": 13,
+   "loss": 0.506,
+   "seconds": 357
+  },
+  {
+   "epoch": 14,
+   "loss": 0.517,
+   "seconds": 376
+  },
+  {
+   "epoch": 15,
+   "loss": 0.4965,
+   "seconds": 395,
+   "validation": {
+    "images": 45,
+    "nuclei": 1948,
+    "found": 1728,
+    "pooled_f1": 0.8444,
+    "median_dice": 0.8982,
+    "median_f1": 0.9,
+    "mean_dice": 0.89,
+    "mean_f1": 0.8474,
+    "mean_ap50": 0.7585
+   }
+  },
+  {
+   "epoch": 16,
+   "loss": 0.487,
+   "seconds": 418
+  },
+  {
+   "epoch": 17,
+   "loss": 0.4861,
+   "seconds": 440
+  },
+  {
+   "epoch": 18,
+   "loss": 0.4965,
+   "seconds": 460,
+   "validation": {
+    "images": 45,
+    "nuclei": 1948,
+    "found": 1778,
+    "pooled_f1": 0.8551,
+    "median_dice": 0.9068,
+    "median_f1": 0.875,
+    "mean_dice": 0.8947,
+    "mean_f1": 0.8444,
+    "mean_ap50": 0.7554
+   }
+  },
+  {
+   "epoch": 19,
+   "loss": 0.4892,
+   "seconds": 486
+  },
+  {
+   "epoch": 20,
+   "loss": 0.4871,
+   "seconds": 507
+  },
+  {
+   "epoch": 21,
+   "loss": 0.4886,
+   "seconds": 528,
+   "validation": {
+    "images": 45,
+    "nuclei": 1948,
+    "found": 1792,
+    "pooled_f1": 0.8802,
+    "median_dice": 0.9356,
+    "median_f1": 0.9032,
+    "mean_dice": 0.9218,
+    "mean_f1": 0.8697,
+    "mean_ap50": 0.7855
+   }
+  },
+  {
+   "epoch": 22,
+   "loss": 0.4764,
+   "seconds": 552
+  },
+  {
+   "epoch": 23,
+   "loss": 0.4867,
+   "seconds": 577
+  },
+  {
+   "epoch": 24,
+   "loss": 0.4907,
+   "seconds": 601,
+   "validation": {
+    "images": 45,
+    "nuclei": 1948,
+    "found": 1786,
+    "pooled_f1": 0.8613,
+    "median_dice": 0.9122,
+    "median_f1": 0.875,
+    "mean_dice": 0.8999,
+    "mean_f1": 0.8494,
+    "mean_ap50": 0.7612
+   }
+  },
+  {
+   "epoch": 25,
+   "loss": 0.4789,
+   "seconds": 643
+  },
+  {
+   "epoch": 26,
+   "loss": 0.4733,
+   "seconds": 663
+  },
+  {
+   "epoch": 27,
+   "loss": 0.472,
+   "seconds": 685,
+   "validation": {
+    "images": 45,
+    "nuclei": 1948,
+    "found": 1796,
+    "pooled_f1": 0.8718,
+    "median_dice": 0.9225,
+    "median_f1": 0.8785,
+    "mean_dice": 0.911,
+    "mean_f1": 0.8597,
+    "mean_ap50": 0.772
+   }
+  },
+  {
+   "epoch": 28,
+   "loss": 0.4847,
+   "seconds": 708
+  },
+  {
+   "epoch": 29,
+   "loss": 0.4614,
+   "seconds": 732
+  },
+  {
+   "epoch": 30,
+   "loss": 0.4771,
+   "seconds": 753,
+   "validation": {
+    "images": 45,
+    "nuclei": 1948,
+    "found": 1816,
+    "pooled_f1": 0.8746,
+    "median_dice": 0.9234,
+    "median_f1": 0.8944,
+    "mean_dice": 0.9094,
+    "mean_f1": 0.8584,
+    "mean_ap50": 0.7725
+   }
+  }
+ ]
+}

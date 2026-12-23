@@ -31,3 +31,6 @@ html[data-theme="dark"] .agent-finding .agent-status.is-other{background:#33200f
 html[data-theme="dark"] .st-plot{background:#fff;color:#111}
 html[data-theme="dark"] a{color:var(--wine)}
 html[data-theme="dark"] :is(.ws-steps li.is-current>span,.ws-steps li.is-done>span,.ws-steps li.is-active>span,#studioSteps li.is-active>span,#studioSteps li.is-done>span){background:#9b2c52;border-color:#9b2c52;color:#fff}
+html[data-theme="dark"] .st-statusbar{background:#1b1b21;border-top-color:#34323a;color:#ecebee}
+html[data-theme="dark"] .st-statusbar .st-msg:not(.is-error):not(.is-busy):not(.is-warn){background:#24222a;color:#ecebee}
+html[data-theme="dark"] .ws-steps li>a:hover{background:#24222a}

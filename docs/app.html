@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self' https://bionuclei-community-analyzer.onrender.com https://neokbveqyydrfxgebvcf.supabase.co; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"><meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BioNuclei</title><link rel="manifest" href="manifest.webmanifest"><script src="assets/updates.js?v=2d961f0cd5" defer></script><script src="assets/pwa.js?v=f0d5a7cbb2" defer></script>
+<meta name="description" content="Sign in, create an account or continue as a guest. Image Studio works offline.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#7b1638">
+<link rel="icon" href="assets/logo-mark.svg" type="image/svg+xml"><link rel="icon" href="assets/favicon-32.png" type="image/png" sizes="32x32"><link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="preload" href="assets/fonts/red-hat-text-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/site.css?v=ecf9179abe">
+</head>
+<body class="app-start">
+<main id="main" class="app-start-screen"><div class="app-start-main">
+  <img class="app-start-logo" src="assets/logo-mark.svg" alt="" width="96" height="96">
+  <h1>BioNuclei</h1>
+  <p class="app-start-lead">Segment and measure nuclei in fluorescence images.</p>
+  <div class="app-start-account" data-needs-network>
+    <a class="btn primary" href="bionuclei-app.html?access=signin">Sign in</a>
+    <a class="btn" href="bionuclei-app.html?access=signup">Create account</a>
+    <a class="btn app-start-guest" href="bionuclei-app.html?access=guest">Continue as guest</a>
+  </div>
+  <p class="app-start-offline" data-offline-note hidden>You are offline. Sign-in and the Lab need internet. Image Studio works offline.</p>
+  <a class="app-start-studio" href="bionuclei-studio.html">
+    <b>Image Studio</b>
+    <span>Works offline, no account needed. Your images stay on this device.</span>
+  </a>
+  <p data-install-row hidden><button class="btn" type="button" data-install-app hidden>Install app</button></p>
+  <p class="app-start-updates"><button class="btn" type="button" id="appCheckUpdates" data-check-updates="site">Check for updates</button></p>
+  <p class="app-start-foot">Guests need no account. Research software, not for clinical diagnosis.</p>
+</div></main>
+<script src="assets/app-start.js?v=af047bb773"></script>
+</body>
+</html>

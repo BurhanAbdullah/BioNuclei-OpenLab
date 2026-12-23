@@ -1,13 +1,13 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self' https://bionuclei-community-analyzer.onrender.com https://neokbveqyydrfxgebvcf.supabase.co; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"><meta name="referrer" content="strict-origin-when-cross-origin"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Lab workspace | BioNuclei</title>
 <meta name="description" content="Private, disposable BioNuclei microscopy image analysis workspace with interactive nuclear review.">
-<link rel="icon" href="assets/logo-mark.svg" type="image/svg+xml">
-<link rel="preload" href="assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="assets/site.css?v=e0c4e69e35">
-<link rel="stylesheet" href="assets/workstation.css?v=a9b9efa535">
-<link rel="stylesheet" href="assets/theme.css?v=3636d31a9d">
+<link rel="icon" href="assets/logo-mark.svg" type="image/svg+xml"><link rel="icon" href="assets/favicon-32.png" type="image/png" sizes="32x32"><link rel="apple-touch-icon" href="assets/apple-touch-icon.png"><meta name="theme-color" content="#7b1638"><link rel="manifest" href="manifest.webmanifest"><script src="assets/pwa.js?v=f0d5a7cbb2" defer></script>
+<link rel="preload" href="assets/fonts/red-hat-text-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="assets/site.css?v=ecf9179abe">
+<link rel="stylesheet" href="assets/workstation.css?v=121bde76ef">
+<link rel="stylesheet" href="assets/theme.css?v=cc4579ecf3">
 <script src="assets/theme.js?v=6fa4932db6"></script>
 <script src="assets/vendor/supabase-js-2.120.0.js?v=41d8bb734a"></script>
 </head>
@@ -21,10 +21,11 @@
     <a href="bionuclei-analysis.html">Analyses</a>
     <a href="research.html">Research</a>
     <a href="biomcp.html">BioMCP</a>
-    <a href="https://github.com/BurhanAbdullah/BioNuclei-DomainRobust">Docs</a>
+    <a href="https://github.com/BurhanAbdullah/BioNuclei-OpenLab">Docs</a>
   </nav>
   <div class="ws-bar-end">
     <span class="ws-server" data-server-pill data-state="checking"><i aria-hidden="true"></i><span>Checking server</span></span>
+    <button class="ws-btn ghost small" type="button" data-install-app hidden>Install app</button>
     <button id="signout" class="ws-btn ghost small" type="button" hidden>Sign out</button>
   </div>
 </header>
@@ -88,7 +89,7 @@
       <label class="ws-drop" for="image" data-dropzone>
         <svg aria-hidden="true" viewBox="0 0 48 48" width="44" height="44"><circle cx="24" cy="24" r="21" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".35"/><path d="M24 31V17m0 0-6 6m6-6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
         <b>Drop a microscopy image here</b>
-        <span>or <u>browse files</u> · TIFF/TIF or Nikon ND2 · <span data-max-upload>up to 64 MiB</span></span>
+        <span>or <u>browse files</u> · TIFF/TIF or Nikon ND2 · <span data-max-upload>up to 25 MiB</span></span>
         <span class="ws-drop-hint">Drop several files at once to build an experiment</span>
         <input id="image" type="file" accept=".tif,.tiff,.nd2">
       </label>
@@ -96,7 +97,7 @@
       <div id="fileInfo" class="note" hidden></div>
       <details id="nd2Controls" class="ws-card ws-nd2" hidden open>
         <summary>ND2 plane selection</summary>
-        <p class="ws-muted">BioNuclei analyzes one 2-D plane. Pick the channel, time point, Z slice and field. Indices start at 0.</p>
+        <p class="ws-muted">BioNuclei analyzes one 2-D plane. Pick the channel, time point, Z slice and field. Indices start at 0.</p><p class="ws-muted">To view the whole stack in 3-D or as a 4-D time-lapse, open a TIFF or OME-TIFF in <a href="bionuclei-studio.html#view3dMount">Image Studio</a>. It runs on your device.</p>
         <div class="ws-fields four"><div><label for="nd2Channel">Channel</label><input id="nd2Channel" type="number" min="0" value="0"></div><div><label for="nd2Time">Time</label><input id="nd2Time" type="number" min="0" value="0"></div><div><label for="nd2Z">Z</label><input id="nd2Z" type="number" min="0" value="0"></div><div><label for="nd2Field">Field</label><input id="nd2Field" type="number" min="0" value="0"></div></div>
       </details>
       <div class="ws-actions sticky">
@@ -112,7 +113,7 @@
           <label class="ws-btn ghost"><input id="batchInput" type="file" accept=".tif,.tiff,.nd2" multiple hidden>Add images</label>
         </div>
         <div class="ws-exp-empty" data-exp-empty>
-          <p><b>What the tray checks:</b> format, dimensions, bit depth, channels and stacks, fluorophores named in metadata or file names, brightfield-like contrast, and exact duplicates by SHA-256. File names such as <code>ctrl_rep1.tif</code> become condition and replicate labels you can edit.</p>
+          <p><b>What the tray checks:</b> format, dimensions, bit depth, channels and stacks, fluorophores named in metadata or file names, brightfield-like contrast, and exact duplicates by SHA-256. File names such as <code>ctrl_rep1.tif</code> become editable condition and replicate labels.</p>
         </div>
         <div class="ws-table ws-exp-table" data-exp-table hidden>
           <table>
@@ -188,7 +189,7 @@
         <div><dt>Deployed commit</dt><dd data-server-commit>Pending</dd></div>
         <div><dt>Upload limit</dt><dd data-server-limit>Pending</dd></div>
       </dl>
-      <p class="ws-fine" data-server-note>The free server sleeps when idle. The first request can take about a minute while it wakes. This panel checks it for you.</p>
+      <p class="ws-fine" data-server-note>The free server sleeps when idle. The first request takes up to a minute while it wakes. This panel checks it for you.</p>
       <button type="button" class="ws-btn ghost small" data-server-retry hidden>Check again</button>
     </section>
     <section id="privacy" class="ws-insp-block">
@@ -208,5 +209,5 @@
   </aside>
 </div>
 
-<script src="assets/site.js?v=715eac6d9d"></script><script src="assets/bionuclei-config.js"></script><script src="assets/bionuclei-specialist-verification.js?v=ab663d0c62"></script><script src="assets/bionuclei-analyzer.js?v=21b734da40"></script><script src="assets/file-sniff.js?v=fe2ba923a3"></script><script src="assets/workstation.js?v=1cdae1865e"></script><script src="assets/experiment.js?v=ef006c2a31"></script>
+<script src="assets/site.js?v=e84d9286f9"></script><script src="assets/bionuclei-config.js"></script><script src="assets/bionuclei-specialist-verification.js?v=ab663d0c62"></script><script src="assets/bionuclei-analyzer.js?v=b426631e95"></script><script src="assets/file-sniff.js?v=fe2ba923a3"></script><script src="assets/workstation.js?v=1cdae1865e"></script><script src="assets/experiment.js?v=78bbe15d87"></script>
 </body></html>

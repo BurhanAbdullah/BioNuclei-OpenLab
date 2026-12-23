@@ -1,101 +1,96 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
+<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://raw.githubusercontent.com; media-src 'self' blob:; font-src 'self'; connect-src 'self' https://bionuclei-community-analyzer.onrender.com https://neokbveqyydrfxgebvcf.supabase.co; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"><meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>BioMCP | Scientific Software Interoperability</title>
 <meta name="description" content="BioMCP connects AI agents and scientific software through validated Model Context Protocol interfaces, controlled execution, and reproducible scientific artifacts.">
-<link rel="icon" href="assets/logo-mark.svg" type="image/svg+xml">
-<link rel="preload" href="assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/site.css?v=e0c4e69e35">
+<link rel="icon" href="assets/logo-mark.svg" type="image/svg+xml"><link rel="icon" href="assets/favicon-32.png" type="image/png" sizes="32x32"><link rel="apple-touch-icon" href="assets/apple-touch-icon.png"><meta name="theme-color" content="#7b1638"><link rel="manifest" href="manifest.webmanifest"><script src="assets/pwa.js?v=f0d5a7cbb2" defer></script>
+<link rel="preload" href="assets/fonts/red-hat-text-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/site.css?v=ecf9179abe">
 </head>
-<body>
-<nav class="site-nav"><div class="wrap nav-inner">
-<a class="brand" href="index.html"><img src="assets/logo-mark.svg" class="mark" alt="" width="34" height="34"><span>BioNuclei<small>Robust bioimaging AI</small></span></a>
-<div class="nav-links"><a href="bionuclei.html">Overview</a><a href="bionuclei-lab.html">Lab</a><a href="research.html">Research</a><a href="results.html">Results</a><a href="datasets.html">Datasets</a><a href="biomcp.html" aria-current="page">BioMCP</a><a href="vision.html">Vision</a><a href="team.html">People</a></div>
-<div class="nav-cta"><a class="btn small primary" href="bionuclei-lab.html">Open the Lab</a><button class="nav-toggle" type="button" aria-label="Open navigation" aria-expanded="false">Menu</button></div>
-</div></nav>
-<main>
-<header class="biomcp-hero"><div class="wrap">
+<body><a class="skip-link" href="#main">Skip to content</a><nav class="site-nav" aria-label="Primary"><div class="wrap nav-inner"><a class="brand" href="index.html"><img src="assets/logo-mark.svg" class="mark" alt="" width="30" height="30"><span>BioNuclei</span></a><div class="nav-links"><div class="nav-group"><button class="nav-group-label" type="button" aria-expanded="false">Platform</button><div class="nav-submenu"><a href="bionuclei.html">Overview<small>What BioNuclei does and how</small></a><a href="bionuclei-studio.html">Image Studio<small>Studio 1.x: analyse images in your browser</small></a><a href="bionuclei-studio2.html">Studio 2.0<small>Ask in words, approve the plan</small></a><a href="studio2-guide.html">Assistant guide<small>Set up and use the Studio 2.0 assistant</small></a><a href="bionuclei-lab.html">Lab<small>Trained nuclei model on the server</small></a><a href="bionuclei-analysis.html">Analyses<small>Every measurement</small></a><a href="bionuclei-formats.html">Formats<small>TIFF, OME-TIFF, ND2 and more</small></a><a href="microscope-integration.html">Microscopes<small>Exporting from your system</small></a><a href="bionuclei-use.html">How to use<small>From image to report</small></a></div></div><div class="nav-group current"><button class="nav-group-label" type="button" aria-expanded="false">Ecosystem</button><div class="nav-submenu"><a href="biomcp.html" aria-current="page">BioMCP<small>Imaging Workbench and agent tools</small></a><a href="biofm.html">BioFM<small>Foundation model plans</small></a><a href="biowf.html">BioWF<small>Reproducible workflows</small></a><a href="bioskills.html">BioSkills<small>Packaged analysis skills</small></a></div></div><a href="gallery.html">Gallery</a><a href="team.html">People</a></div><div class="nav-cta"><a class="nav-github" href="https://github.com/BurhanAbdullah/BioNuclei-OpenLab" aria-label="BioNuclei on GitHub"><svg viewBox="0 0 16 16" aria-hidden="true" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg><span>GitHub</span></a><button class="nav-install" type="button" data-install-app hidden>Install app</button><a class="btn primary small" href="bionuclei-studio.html">Open Studio</a><button class="nav-toggle" type="button" aria-expanded="false" aria-label="Open navigation">Menu</button></div></div></nav>
+<main id="main">
+<header class="biomcp-hero site-hero"><div class="wrap">
 <div class="eyebrow"><span class="pill">Open source</span><span class="pill">Model Context Protocol</span><span class="pill">Scientific interoperability</span></div>
 <h1>BioMCP connects AI agents to real scientific software.</h1>
-<p class="hero-lead">A registry-driven MCP platform for discovering, configuring, and invoking scientific tools through typed interfaces, controlled execution, and reproducible artifacts. Scientific applications remain responsible for the computations they perform.</p>
+<p class="hero-lead">Lets AI agents find and call scientific tools through typed interfaces. The scientific software does the computing.</p>
 <div class="biomcp-actions"><a class="btn primary" href="https://github.com/BurhanAbdullah/BioMCP">Source repository</a><a class="btn" href="https://github.com/BurhanAbdullah/BioMCP/pulls">Open development work</a></div>
 </div></header>
 
 <section class="biomcp-section"><div class="wrap">
-<div class="section-head"><div class="kicker">Current implementation</div><h2>A working MCP platform, with scientific adapters at different maturity levels.</h2>
-<p class="intro">BioMCP is not a collection of proposed integrations presented as finished software. The registry distinguishes executable servers, external validated servers, work under review, and planned adapters.</p></div>
+<div class="section-head"><div class="kicker">Current implementation</div><h2>What exists today</h2>
+<p class="intro">Some adapters run, some live in other projects, and some are only planned. The registry says which.</p></div>
 <div class="biomcp-grid">
-<article class="biomcp-card"><h3>Registry and lifecycle</h3><p>Machine-readable server metadata, capability discovery, installation requirements, lifecycle states, and consistency validation between registry declarations and executable tools.</p></article>
-<article class="biomcp-card"><h3>MCP runtime</h3><p>Client and broker components, STDIO and Streamable HTTP transports, tool discovery and invocation, structured responses, and bounded execution controls.</p></article>
-<article class="biomcp-card"><h3>CLI and diagnostics</h3><p>Registry-driven listing, server launch, client configuration, installation checks, diagnostics, validation commands, and transactional installation support.</p></article>
+<article class="biomcp-card"><h3>Registry and lifecycle</h3><p>Server metadata, capability discovery, lifecycle states and registry checks.</p></article>
+<article class="biomcp-card"><h3>MCP runtime</h3><p>Client, broker, STDIO and Streamable HTTP transports, bounded execution.</p></article>
+<article class="biomcp-card"><h3>CLI and diagnostics</h3><p>Listing, launch, client setup, diagnostics and validation.</p></article>
 </div>
-<div class="biomcp-highlight"><h3>Design rule</h3><p>BioMCP owns interoperability: discovery, schemas, routing, configuration, and execution boundaries. The scientific backend owns domain algorithms, image measurements, sequence analysis, model inference, and biological interpretation.</p></div>
+<div class="biomcp-highlight"><h3>Design rule</h3><p>BioMCP handles discovery, schemas, routing and limits. Scientific tools own the algorithms and their interpretation.</p></div>
 </div></section>
 
 <section class="biomcp-section alt"><div class="wrap">
-<div class="section-head"><div class="kicker">Available capabilities</div><h2>What can be used now?</h2><p class="intro">The following describes the current default branch and the separately identified external server. Experimental means the implementation is executable but has not passed every scientific validation gate.</p></div>
+<div class="section-head"><div class="kicker">Available capabilities</div><h2>What works now</h2><p class="intro">Experimental means it runs, but has not passed every scientific validation gate. Install from source: the PyPI package named biomcp is another project.</p></div>
 <div class="table-scroll" role="region" aria-label="BioMCP integrations" tabindex="0"><table class="biomcp-table"><thead><tr><th>Integration</th><th>Available operations</th><th>Status</th></tr></thead><tbody>
 <tr><td><strong>BioImage</strong></td><td>TIFF image inspection, intensity summaries, and Otsu threshold summaries through MCP.</td><td>Experimental · installable</td></tr>
 <tr><td><strong>ImageJ / Fiji</strong></td><td>Runtime status and controlled macro invocation for an explicitly configured local ImageJ/Fiji executable.</td><td>Experimental · installable</td></tr>
 <tr><td><strong>LLM Gateway</strong></td><td>Model discovery, completion, chat, tool-calling, and allowlisted downstream MCP discovery/invocation for configured compatible providers.</td><td>Experimental · installable</td></tr>
 <tr><td><strong>BioNuclei</strong></td><td>External scientific MCP server for nuclear image inspection, prediction, evaluation, instance metrics, provenance, and result summaries.</td><td>Validated · external dependency</td></tr>
-<tr><td><strong>BioIO artifact contracts</strong></td><td>Scientific artifact identity, streamed SHA-256, metadata, and execution provenance.</td><td>Milestone 1 · PR ready for review</td></tr>
-<tr><td><strong>OME microscopy metadata</strong></td><td>Image axes, dimensions, channel labels, physical calibration, OME-TIFF and declared OME-Zarr v2 metadata layout.</td><td>Milestone 2 · PR under review</td></tr>
-<tr><td><strong>Sequence and annotation</strong></td><td>FASTA/FASTQ parsing with Biopython; GFF3/GTF feature summaries; VCF header and variant summaries; SHA-256 source identity; BLAST+ executable discovery only.</td><td>Milestone 3 · PR ready for review</td></tr>
+<tr><td><strong>BioIO artifact contracts</strong></td><td>Scientific artifact identity, streamed SHA-256, metadata, and execution provenance.</td><td>Milestone 1 · On the main branch</td></tr>
+<tr><td><strong>OME microscopy metadata</strong></td><td>Image axes, dimensions, channel labels, physical calibration, OME-TIFF and declared OME-Zarr v2 metadata layout.</td><td>Milestone 2 · In a development branch</td></tr>
+<tr><td><strong>Sequence and annotation</strong></td><td>FASTA/FASTQ parsing with Biopython, GFF3/GTF feature summaries, VCF header and variant summaries, SHA-256 source identity, and a check for a local BLAST+ install.</td><td>Milestone 3 · In a development branch</td></tr>
 <tr><td><strong>PyMOL, CellProfiler, BLAST+</strong></td><td>Structural biology, image-analysis pipeline, and sequence-search adapters.</td><td>Planned · not yet implemented</td></tr>
 </tbody></table></div>
-<p class="note">A server marked external is not bundled into the BioMCP distribution. Optional scientific software and external executables must be installed and configured separately. Planned integrations are not callable tools.</p>
+<p class="note">External servers and optional software install separately. Planned integrations cannot be called.</p>
 </div></section>
 
 <section class="biomcp-section"><div class="wrap">
-<div class="section-head"><div class="kicker">Scientific data foundation</div><h2>BioIO: artifacts and provenance as first-class contracts.</h2><p class="intro">The BioIO foundation is being introduced as a dependency-light layer shared by scientific adapters. It keeps file payloads external while recording their identity and the execution that produced derived results.</p></div>
+<div class="section-head"><div class="kicker">Scientific data foundation</div><h2>BioIO: artifacts and provenance as contracts</h2><p class="intro">A shared record of each file and the run behind each result.</p></div>
 <div class="biomcp-flow">
-<div class="biomcp-step"><strong>01 · Identify</strong><p>Represent a scientific file or dataset with an artifact ID, media type, URI, byte size, and SHA-256 digest.</p></div>
-<div class="biomcp-step"><strong>02 · Validate</strong><p>Reject invalid identifiers, malformed timestamps, non-finite JSON values, unsafe URI schemes, and unsafe file inputs.</p></div>
-<div class="biomcp-step"><strong>03 · Execute</strong><p>Record the server, tool, software version, parameters, random seed, status, warnings, and input/output artifact lineage.</p></div>
-<div class="biomcp-step"><strong>04 · Preserve</strong><p>Expose detached JSON serialization while keeping nested metadata and provenance parameters read-only.</p></div>
+<div class="biomcp-step"><strong>Identify</strong><p>Artifacts carry an ID, media type, URI, size and SHA-256.</p></div>
+<div class="biomcp-step"><strong>Validate</strong><p>Unsafe identifiers, timestamps, URIs and non-finite values are rejected.</p></div>
+<div class="biomcp-step"><strong>Execute</strong><p>Runs record server, tool, version, parameters, seed, status and lineage.</p></div>
+<div class="biomcp-step"><strong>Preserve</strong><p>Metadata is read-only, with detached JSON output.</p></div>
 </div>
-<p class="note">Milestone 1 PR #121 is ready for review. Its exact-head CI passed on Python 3.10, 3.11, and 3.12, including Ruff, Mypy, wheel and source-distribution consumer checks. This validates the software contracts and packaging, not biological correctness.</p>
+<p class="note">PR #121 passed CI on Python 3.10 to 3.12. CI checks contracts and packaging, not biology.</p>
 <div class="biomcp-actions"><a class="btn primary" href="https://github.com/BurhanAbdullah/BioMCP/pull/121">Review BioIO Milestone 1</a></div>
 </div></section>
 
 <section class="biomcp-section alt"><div class="wrap">
-<div class="section-head"><div class="kicker">Bioimaging interoperability</div><h2>OME metadata is the next integration layer.</h2><p class="intro">Milestone 2 extends the existing BioImage server with metadata inspection for TIFF/OME-TIFF and a deliberately scoped OME-Zarr v2 metadata layout. It records axes, shape, dtype, channel names, and physical X/Y/Z calibration where available.</p></div>
+<div class="section-head"><div class="kicker">Bioimaging interoperability</div><h2>OME metadata comes next</h2><p class="intro">Milestone 2 reads axes, data type, channels and calibration from TIFF, OME-TIFF and OME-Zarr v2.</p></div>
 <div class="biomcp-grid">
-<article class="biomcp-card"><h3>Axes and dimensions</h3><p>Represent time, channel, depth, height, width, and sample axes with shape consistency checks.</p></article>
-<article class="biomcp-card"><h3>Physical calibration</h3><p>Read physical pixel or voxel sizes and their units when the source metadata declares them.</p></article>
-<article class="biomcp-card"><h3>OME-Zarr scope</h3><p>Support is limited to the declared Zarr v2/OME-NGFF metadata layout; this is not a claim of universal NGFF compatibility.</p></article>
+<article class="biomcp-card"><h3>Axes and dimensions</h3><p>Time, channel, depth, height, width and sample axes, with shape checks.</p></article>
+<article class="biomcp-card"><h3>Physical calibration</h3><p>Pixel and voxel sizes with units, when the file declares them.</p></article>
+<article class="biomcp-card"><h3>OME-Zarr scope</h3><p>Zarr v2 and OME-NGFF layout only. Not universal NGFF support.</p></article>
 </div>
-<p class="note">Milestone 2 PR #122 passed exact-head CI on Python 3.10–3.12, including Ruff, Mypy, live BioImage MCP validation, and wheel/source-distribution consumer checks. It remains a review-stage change and is not merged into the default branch.</p>
+<p class="note">PR #122 passed CI on Python 3.10 to 3.12. In a development branch, not on main yet.</p>
 <div class="biomcp-actions"><a class="btn primary" href="https://github.com/BurhanAbdullah/BioMCP/pull/122">Review Bioimaging Milestone 2</a><a class="btn" href="https://github.com/BurhanAbdullah/BioMCP/actions/runs/46399754238">Milestone 2 CI evidence</a></div>
 </div></section>
 
 <section class="biomcp-section"><div class="wrap">
-<div class="section-head"><div class="kicker">Sequence and annotation</div><h2>Sequence files are inspected with explicit format contracts.</h2><p class="intro">Milestone 3 adds an installable sequence MCP server. FASTA and FASTQ records are parsed with Biopython; GFF3/GTF features and VCF headers/records are checked with bounded parsers. Every response includes source-file size and SHA-256 identity.</p></div>
+<div class="section-head"><div class="kicker">Sequence and annotation</div><h2>Sequence files, with explicit format contracts</h2><p class="intro">Milestone 3: FASTA, FASTQ, GFF3, GTF and VCF readers. Each response carries the file's SHA-256.</p></div>
 <div class="biomcp-grid">
-<article class="biomcp-card"><h3>FASTA and FASTQ</h3><p>Record counts, sequence/read lengths, sample identifiers, and per-base Phred quality summaries.</p></article>
-<article class="biomcp-card"><h3>GFF3/GTF and VCF</h3><p>Coordinate, column, strand, phase, header, sample, and variant-record checks.</p></article>
-<article class="biomcp-card"><h3>BLAST+ discovery</h3><p>Reports whether blastn is installed and its version. BLAST search execution is not yet implemented.</p></article>
+<article class="biomcp-card"><h3>FASTA and FASTQ</h3><p>Record counts, lengths, sample IDs and Phred quality.</p></article>
+<article class="biomcp-card"><h3>GFF3/GTF and VCF</h3><p>Coordinate, column, strand, header and record checks.</p></article>
+<article class="biomcp-card"><h3>BLAST+ discovery</h3><p>Reports whether blastn is installed. Search is not implemented.</p></article>
 </div>
-<p class="note">PR #123 passed exact-head CI: 304 tests on Python 3.10, 3.11, 3.12, and 3.13; Ruff and Mypy; the dependency vulnerability audit; live MCP validation; and wheel/source-distribution consumer tests including an installed Sequence MCP call. The server remains experimental and does not perform biological interpretation.</p>
+<p class="note">PR #123 passed 304 tests on Python 3.10 to 3.13. Experimental. No biological interpretation.</p>
 <div class="biomcp-actions"><a class="btn primary" href="https://github.com/BurhanAbdullah/BioMCP/pull/123">Review Sequence Milestone 3</a><a class="btn" href="https://github.com/BurhanAbdullah/BioMCP/actions/runs/46402231660">Milestone 3 CI evidence</a></div>
 </div></section>
 
 <section class="biomcp-section"><div class="wrap">
-<div class="section-head"><div class="kicker">Architecture</div><h2>One protocol boundary, multiple scientific backends.</h2><p class="intro">The platform is designed around typed operations rather than unrestricted command execution. Each server declares its capabilities and dependencies; the broker enforces explicit downstream executable and tool allowlists.</p></div>
-<div class="biomcp-architecture"><img src="https://raw.githubusercontent.com/BurhanAbdullah/BioMCP/main/2as.png" alt="BioMCP platform architecture showing MCP clients, registry, broker, and scientific servers" loading="lazy"><p class="caption">BioMCP architecture. The diagram describes the platform boundary; the capability matrix above identifies which adapters are executable today.</p></div>
+<div class="section-head"><div class="kicker">Architecture</div><h2>One protocol boundary, many backends</h2><p class="intro">Typed operations, not open command execution. The broker enforces executable and tool allowlists.</p></div>
+<div class="biomcp-architecture"><img src="https://raw.githubusercontent.com/BurhanAbdullah/BioMCP/main/2as.png" alt="BioMCP platform architecture showing MCP clients, registry, broker, and scientific servers" loading="lazy"><p class="caption">BioMCP architecture and platform boundary.</p></div>
 <div class="biomcp-grid">
-<article class="biomcp-card"><h3>Transport boundary</h3><p>STDIO for local MCP clients and Streamable HTTP for supported network deployments.</p></article>
-<article class="biomcp-card"><h3>Execution controls</h3><p>Typed arguments, explicit executable/tool allowlists, timeouts, output bounds, controlled environment propagation, and sanitized errors.</p></article>
-<article class="biomcp-card"><h3>Scientific provenance</h3><p>Artifact identity and execution records are being standardized through BioIO for downstream reproducibility.</p></article>
+<article class="biomcp-card"><h3>Transport boundary</h3><p>STDIO locally, Streamable HTTP on networks.</p></article>
+<article class="biomcp-card"><h3>Execution controls</h3><p>Typed arguments, allowlists, timeouts, output limits and sanitised errors.</p></article>
+<article class="biomcp-card"><h3>Scientific provenance</h3><p>Artifact identity and run records, standardised through BioIO.</p></article>
 </div>
 </div></section>
 
 <section class="biomcp-section alt"><div class="wrap">
-<div class="section-head"><div class="kicker">Install and run</div><h2>Start from the source repository.</h2><p class="intro">The commands below use the repository's current development installation path. Optional extras install the corresponding scientific dependencies.</p></div>
-<pre class="biomcp-code">git clone https://github.com/BurhanAbdullah/BioMCP.git
+<div class="section-head"><div class="kicker">Install and run</div><h2>Install from source</h2></div>
+<pre tabindex="0" class="biomcp-code">git clone https://github.com/BurhanAbdullah/BioMCP.git
 cd BioMCP
 python -m venv .venv
 
@@ -103,7 +98,7 @@ python -m venv .venv
 python -m pip install --upgrade pip
 python -m pip install -e '.[bioimage]'
 
-# Sequence support is in PR #123 until that branch is merged
+# Sequence support is in a development branch, not on main yet
 git fetch origin feat/milestone-3-sequence-biology
 git switch feat/milestone-3-sequence-biology
 python -m pip install -e '.[sequence]'
@@ -118,40 +113,35 @@ biomcp install --servers bioimage --clients generic --dry-run
 
 # Run the local BioImage MCP server over STDIO
 biomcp run bioimage</pre>
-<p class="note">ImageJ/Fiji requires an explicitly configured local executable. The LLM Gateway requires provider configuration and credentials supplied through its documented environment variables. The external BioNuclei server must be installed separately.</p>
+<p class="note">ImageJ/Fiji needs a local executable. The LLM gateway needs provider credentials. BioNuclei installs separately.</p>
 <div class="biomcp-actions"><a class="btn primary" href="https://github.com/BurhanAbdullah/BioMCP#development">Development and testing guide</a><a class="btn" href="https://github.com/BurhanAbdullah/BioMCP">Repository</a></div>
 </div></section>
 
 <section class="biomcp-section"><div class="wrap">
-<div class="section-head"><div class="kicker">Verification</div><h2>Validation is part of the integration contract.</h2><p class="intro">A source import is not enough. BioMCP uses unit tests, MCP protocol tests, live server discovery and invocation, package builds, and installed-consumer checks to validate the platform boundary.</p></div>
+<div class="section-head"><div class="kicker">Verification</div><h2>Validation is part of every integration</h2></div>
 <div class="biomcp-grid">
-<article class="biomcp-card"><h3>Unit and contract tests</h3><p>Input validation, registry consistency, tool schemas, error handling, and regression coverage.</p></article>
-<article class="biomcp-card"><h3>Protocol and packaging tests</h3><p>Real MCP sessions, wheel and source-distribution builds, and consumer tests outside the source checkout.</p></article>
-<article class="biomcp-card"><h3>Static quality checks</h3><p>Ruff linting and Mypy type checking are enabled for the BioIO foundation in the Milestone 1 workflow.</p></article>
+<article class="biomcp-card"><h3>Unit and contract tests</h3><p>Input validation, registry consistency, schemas, errors and regressions.</p></article>
+<article class="biomcp-card"><h3>Protocol and packaging tests</h3><p>Real MCP sessions, wheel and sdist builds, installed-consumer tests.</p></article>
+<article class="biomcp-card"><h3>Static quality checks</h3><p>Ruff and Mypy on the BioIO layer.</p></article>
 </div>
-<p class="note">Passing CI confirms the tested software behavior for the tested environment and commit. It does not prove the scientific validity of every analysis or validate external executables that were not present in CI.</p>
+<p class="note">Passing CI covers one environment and one commit. It proves no scientific validity.</p>
 </div></section>
 
 <section class="biomcp-section alt"><div class="wrap">
-<div class="section-head"><div class="kicker">Roadmap</div><h2>Expand only when the adapter is testable.</h2><p class="intro">The five-milestone programme moves from shared artifact contracts, through image and sequence interoperability, to controlled workflow composition and release certification.</p></div>
+<div class="section-head"><div class="kicker">Roadmap</div><h2>Expand only when an adapter is testable</h2></div>
 <div class="biomcp-flow">
-<div class="biomcp-step"><strong>Milestone 1 · BioIO</strong><p>Shared scientific artifacts, provenance, streamed identity, and validation. PR ready for review.</p></div>
-<div class="biomcp-step"><strong>Milestone 2 · Bioimaging</strong><p>OME metadata, axes, channels, and physical calibration. PR under review.</p></div>
-<div class="biomcp-step"><strong>Milestone 3 · Sequence and molecules</strong><p>FASTA/FASTQ, GFF/GTF, VCF inspection, and BLAST+ capability discovery. PR #123 is ready for review; molecular structure interfaces remain planned.</p><a href="https://github.com/BurhanAbdullah/BioMCP/pull/123">Review Sequence Milestone 3</a></div>
+<div class="biomcp-step"><strong>Milestone 1 · BioIO</strong><p>Shared scientific artifacts, provenance, streamed identity, and validation. On main.</p></div>
+<div class="biomcp-step"><strong>Milestone 2 · Bioimaging</strong><p>OME metadata, axes, channels, and physical calibration. In a development branch.</p></div>
+<div class="biomcp-step"><strong>Milestone 3 · Sequence and molecules</strong><p>FASTA/FASTQ, GFF/GTF, VCF and BLAST+ discovery. In a development branch. Structure interfaces planned.</p><a href="https://github.com/BurhanAbdullah/BioMCP/pull/123">Review Sequence Milestone 3</a></div>
 <div class="biomcp-step"><strong>Milestone 4 · Workflows</strong><p>Typed workflow graphs, resource limits, cancellation, and computational biology adapters. Planned.</p></div>
 <div class="biomcp-step"><strong>Milestone 5 · Ecosystem</strong><p>Adapter SDK, compatibility/security matrix, benchmark protocols, documentation, and release automation. Planned.</p></div>
 </div>
 </div></section>
 
-<section class="biomcp-boundary"><div class="wrap"><div class="kicker">Scientific boundary</div><h2>AI can orchestrate. Scientific software must measure.</h2><p>BioMCP is an interoperability and execution platform. It does not replace microscopy algorithms, biological analysis, experimental design, or expert interpretation. Outputs should be reviewed in their scientific context; BioMCP is not a clinical diagnostic system.</p></div></section>
+<section class="biomcp-boundary"><div class="wrap"><div class="kicker">Scientific boundary</div><h2>AI orchestrates. Scientific software measures.</h2><p>BioMCP routes and runs tools. Algorithms, study design and expert judgement stay with validated software and people. Not a clinical system.</p></div></section>
 
-<section class="join-panel"><div class="wrap"><div class="kicker">Development</div><h2>Build adapters with evidence, not claims.</h2><p>Contributions should include a scientific use case, typed tool contract, dependency declaration, controlled execution boundary, regression tests, and documentation of what was actually validated.</p><a class="btn" href="https://github.com/BurhanAbdullah/BioMCP">Contribute on GitHub</a></div></section>
-</main>
-<footer class="site-footer"><div class="wrap"><div class="foot-grid">
-<div><h3>BioNuclei</h3><p>Open research for robust, reproducible nuclear segmentation in fluorescence microscopy. Built and maintained by Burhan Abdullah.</p></div>
-<div><h3>Product</h3><a href="bionuclei-lab.html">BioNuclei Lab</a><a href="bionuclei-analysis.html">Analyses</a><a href="bionuclei-formats.html">Supported formats</a><a href="bionuclei-use.html">How to use</a><a href="bionuclei-roadmap.html">Roadmap</a></div>
-<div><h3>Evidence</h3><a href="research.html">Validation record</a><a href="results.html">Verified results</a><a href="datasets.html">Datasets</a><a href="architecture.html">Architecture</a><a href="bionuclei-science.html">Model and data</a></div>
-<div><h3>Project</h3><a href="vision.html">Vision</a><a href="biomcp.html">BioMCP ecosystem</a><a href="team.html">People</a><a href="community.html">Community</a><a href="https://github.com/BurhanAbdullah/BioMCP">BioMCP repository</a></div>
-</div><div class="foot-bottom"><span>&copy; <span data-year>2026</span> Burhan Abdullah. Open code, public evidence.</span><span>Research software. Not for clinical diagnosis.</span></div></div></footer>
-<script src="assets/site.js?v=715eac6d9d"></script>
+<section class="join-panel"><div class="wrap"><div class="kicker">Development</div><h2>Build adapters with evidence, not claims.</h2><p>Bring a use case, a typed contract, tests and a validation record.</p><a class="btn" href="https://github.com/BurhanAbdullah/BioMCP">Contribute on GitHub</a></div></section>
+<section class="biomcp-section biomcp-agent-sequence"><div class="wrap"><div class="section-head"><div class="kicker">Agent interoperability</div><h2>How a request reaches BioNuclei</h2></div><div class="biomcp-flow"><div class="biomcp-step"><strong>AI Agent</strong><p>Requests a defined scientific operation using typed inputs.</p></div><div class="biomcp-step"><strong>MCP protocol</strong><p>Carries the request through a standardized tool interface.</p></div><div class="biomcp-step"><strong>BioMCP</strong><p>Discovers, validates and routes the requested capability.</p></div><div class="biomcp-step"><strong>Validated BioNuclei operation</strong><p>Runs the scientific software and preserves its provenance boundary.</p></div><div class="biomcp-step"><strong>Result</strong><p>Returns measurements and available evidence artifacts.</p></div></div></div></section><section class="biomcp-section biomcp-capabilities"><div class="wrap"><div class="section-head"><div class="kicker">Capability boundary</div><h2>What an agent is allowed to ask for, and what stays protected.</h2></div><div class="grid grid-2"><article class="card"><div class="status verified">Allowed</div><h3>Validated scientific operations</h3><p>Run a supported segmentation, then fetch its measurements and provenance.</p></article><article class="card"><div class="status locked">Cannot request</div><h3>Protected scientific boundaries</h3><p>No changes to model weights, no skipped provenance, no clinical interpretation.</p></article></div></div></section><section class="biomcp-section biomcp-example"><div class="wrap"><div class="section-head"><div class="kicker">Concrete interaction</div><h2>A small request returns structured evidence.</h2></div><div class="grid grid-2"><article class="card"><div class="eyebrow">Agent request</div><pre tabindex="0">{"tool":"bionuclei.segment","image":"sample.tif","return":["measurements","provenance"]}</pre></article><article class="card"><div class="eyebrow">BioMCP response</div><pre tabindex="0">{"status":"validated","nucleus_count":42,"mask_id":"segmentation_mask.tif","provenance":"provenance.json"}</pre><p class="caption">Illustrative interaction schema. Values here are not benchmark evidence.</p></article></div></div></section></main>
+<footer class="site-footer"><div class="wrap"><div class="foot-grid"><div><a class="foot-brand" href="index.html"><img src="assets/logo-mark.svg" alt="" width="28" height="28"><span>BioNuclei</span></a><p>Open software for fluorescence microscopy. Built by Burhan Abdullah.</p></div><div><h3>Use</h3><a href="bionuclei-studio.html">Image Studio</a><a href="bionuclei-studio2.html">Studio 2.0</a><a href="bionuclei-lab.html">Lab</a><a href="bionuclei-analysis.html">Analyses</a><a href="bionuclei-formats.html">Formats</a><a href="bionuclei-use.html">How to use</a><a href="studio2-guide.html">Assistant guide</a></div><div><h3>Research</h3><a href="results.html">Results</a><a href="research.html">Research record</a><a href="datasets.html">Datasets</a><a href="bionuclei-science.html">Model and data</a><a href="architecture.html">Architecture</a></div><div><h3>Project</h3><a href="gallery.html">Gallery</a><a href="team.html">People</a><a href="community.html">Community</a><a href="biomcp.html">Ecosystem</a></div><div><h3>Code</h3><a href="https://github.com/BurhanAbdullah/BioNuclei-OpenLab">GitHub repository</a><a href="https://github.com/BurhanAbdullah/BioNuclei-OpenLab/blob/main/docs/LIMITATIONS.md">Limitations</a><a href="https://github.com/BurhanAbdullah/BioNuclei-OpenLab/blob/main/SECURITY.md">Security</a><a href="https://github.com/BurhanAbdullah/BioNuclei-OpenLab/blob/main/docs/LICENSES_AND_THIRD_PARTY.md">Licences</a></div></div><div class="foot-bottom"><span>&copy; <span data-year>2026</span> Burhan Abdullah. Open source.</span><span>Research software. Not for clinical diagnosis.</span></div></div></footer>
+<script src="assets/site.js?v=e84d9286f9"></script>
 </body></html>

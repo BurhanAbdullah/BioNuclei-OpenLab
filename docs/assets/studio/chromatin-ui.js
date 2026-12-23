@@ -1,10 +1,10 @@
 // Chromatin panel: domain analysis per nucleus and comparisons between
 // experimental groups, with biological replicates as the unit of inference.
 
-import { DOMAIN_METHODS, CHROMATIN_DEFINITIONS, analyseChromatin } from './chromatin.js?v=741f890ba4';
+import { DOMAIN_METHODS, CHROMATIN_DEFINITIONS, analyseChromatin } from './chromatin.js?v=11259e663b';
 import { describe, mean, welchT, mannWhitney, hedgesG } from './stats.js?v=da3c4c30c6';
-import { getPlane, SOFTWARE } from './stack.js?v=8ccf33ec96';
-import { toCsv } from './export.js?v=6f4770cdca';
+import { getPlane, SOFTWARE, plural } from './stack.js?v=80ede77285';
+import { toCsv } from './export.js?v=489f05db26';
 
 const html = String.raw;
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -25,7 +25,7 @@ export function mount(studio, root) {
   root.innerHTML = html`
     <p class="ws-muted">Measures how a chromatin or DNA marker is organised inside each nucleus: bright domains, their size and spacing, how concentrated the signal is, its texture and where it sits between the centre and the edge. Then compares experimental groups using biological replicates.</p>
     <p class="st-note">A bright domain is a region where the chosen marker's signal is concentrated. It is not by itself evidence of heterochromatin or euchromatin. That depends on the marker, controls and the experiment.</p>
-    <div id="chEmpty" class="st-note">Open an image and segment nuclei in the Morphology step first.</div>
+    <div id="chEmpty" class="st-note">Open an image and segment nuclei in Segmentation first.</div>
     <div id="chBody" hidden>
       <div class="st-ops">
         <div class="st-op">
@@ -76,7 +76,7 @@ export function mount(studio, root) {
         <label>Biological replicate <input id="cmpRep" type="text" maxlength="40" placeholder="1"></label>
         <button class="ws-btn small" type="button" id="cmpAdd" disabled>Add this image's nuclei</button>
       </div>
-      <div class="st-table-wrap" id="cmpSetsWrap" hidden><table class="st-table" id="cmpSets"></table></div>
+      <div class="st-table-wrap" id="cmpSetsWrap" hidden tabindex="0" role="region" aria-label="Groups"><table class="st-table" id="cmpSets"></table></div>
       <div class="st-row">
         <button class="ws-btn ghost small" type="button" id="cmpSave" disabled>Save comparison (JSON)</button>
         <label class="ws-btn ghost small st-file">Load comparison <input id="cmpLoad" type="file" accept=".json,application/json"></label>
@@ -89,7 +89,7 @@ export function mount(studio, root) {
           <label>Group B <select id="cmpB"></select></label>
         </div>
         <div id="cmpPlot" class="st-plot" role="img" aria-label="Distribution of the chosen measurement per condition"></div>
-        <div class="st-table-wrap"><table class="st-table" id="cmpTable"></table></div>
+        <div class="st-table-wrap" tabindex="0" role="region" aria-label="Group comparison"><table class="st-table" id="cmpTable"></table></div>
         <div id="cmpTests"></div>
         <div class="st-row"><button class="ws-btn ghost small" type="button" id="cmpSummaryCsv">Summary CSV</button></div>
       </div>
@@ -117,7 +117,7 @@ export function mount(studio, root) {
   function gate() {
     const ok = !!studio.stack && objectsFit();
     q('#chEmpty').hidden = ok; q('#chBody').hidden = !ok;
-    q('#chEmpty').textContent = studio.stack ? 'Segment nuclei in the Morphology step first. This analysis runs inside those nuclei.' : 'Open an image and segment nuclei in the Morphology step first.';
+    q('#chEmpty').textContent = studio.stack ? 'Segment nuclei in Segmentation first. This analysis runs inside those nuclei.' : 'Open an image and segment nuclei in Segmentation first.';
   }
 
   function run() {
@@ -125,7 +125,7 @@ export function mount(studio, root) {
     const c = +q('#chChannel').value, dnaC = q('#chDna').value === '' ? null : +q('#chDna').value;
     if (dnaC === c) { studio.message('Choose a DNA channel different from the marker channel, or None.', 'error'); return; }
     studio.message('Analysing chromatin domains.', 'busy');
-    setTimeout(() => {
+    return new Promise(done => setTimeout(() => {
       try {
         const t0 = performance.now();
         const out = analyseChromatin(getPlane(s, { c, z: studio.z, t: studio.t }), o.labels, s.width, s.height, {
@@ -138,8 +138,18 @@ export function mount(studio, root) {
         render(); studio.redraw();
         studio.message(`Analysed ${out.nuclei.length} nuclei and found ${out.domainCount} domains in ${st.result.ms.toFixed(0)} ms.`);
       } catch (e) { studio.message(`Chromatin analysis failed: ${e.message}`, 'error'); }
-    }, 20);
+      done();
+    }, 20));
   }
+  // For the assistant (Studio 2.0): the same controls, then the same run.
+  studio.chromatinTool = {
+    get result() { return st.result && !st.stale ? st.result : null; },
+    async run({ channel = null } = {}) {
+      if (channel != null) { q('#chChannel').value = String(channel); q('#chMarker').value = studio.stack.channels[channel]?.name || ''; if (q('#chDna').value === String(channel)) q('#chDna').value = ''; }
+      const before = st.result; await run();
+      return st.result !== before ? st.result : null;
+    },
+  };
 
   function render() {
     const r = st.result; q('#chResults').hidden = !r; q('#cmpAdd').disabled = !r || st.stale;
@@ -277,7 +287,7 @@ export function mount(studio, root) {
     try {
       const d = JSON.parse(await f.text());
       if (d.kind !== 'chromatin_comparison' || !Array.isArray(d.sets) || !d.sets.every(s => s.condition && s.replicate && Array.isArray(s.nuclei))) throw new Error('This is not a saved chromatin comparison.');
-      st.sets = d.sets; renderSets(); studio.message(`Loaded ${d.sets.length} image(s) into the comparison.`);
+      st.sets = d.sets; renderSets(); studio.message(`Loaded ${plural(d.sets.length, 'image')} into the comparison.`);
     } catch (err) { studio.message(`The comparison could not be loaded: ${err.message}`, 'error'); }
   });
   q('#cmpCsv').addEventListener('click', () => {

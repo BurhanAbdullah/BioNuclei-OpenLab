@@ -5,13 +5,13 @@
 // in this browser tab.
 
 import { makeVolume, round, trends, proximity } from './organelle-core.js?v=6456c7674d';
-import { analyseLysosomes, LYSOSOME_DEFINITIONS } from './lysosome.js?v=8a5a07a7bd';
-import { analyseMitochondria, mitoDynamics, analyseCristae, cristaeDynamics, MITO_SEGMENTATION, MITO_DEFINITIONS, MITO_CLASSES, CRISTAE_DEFINITIONS } from './mitochondria.js?v=2db625a997';
-import { analyseER, analyseGolgi, ER_DEFINITIONS, GOLGI_DEFINITIONS } from './ergolgi.js?v=51cde2a3d1';
-import { analyseCytoskeleton, CYTO_PRESETS, CYTO_DEFINITIONS } from './cytoskeleton.js?v=7a76cfafe2';
-import { getPlane, SOFTWARE } from './stack.js?v=8ccf33ec96';
-import { readTiff } from './tiff.js?v=5875baecf9';
-import { toCsv } from './export.js?v=6f4770cdca';
+import { analyseLysosomes, LYSOSOME_DEFINITIONS } from './lysosome.js?v=5715ba6cde';
+import { analyseMitochondria, mitoDynamics, analyseCristae, cristaeDynamics, MITO_SEGMENTATION, MITO_DEFINITIONS, MITO_CLASSES, CRISTAE_DEFINITIONS } from './mitochondria.js?v=ff1152bd7c';
+import { analyseER, analyseGolgi, ER_DEFINITIONS, GOLGI_DEFINITIONS } from './ergolgi.js?v=4bad9847cc';
+import { analyseCytoskeleton, CYTO_PRESETS, CYTO_DEFINITIONS } from './cytoskeleton.js?v=2c4db7b4ae';
+import { getPlane, SOFTWARE, plural } from './stack.js?v=80ede77285';
+import { readTiff } from './tiff.js?v=4f5f8abe2b';
+import { toCsv } from './export.js?v=489f05db26';
 
 const html = String.raw;
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -54,7 +54,7 @@ function paramsHtml(k) {
       <label title="Fraction of the smaller object two objects must share to be linked between frames">Event overlap <input id="${id('ov')}" type="number" min="0.05" max="1" step="0.05" value="0.2"></label></div>`,
     cristae: html`
       <div class="st-row"><label>Cristae look <select id="${id('pol')}"><option value="dark">Dark on a bright matrix (TEM, FIB-SEM)</option><option value="bright">Bright on a dark matrix (STED, SIM, membrane dye)</option></select></label>
-      <label>Mitochondria <select id="${id('mito')}"><option value="auto-bright">Find them: brighter than the cytoplasm</option><option value="auto-dark">Find them: darker than the cytoplasm</option><option value="objects">Use the Morphology objects (2-D)</option></select></label></div>
+      <label>Mitochondria <select id="${id('mito')}"><option value="auto-bright">Find them: brighter than the cytoplasm</option><option value="auto-dark">Find them: darker than the cytoplasm</option><option value="objects">Use the Segmentation objects (2-D)</option></select></label></div>
       <div class="st-row"><label>Crista width scale (px) <input id="${id('cs')}" type="number" min="0.5" step="0.25" value="1"></label>
       <label>Edge margin (px) <input id="${id('edge')}" type="number" min="0" step="0.5" value="2"></label>
       <label>Min crista size (voxels) <input id="${id('cmin')}" type="number" min="1" step="1" value="4" data-3d-value="20"></label>
@@ -68,13 +68,13 @@ function paramsHtml(k) {
       <label>Min element size (voxels) <input id="${id('min')}" type="number" min="1" step="1" value="4"></label>
       <label title="Dispersed when the RMS radius of the Golgi signal is above this (µm when calibrated)">Dispersed radius <input id="${id('disp')}" type="number" min="0" step="any" placeholder="4 µm or 20 px"></label>
       <label>Fragmented from (elements) <input id="${id('frag')}" type="number" min="2" step="1" value="6"></label></div>
-      <div class="st-row"><label><input type="checkbox" class="st-switch" id="${id('cells')}"> Per cell, Morphology objects as nuclei (2-D)</label>
+      <div class="st-row"><label><input type="checkbox" class="st-switch" id="${id('cells')}"> Per cell, Segmentation objects as nuclei (2-D)</label>
       <label>Cell radius around nuclei (px) <input id="${id('exp')}" type="number" min="0" step="1" value="40"></label></div>`,
     cyto: html`
       <div class="st-row"><label>Preset <select id="${id('preset')}">${Object.entries(CYTO_PRESETS).map(([v, o]) => `<option value="${v}">${o.label}</option>`).join('')}</select></label>
       <label>Filament scale (px) <input id="${id('fs')}" type="number" min="0.5" step="0.25" value="1"></label>
       <label>Cortical width (px) <input id="${id('cort')}" type="number" min="1" step="1" value="3"></label>
-      <label>Cell region <select id="${id('region')}"><option value="auto">Find the cell automatically</option><option value="objects">Use the Morphology objects (2-D)</option><option value="all">Whole image</option></select></label></div>`,
+      <label>Cell region <select id="${id('region')}"><option value="auto">Find the cell automatically</option><option value="objects">Use the Segmentation objects (2-D)</option><option value="all">Whole image</option></select></label></div>`,
   }[k];
 }
 
@@ -101,7 +101,7 @@ export function mount(studio, root) {
             <label><input type="checkbox" class="st-switch" id="orgBatch" role="switch"> Batch: run on many files</label>
             <span id="orgBatchBox" hidden><input type="file" id="orgBatchFiles" multiple accept=".tif,.tiff,.ome.tif,.ome.tiff,image/tiff"> <span class="ws-muted small" id="orgBatchCount"></span></span>
           </div>
-          <p class="ws-muted small" id="orgBatchHelp" hidden>Every file is analysed with the switched-on modules, the channel numbers and the settings above, one file at a time in this tab. Nothing is uploaded. Morphology objects of the open image are not used in a batch.</p>
+          <p class="ws-muted small" id="orgBatchHelp" hidden>Every file is analysed with the switched-on modules, the channel numbers and the settings above, one file at a time in this tab. Nothing is uploaded. Segmentation objects of the open image are not used in a batch.</p>
           <div class="st-row">
             <label><input type="checkbox" class="st-switch" id="orgProx" role="switch"> Proximity between organelles</label>
             <label title="Two organelles count as close when within this distance (µm when calibrated, otherwise px)">Within <input id="orgProxD" type="number" min="0" step="any" value="0.3"></label>
@@ -125,7 +125,7 @@ export function mount(studio, root) {
           <div class="st-tabs" id="orgTabs" role="tablist"></div>
           <dl class="st-meta" id="orgSummary"></dl>
           <p class="st-note" id="orgStale" hidden>The image changed after the analysis. Run it again before exporting.</p>
-          <div class="st-table-wrap" id="orgTableWrap"><table class="st-table" id="orgTable"></table></div>
+          <div class="st-table-wrap" id="orgTableWrap" tabindex="0" role="region" aria-label="Organelle measurements"><table class="st-table" id="orgTable"></table></div>
           <div class="st-row" id="orgExports"></div>
         </div>
       </div>
@@ -163,6 +163,9 @@ export function mount(studio, root) {
 
   function fill() {
     const s = studio.stack, opts = s.channels.map((ch, c) => `<option value="${c}">${c + 1}. ${esc(ch.name || `Channel ${c + 1}`)}</option>`).join('');
+    // A frame interval recorded in the file (ImageJ finterval or OME TimeIncrement) fills the
+    // field for each new image. The user can still change it.
+    q('#orgDt').value = s.calibration?.t ? +s.calibration.t.toPrecision(6) : '';
     const taken = new Set();
     for (const [k, m] of Object.entries(MODULES)) {
       const sel = q(`#ch-${k}`); sel.innerHTML = opts;
@@ -193,24 +196,24 @@ export function mount(studio, root) {
   }
 
   // One time point of one module (all but lysosomes, which need the whole series).
-  // objs: Morphology objects of the open image (null in batch mode, where they do not apply).
+  // objs: Segmentation objects of the open image (null in batch mode, where they do not apply).
   function analyseOne(k, vol, t3, s, objs) {
     if (k === 'mito') return analyseMitochondria(vol, { method: q('#mito-seg').value, sigma: p(k, 'sig', 1), minSize: p(k, 'min', 4), punctateLength: p(k, 'punct', null), swollenDiameter: p(k, 'swol', null) });
     if (k === 'cristae') {
       const src = q('#cristae-mito').value, fits = objs && objs.width === s.width && objs.height === s.height;
-      if (src === 'objects' && (!fits || t3)) throw new Error('Cristae: Morphology objects are 2-D and must be segmented first. Let the module find the mitochondria instead.');
+      if (src === 'objects' && (!fits || t3)) throw new Error('Cristae: Segmentation objects are 2-D and must be segmented first. Let the module find the mitochondria instead.');
       const cs = p(k, 'cs', 1);
       return analyseCristae(vol, { mitoLabels: src === 'objects' ? objs.labels : null, mitoPolarity: src === 'auto-dark' ? 'dark' : 'bright', polarity: q('#cristae-pol').value, sigmas: [cs, cs * 1.5], edgeExclusion: p(k, 'edge', 2), minCristaSize: p(k, 'cmin', 4), dropBoundaryParallel: q('#cristae-par').checked });
     }
     if (k === 'er') return analyseER(vol, { sigma: p(k, 'sig', 1), sheetRadius: p(k, 'sheet', 2.5), minPolygonSize: p(k, 'poly', 6) });
     if (k === 'golgi') {
       const per = q('#golgi-cells').checked, fits = objs && objs.width === s.width && objs.height === s.height;
-      if (per && (!fits || t3)) throw new Error('Golgi: per-cell analysis needs nuclei from the Morphology step and runs in 2-D.');
+      if (per && (!fits || t3)) throw new Error('Golgi: per-cell analysis needs nuclei from Segmentation and runs in 2-D.');
       return analyseGolgi(vol, { sigma: p(k, 'sig', 1), minSize: p(k, 'min', 4), dispersedRadius: p(k, 'disp', null), fragmentedElements: p(k, 'frag', 6), regions: per ? objs.labels : null, regionExpand: per ? p(k, 'exp', 40) : 0, nucleusMask: per ? Uint8Array.from(objs.labels, l => (l ? 1 : 0)) : null });
     }
     const reg = q('#cyto-region').value;
     let cellMask = null;
-    if (reg === 'objects') { if (!(objs && objs.width === s.width && objs.height === s.height) || t3) throw new Error('Actin and microtubules: use the automatic cell region in 3-D, or segment cells in the Morphology step first.'); cellMask = Uint8Array.from(objs.labels, l => (l ? 1 : 0)); }
+    if (reg === 'objects') { if (!(objs && objs.width === s.width && objs.height === s.height) || t3) throw new Error('Actin and microtubules: use the automatic cell region in 3-D, or segment cells in Segmentation first.'); cellMask = Uint8Array.from(objs.labels, l => (l ? 1 : 0)); }
     const fs = p(k, 'fs', 1);
     return analyseCytoskeleton(vol, { preset: q('#cyto-preset').value, ridgeSigmas: [fs, fs * 1.5], cellMask, autoCell: reg === 'auto', corticalWidth: p(k, 'cort', 3) * vol.spacing[0] });
   }
@@ -333,7 +336,7 @@ export function mount(studio, root) {
         try { s = await readTiff(await f.arrayBuffer(), { UTIF: window.UTIF, name: f.name }); }
         catch (e) { batch.errors.push({ file: f.name, module: 'all', error: e.message }); continue; }
         const need = Math.max(...mods.map(k => +q(`#ch-${k}`).value)) + 1;
-        if (s.sizeC < need) { batch.errors.push({ file: f.name, module: 'all', error: `has ${s.sizeC} channel(s), the switched-on modules use channel ${need}` }); continue; }
+        if (s.sizeC < need) { batch.errors.push({ file: f.name, module: 'all', error: `has ${plural(s.sizeC, 'channel')}, the switched-on modules use channel ${need}` }); continue; }
         const f3 = t3 && s.sizeZ > 1, fAll = all && s.sizeT > 1;
         let use = mods;
         if (mods.includes('lysosome') && !fAll) { batch.errors.push({ file: f.name, module: 'lysosome', error: 'tracking needs a time series; skipped for this file' }); use = mods.filter(k => k !== 'lysosome'); }
@@ -355,7 +358,7 @@ export function mount(studio, root) {
       st.batch = batch; st.results = {}; st.meta = null; st.proximity = null; st.stale = false;
       st.tab = mods[0];
       render(); studio.redraw();
-      studio.message(`Batch done: ${batch.done} of ${files.length} file(s) analysed in ${(batch.ms / 1000).toFixed(1)} s${batch.errors.length ? `, ${batch.errors.length} problem(s) listed under Problems` : ''}.`, batch.errors.length ? 'error' : undefined);
+      studio.message(`Batch done: ${batch.done} of ${plural(files.length, 'file')} analysed in ${(batch.ms / 1000).toFixed(1)} s${batch.errors.length ? `, ${plural(batch.errors.length, 'problem')} listed under Problems` : ''}.`, batch.errors.length ? 'error' : undefined);
     } catch (e) {
       studio.message(`Batch failed: ${e.message}`, 'error'); console.error(e);
     } finally { st.running = false; refresh(); }
@@ -455,11 +458,11 @@ export function mount(studio, root) {
     if (!tabs.includes(st.tab)) st.tab = tabs[0];
     const name = k => (k === 'proximity' ? 'Proximity' : k === 'problems' ? `Problems (${b.errors.length})` : MODULES[k].name);
     q('#orgTabs').innerHTML = tabs.map(k => `<button type="button" class="st-tab" role="tab" data-tab="${k}" aria-selected="${k === st.tab}">${esc(name(k))}</button>`).join('');
-    const items = [['Batch', `${b.done} of ${b.files} file(s) analysed`], ['Time', `${(b.ms / 1000).toFixed(1)} s`], ['Settings', `${b.meta.three ? '3-D where the file has a Z-stack' : '2-D (middle plane of a Z-stack)'}${b.meta.all ? ', all time points' : ', first time point'}`]];
+    const items = [['Batch', `${b.done} of ${plural(b.files, 'file')} analysed`], ['Time', `${(b.ms / 1000).toFixed(1)} s`], ['Settings', `${b.meta.three ? '3-D where the file has a Z-stack' : '2-D (middle plane of a Z-stack)'}${b.meta.all ? ', all time points' : ', first time point'}`]];
     let rows, exports;
     if (st.tab === 'proximity') { rows = b.proximity; exports = { proximity: rows }; }
     else if (st.tab === 'problems') { rows = b.errors; exports = { problems: rows }; }
-    else { rows = b.tables[st.tab].per_file; exports = { per_file: rows, details: b.tables[st.tab].details }; items.push(['Rows', `${rows.length} file(s), ${b.tables[st.tab].details.length} detail row(s)`]); }
+    else { rows = b.tables[st.tab].per_file; exports = { per_file: rows, details: b.tables[st.tab].details }; items.push(['Rows', `${plural(rows.length, 'file')}, ${b.tables[st.tab].details.length.toLocaleString('en')} detail rows`]); }
     q('#orgSummary').innerHTML = items.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(String(v))}</dd>`).join('');
     table(rows);
     q('#orgExports').innerHTML = Object.keys(exports).filter(k => exports[k]?.length).map(k => `<button class="ws-btn ghost small" type="button" data-csv="${k}">${esc(k.replace(/_/g, ' '))} CSV</button>`).join('') + '<button class="ws-btn ghost small" type="button" id="orgJson">Settings, all modules (JSON)</button>';

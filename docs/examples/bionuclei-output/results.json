@@ -1,5 +1,34 @@
 {
-  "n_instances": 12,
-  "image_shape": [1024, 1024],
-  "notes": "Illustrative schema example only; not benchmark evidence."
+  "n_instances": 131,
+  "image_shape_px": [
+    520,
+    696
+  ],
+  "image_shape": [
+    520,
+    696
+  ],
+  "image_shape_unit": "px",
+  "decoder": "seeded",
+  "spatial_calibration": {
+    "available": false,
+    "physical_measurements": "not reported because calibrated pixel dimensions are unavailable"
+  },
+  "measurement_units": {
+    "area_pixels": "px\u00b2",
+    "centroid_*_px": "px",
+    "bbox_*_px": "px",
+    "area_um2": "\u00b5m\u00b2",
+    "centroid_*_um": "\u00b5m",
+    "bbox_*_um": "\u00b5m",
+    "major_axis_length_um": "\u00b5m",
+    "minor_axis_length_um": "\u00b5m",
+    "equivalent_diameter_um": "\u00b5m",
+    "perimeter_um": "\u00b5m",
+    "eccentricity": "dimensionless",
+    "solidity": "dimensionless",
+    "extent": "dimensionless",
+    "orientation_rad": "rad",
+    "circularity": "dimensionless"
+  }
 }

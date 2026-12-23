@@ -1,7 +1,7 @@
 // Module worker for Image Studio. Runs one task from tasks.js and posts the result back.
 // The page terminates the worker when the user presses Cancel, which stops the work at once.
 
-import { TASKS } from './tasks.js?v=02f0910f45';
+import { TASKS } from './tasks.js?v=f0ec397ae8';
 
 self.onmessage = async (event) => {
   const { op, args } = event.data;

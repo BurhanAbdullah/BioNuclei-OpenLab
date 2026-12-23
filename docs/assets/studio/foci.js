@@ -12,7 +12,7 @@
 // Spots are not assumed to be single molecules or single particles.
 
 import { label, regions, watershed } from './labels.js?v=069e3be880';
-import { SOFTWARE } from './stack.js?v=8ccf33ec96';
+import { SOFTWARE } from './stack.js?v=80ede77285';
 
 export const FOCI_METHODS = {
   log: { label: 'Laplacian of Gaussian (recommended for small spots)', help: 'Best for round, diffraction-limited spots such as smFISH or uptake puncta. Set the spot diameter to the typical spot size.' },
@@ -261,6 +261,11 @@ export function detect(plane, w, h, { method = 'log', diameter = 3, sensitivity 
     r = response(plane, w, h, method, sigma);
   }
   const noise = robustNoise(r);
+  // Photon-limited images (a few counts per pixel) have noise with long tails, so a threshold in
+  // units of the median absolute deviation counts noise as spots. Found on real gamma-H2AX images.
+  const warnings = [];
+  const level = robustNoise(plane).median;
+  if (absoluteThreshold == null && method !== 'adaptive' && level < 10) warnings.push(`This image has very few counts per pixel (median ${+level.toFixed(1)}), so its noise is not Gaussian and this threshold can count noise as spots. Raise Sensitivity until an untreated control image shows few spots, then use that setting for every image.`);
   const threshold = absoluteThreshold != null ? absoluteThreshold : noise.median + sensitivity * noise.sigma;
   const md = minDistance != null ? minDistance : Math.max(1, Math.round((method === 'blob' ? Math.min(...scales) : diameter) / 2));
   let peaks;
@@ -305,7 +310,7 @@ export function detect(plane, w, h, { method = 'log', diameter = 3, sensitivity 
   }
   spots.forEach((s, i) => { s.id = i + 1; });
   return {
-    spots,
+    spots, warnings,
     parameters: { method, diameter_px: diameter, sigma_px: +sigma.toFixed(4), sensitivity, threshold: +threshold.toFixed(6), threshold_rule: absoluteThreshold != null ? 'absolute' : 'median + sensitivity x 1.4826 x MAD of the filter response', response_median: noise.median, response_noise: noise.sigma, min_distance_px: md, min_area_px: minArea, max_area_px: Number.isFinite(maxArea) ? maxArea : null, filter_boundary: 'reflect',
       ...(segmenting ? { watershed_split: !!split } : {}),
       ...(method === 'adaptive' ? { local_background_sigma_px: Math.max(5, 4 * diameter), response_units: 'local z-score' } : {}),

@@ -30,6 +30,8 @@ window.BIONUCLEI_CONFIG = {
  * their event handlers cannot race analyzer page initialization. */
 (function () {
   function load() {
+    // Only the Lab analyzer uses these layers. Other pages (Image Studio) load nothing more.
+    if (!document.getElementById('analyzeButton')) return;
     if (window.__BIONUCLEI_PROGRESS_BOOTED) return;
     var script = document.createElement('script');
     script.src = 'assets/bionuclei-progress.js?v=20260920-6';

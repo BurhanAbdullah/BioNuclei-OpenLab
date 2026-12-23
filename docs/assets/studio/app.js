@@ -1,15 +1,20 @@
 // Image Studio page controller. Wires the interface to the tested engine
 // modules. All processing happens in this browser tab.
 
-import { readTiff } from './tiff.js?v=5875baecf9';
-import { getPlane, planeStats, describe, StudioError, typeRange, SOFTWARE } from './stack.js?v=8ccf33ec96';
-import { mountTour } from './tour.js?v=87a59a6e31';
-import { buildSession, parseSession, replaySession } from './session.js?v=89fe2c3cec';
-import { runTask } from './offload.js?v=c0f6d12c33';
-import { crop, cropZT, splitChannel, mergeChannels, reinterpretPages, project, backgroundPreview, BACKGROUND_METHODS, estimateSeconds } from './ops.js?v=5cea3f5113';
+import { readTiff } from './tiff.js?v=4f5f8abe2b';
+import { getPlane, planeStats, describe, StudioError, typeRange, SOFTWARE, plural } from './stack.js?v=80ede77285';
+import { mountTour } from './tour.js?v=682f8f082e';
+import { mountLayers } from './layers.js?v=ac3b2478cc';
+import { mountPalette } from './palette.js?v=8277e6888b';
+import { mountShell } from './shell.js?v=ed5c1ab650';
+import { mountBench } from './bench.js?v=a9fe62def5';
+import { mountWorkstation } from './workstation.js?v=aa04ce41c3';
+import { buildSession, parseSession, replaySession } from './session.js?v=cbce9673a0';
+import { runTask } from './offload.js?v=c0aac444df';
+import { crop, cropZT, splitChannel, mergeChannels, reinterpretPages, project, backgroundPreview, BACKGROUND_METHODS, estimateSeconds } from './ops.js?v=278433bc63';
 import { renderComposite, histogram, autoRange, windowFromBC, bcFromWindow } from './display.js?v=62d025bec9';
 import { renderFigure } from './figure.js?v=e120c97f7a';
-import { writeTiff, provenanceJson } from './export.js?v=6f4770cdca';
+import { writeTiff, provenanceJson } from './export.js?v=489f05db26';
 
 const $ = id => document.getElementById(id);
 const state = { original: null, current: null, versions: [], redo: [], compare: false, compareDisplay: null, display: [], z: 0, t: 0, zoom: null, cropping: false, sel: null, bgPreview: false, previewCache: null, listeners: [] };
@@ -21,6 +26,13 @@ export const studio = {
   // A module that loads after an image was opened learns about it straight away.
   onChange(fn) { state.listeners.push(fn); if (state.current) fn(state.current); },
   redraw: () => draw(),
+  // Display zoom: null means fit to the viewer. Listeners hear every change (scale bar).
+  get scale() { return state.current ? currentScale() : null; },
+  setZoom(z) { state.zoom = z; applyZoom(); },
+  zoomListeners: [],
+  onZoom(fn) { this.zoomListeners.push(fn); },
+  // Apply a recorded operation to the current image, with undo, history and status messages.
+  apply: (label, fn, options) => applyOp(label, fn, options),
   // Run a heavy task from tasks.js in a Web Worker with a Cancel button. Resolves to the
   // result, or to null after a cancel or an error (the status line then says which).
   task: (label, op, args) => busy(label, signal => runTask(op, args, { signal }), { cancellable: true }),
@@ -28,6 +40,11 @@ export const studio = {
   overlays: [], // further drawing functions, in order (the morphology module adds one)
   // Segmented objects shared between modules: { labels, count, width, height, source }.
   objects: null,
+  // Display settings of one channel, changed from outside the Channels panel (the Layers panel).
+  setDisplay(c, patch) { const d = state.display[c]; if (!d) return; Object.assign(d, patch); if (d.min >= d.max) d.max = d.min + 1; buildChannels(); draw(); },
+  autoDisplay(c) { const s = state.current; if (!s) return; const [min, max] = autoRange(getPlane(s, { c, z: state.z, t: state.t })); this.setDisplay(c, { min, max }); },
+  drawListeners: [], // called after every redraw
+  onDraw(fn) { this.drawListeners.push(fn); },
   objectListeners: [],
   setObjects(o) { this.objects = o; this.objectListeners.forEach(fn => fn(o)); },
   onObjects(fn) { this.objectListeners.push(fn); },
@@ -35,6 +52,7 @@ export const studio = {
   clickOwner: null,
   claimClick(name) { this.clickOwner = name; document.dispatchEvent(new CustomEvent('studio-click-owner', { detail: name })); },
   message: (text, kind) => message(text, kind),
+  openStack: stack => setOriginal(stack),
   download: (name, data, type) => download(name, data, type),
   canvasToImage: (ev) => canvasToImage(ev),
   canvas: () => $('studioCanvas'),
@@ -75,9 +93,10 @@ async function busy(label, work, { cancellable = false } = {}) {
 
 function setStep(step) {
   document.querySelectorAll('#studioSteps li').forEach(li => {
-    const order = ['open', 'inspect', 'process', 'morph', 'foci', 'chromatin', 'organelles', 'view3d', 'export'];
+    const order = ['open', 'inspect', 'process', 'regions', 'morph', 'foci', 'chromatin', 'organelles', 'tracking', 'molecules', 'phenotype', 'spatial', 'view3d', 'batch', 'export'];
     li.classList.toggle('is-active', li.dataset.step === step);
-    li.classList.toggle('is-done', order.indexOf(li.dataset.step) < order.indexOf(step));
+    const at = order.indexOf(li.dataset.step); // tools outside the step order are never "done"
+    li.classList.toggle('is-done', at >= 0 && at < order.indexOf(step));
   });
 }
 
@@ -108,7 +127,7 @@ function setOriginal(stack) {
   $('studioWork').hidden = false; // show first so the viewer has a width to fit to
   setCurrent(stack, true);
   setStep('inspect');
-  message(`Opened ${stack.source.name}: ${stack.width} x ${stack.height}, ${stack.sizeC} channel(s), ${stack.sizeZ} Z plane(s), ${stack.sizeT} time point(s).`);
+  message(`Opened ${stack.source.name}: ${stack.width} × ${stack.height} px, ${plural(stack.sizeC, 'channel')}, ${plural(stack.sizeZ, 'Z plane')}, ${plural(stack.sizeT, 'time point')}.`);
 }
 
 function setCurrent(stack, resetDisplay = false) {
@@ -202,12 +221,19 @@ function draw() {
   canvas.getContext('2d').putImageData(new ImageData(rgba, s.width, s.height), 0, 0);
   syncOverlay();
   drawOverlay();
+  studio.drawListeners.forEach(fn => fn());
 }
 
 // Display scale only. Fit scales the image to the viewer, small images included.
 function fitScale() {
   const s = viewStack(), wrap = $('canvasWrap');
-  const availW = Math.max(100, wrap.clientWidth), availH = Math.max(200, window.innerHeight * 0.7);
+  // On wide screens the viewer has a fixed height, so fit to it. Elsewhere the page scrolls.
+  const boxed = window.matchMedia('(min-width:1200px)').matches && wrap.clientHeight > 200;
+  const css = getComputedStyle(wrap), px = v => parseFloat(v) || 0, cap = px(css.maxHeight);
+  const padX = px(css.paddingLeft) + px(css.paddingRight), padY = px(css.paddingTop) + px(css.paddingBottom);
+  const availW = Math.max(100, wrap.clientWidth - padX);
+  // Below that width the viewer grows to a maximum height. Fit stays inside it, so nothing scrolls.
+  const availH = boxed ? wrap.clientHeight - padY : Math.max(200, Math.min(window.innerHeight * 0.7, (cap || Infinity) - padY));
   return Math.min(availW / s.width, availH / s.height);
 }
 function currentScale() { return state.zoom ?? fitScale(); }
@@ -219,6 +245,14 @@ new ResizeObserver(entries => {
   const width = Math.round(entries[0].contentRect.width);
   if (width && width !== lastWrapWidth) { lastWrapWidth = width; if (state.current && state.zoom == null) applyZoom(); }
 }).observe($('canvasWrap'));
+// Zoom by a factor and keep one place still: the pointer, or the middle of the viewer.
+function zoomBy(factor, at = null) {
+  const wrap = $('canvasWrap'), canvas = $('studioCanvas'), w = wrap.getBoundingClientRect(), x = at ? at.x - w.left : wrap.clientWidth / 2, y = at ? at.y - w.top : wrap.clientHeight / 2;
+  const a = canvas.getBoundingClientRect(), fx = (x + w.left - a.left) / a.width, fy = (y + w.top - a.top) / a.height;
+  state.zoom = Math.max(0.05, Math.min(32, currentScale() * factor)); applyZoom();
+  const b = canvas.getBoundingClientRect();
+  wrap.scrollLeft += b.left + fx * b.width - w.left - x; wrap.scrollTop += b.top + fy * b.height - w.top - y;
+}
 function applyZoom() {
   if (!state.current) return;
   const scale = currentScale(), canvas = $('studioCanvas'), v = viewStack();
@@ -226,6 +260,7 @@ function applyZoom() {
   canvas.style.height = `${Math.round(v.height * scale)}px`;
   $('zoomLevel').textContent = `${Math.round(scale * 100)}%`;
   syncOverlay();
+  studio.zoomListeners.forEach(fn => fn(scale));
 }
 
 function syncOverlay() {
@@ -355,8 +390,8 @@ function escapeHtml(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp
 function buildMeta() {
   const s = state.current, d = describe(s), src = s.source || {};
   const rows = [
-    ['File', src.name], ['Size', `${d.width} x ${d.height} px`], ['Channels', d.channels], ['Z planes', d.zPlanes], ['Time points', d.timePoints],
-    ['Pixel type', `${s.dtype}${src.bitsPerSample ? ` (${src.bitsPerSample}-bit in file)` : ''}`], ['Pixel size', d.pixelSize], ['Z spacing', d.zSpacing],
+    ['File', src.name], ['Size', `${d.width} × ${d.height} px`], ['Channels', d.channels], ['Z planes', d.zPlanes], ['Time points', d.timePoints],
+    ['Pixel type', `${s.dtype}${src.bitsPerSample ? ` (${src.bitsPerSample}-bit in file)` : ''}`], ['Pixel size', d.pixelSize], ['Z spacing', d.zSpacing], ['Frame interval', d.frameInterval],
     ['Axes', d.axes], ['Channel names', d.channelNames.join(', ')], ['Byte order', src.byteOrder || 'n/a'],
     ['File SHA-256', src.sha256 ? `${src.sha256.slice(0, 16)}…` : 'n/a'],
   ];
@@ -439,6 +474,20 @@ function wire() {
   ['dragleave', 'drop'].forEach(t => drop.addEventListener(t, () => drop.classList.remove('is-over')));
   drop.addEventListener('drop', e => { e.preventDefault(); const f = e.dataTransfer.files[0]; if (f) openFile(f); });
   $('studioSample').addEventListener('click', openSample);
+  mountWorkstation(studio);
+  mountLayers(studio);
+  mountPalette(studio);
+  mountShell(studio);
+  mountBench(studio);
+  // A TIFF dropped anywhere on the page opens, as on the drop area.
+  const isFile = e => [...(e.dataTransfer?.types || [])].includes('Files');
+  addEventListener('dragover', e => { if (isFile(e)) e.preventDefault(); });
+  addEventListener('drop', e => {
+    if (!isFile(e) || e.defaultPrevented || e.target.closest?.('input[type=file]')) return;
+    e.preventDefault();
+    const f = e.dataTransfer.files[0]; if (!f) return;
+    if (/\.tiff?$/i.test(f.name)) openFile(f); else message('Drop a TIFF or OME-TIFF file.', 'warn');
+  });
   if ($('tourStart')) mountTour($('tourStart'), { openSample: async () => { if (!state.current) await openSample(); } });
   $('studioCancel')?.addEventListener('click', () => activeCancel?.abort());
 
@@ -446,8 +495,10 @@ function wire() {
   $('tSlider').addEventListener('input', e => { state.t = +e.target.value; $('tOut').textContent = `${state.t + 1} / ${state.current.sizeT}`; state.previewCache = null; buildChannels(); draw(); state.listeners.forEach(fn => fn(state.current)); });
   window.addEventListener('resize', () => { if (state.current) { applyZoom(); drawOverlay(); } });
   $('fitView').addEventListener('click', () => { state.zoom = null; applyZoom(); });
-  $('zoomIn').addEventListener('click', () => { state.zoom = Math.min(32, currentScale() * 1.5); applyZoom(); });
-  $('zoomOut').addEventListener('click', () => { state.zoom = Math.max(0.05, currentScale() / 1.5); applyZoom(); });
+  $('zoomActual')?.addEventListener('click', () => { state.zoom = 1; applyZoom(); });
+  $('zoomIn').addEventListener('click', () => zoomBy(1.5));
+  $('zoomOut').addEventListener('click', () => zoomBy(1 / 1.5));
+  $('canvasWrap').addEventListener('wheel', e => { if (!(e.ctrlKey || e.metaKey) || !state.current) return; e.preventDefault(); zoomBy(Math.exp(-Math.max(-60, Math.min(60, e.deltaY)) / 150), { x: e.clientX, y: e.clientY }); }, { passive: false });
 
   const canvas = $('studioCanvas');
   canvas.addEventListener('mousemove', e => {
@@ -518,7 +569,7 @@ function wire() {
       const url = URL.createObjectURL(new Blob([JSON.stringify(session, null, 2)], { type: 'application/json' }));
       const a = document.createElement('a'); a.href = url; a.download = `${base}.bionuclei-session.json`; a.click();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
-      message(`Session saved: ${session.history.length} step(s) and the display settings. The image itself is not in the file.`);
+      message(`Session saved: ${plural(session.history.length, 'step')} and the display settings. The image itself is not in the file.`);
     } catch (e) { message(e.message, 'error'); }
   });
   $('sessionOpen').addEventListener('click', () => {
@@ -540,7 +591,7 @@ function wire() {
     if (Array.isArray(d) && d.length === state.display.length) { state.display = state.display.map((cur, i) => ({ ...cur, ...d[i] })); buildChannels(); }
     if (result.session.view) { state.z = Math.min(result.session.view.z | 0, result.stack.sizeZ - 1); state.t = Math.min(result.session.view.t | 0, result.stack.sizeT - 1); buildSliders(); }
     draw(); setStep('process');
-    message(`Session reopened: ${result.session.history.length} step(s) replayed and each one matched the saved pixels. Run analysis panels again if you need their results.`);
+    message(`Session reopened: ${plural(result.session.history.length, 'step')} replayed, and the pixels match the saved ones. Run analysis panels again if you need their results.`);
   });
   $('undoBtn').addEventListener('click', () => {
     if (!state.versions.length) return;
@@ -586,22 +637,48 @@ wire();
 setStep('open');
 document.documentElement.dataset.studio = SOFTWARE;
 // Morphology mounts first so that its objects can feed the foci panel.
-import('./morph-ui.js?v=1ad5ac9264').then(m => m.mount(studio, $('morphMount'))).catch(e => {
+import('./morph-ui.js?v=2caba2e3d2').then(m => m.mount(studio, $('morphMount'))).catch(e => {
   $('morphMount').innerHTML = '<p class="st-note">The morphology module could not be loaded. Reload the page to try again.</p>';
   console.error(e);
-}).finally(() => import('./foci-ui.js?v=59294f2c0f').then(m => m.mount(studio, $('fociMount'))).catch(e => {
+}).finally(() => import('./foci-ui.js?v=6115837232').then(m => m.mount(studio, $('fociMount'))).catch(e => {
   $('fociMount').innerHTML = '<p class="st-note">The foci module could not be loaded. Reload the page to try again.</p>';
   console.error(e);
 }));
-import('./chromatin-ui.js?v=eb98703fab').then(m => m.mount(studio, $('chromatinMount'))).catch(e => {
+import('./chromatin-ui.js?v=b7294da92f').then(m => m.mount(studio, $('chromatinMount'))).catch(e => {
   $('chromatinMount').innerHTML = '<p class="st-note">The chromatin module could not be loaded. Reload the page to try again.</p>';
   console.error(e);
 });
-import('./organelle-ui.js?v=926e3d4d5f').then(m => m.mount(studio, $('organelleMount'))).catch(e => {
+import('./organelle-ui.js?v=c4c3c449bb').then(m => m.mount(studio, $('organelleMount'))).catch(e => {
   $('organelleMount').innerHTML = '<p class="st-note">The organelle module could not be loaded. Reload the page to try again.</p>';
   console.error(e);
 });
-import('./view3d-ui.js?v=15f76bb759').then(m => m.mount(studio, $('view3dMount'))).catch(e => {
+import('./molecule-ui.js?v=0774dc0031').then(m => m.mount(studio, $('moleculeMount'))).catch(e => {
+  $('moleculeMount').innerHTML = '<p class="st-note">The single-molecule module could not be loaded. Reload the page to try again.</p>';
+  console.error(e);
+});
+import('./regions-ui.js?v=938e6ac1b1').then(m => m.mount(studio, $('regionMount'), $('qualityMount'))).catch(e => {
+  $('regionMount').innerHTML = '<p class="st-note">The region module could not be loaded. Reload the page to try again.</p>';
+  console.error(e);
+});
+import('./batch-ui.js?v=87f99ad355').then(m => m.mount(studio, $('batchMount'))).catch(e => {
+  $('batchMount').innerHTML = '<p class="st-note">The batch module could not be loaded. Reload the page to try again.</p>';
+  console.error(e);
+});
+import('./extra-ui.js?v=233b625875').then(m => { m.mountAlign(studio); m.mountColoc(studio, $('colocMount')); m.mountTeach(studio, $('teachMount')); }).catch(console.error);
+import('./track-ui.js?v=2332b07aed').then(m => m.mount(studio, $('trackMount'))).catch(e => {
+  $('trackMount').innerHTML = '<p class="st-note">The tracking module could not be loaded. Reload the page to try again.</p>';
+  console.error(e);
+});
+import('./pheno-ui.js?v=d032fb08bd').then(m => m.mountPhenotype(studio, $('phenoMount'), $('spatialMount'))).catch(e => {
+  for (const id of ['phenoMount', 'spatialMount']) $(id).innerHTML = '<p class="st-note">This module could not be loaded. Reload the page to try again.</p>';
+  console.error(e);
+});
+import('./view3d-ui.js?v=fd59269432').then(m => m.mount(studio, $('view3dMount'))).catch(e => {
   $('view3dMount').innerHTML = '<p class="st-note">The 3-D module could not be loaded. Reload the page to try again.</p>';
   console.error(e);
 });
+
+// Studio 2.0 modules on the same page reach the running Studio through this handle,
+// instead of importing app.js a second time.
+window.BioNucleiStudio = studio;
+document.dispatchEvent(new CustomEvent('bionuclei-studio-ready'));

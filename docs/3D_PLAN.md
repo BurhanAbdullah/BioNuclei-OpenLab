@@ -26,7 +26,7 @@ Audit date: 6 December 2026, main at `a06fa44`. No learned 3-D model exists. Not
 
 | Phase | Needs training | CPU cost estimate | Done when |
 |---|---|---|---|
-| 4.1 Data scripts and frozen splits | No | Download time only. NIS3D is about 12 GB, so patch loading only | Split files and a leakage test are committed |
+| 4.1 Data scripts and frozen splits | No | Download time only. NIS3D is one 3.3 GB zip on Zenodo. Corrected on 16 Dec 2026 from "about 12 GB". BBBC050 is 136 MB | Split files and a leakage test are committed |
 | 4.2 Baselines (E8) | No | Inference only. To be measured, not assumed | E8 protocol frozen before any run, table retained |
 | 4.3 Small model (E9) | Yes | Must fit overnight on 8 cores and 16 GB. If not, the plan says so and 4.2 is the 3-D offering | A finished run with logs and a checkpoint hash |
 | 4.4 Robustness (E10) | Fine-tuning only | Decoder or last layers only | Pre-registered protocol, retained results |

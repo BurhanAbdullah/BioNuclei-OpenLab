@@ -115,11 +115,7 @@ def _measure(
     instances: np.ndarray,
     calibration: SpatialCalibration | None = None,
 ) -> list[dict[str, float | int]]:
-    """Measure instances in pixels and, when calibrated, physical units.
-
-    Pixel-space columns are always retained. Physical columns use canonical
-    micrometres (µm), square micrometres (µm²), and explicitly named suffixes.
-    """
+    """Measure instances in pixels and, when calibrated, physical units."""
     measurements: list[dict[str, float | int]] = []
     pixel_props = regionprops(instances)
     physical_props = (
@@ -138,11 +134,23 @@ def _measure(
             "bbox_max_row_px": int(prop.bbox[2]),
             "bbox_max_col_px": int(prop.bbox[3]),
         }
+        shape = physical_by_label[prop.label] if calibration else prop
+        area = float(prop.area) * calibration.x_um * calibration.y_um if calibration else float(prop.area)
+        perimeter = (
+            _physical_perimeter(prop.image, calibration.x_um, calibration.y_um)
+            if calibration else _physical_perimeter(prop.image, 1.0, 1.0)
+        )
+        row.update({
+            "eccentricity": float(shape.eccentricity),
+            "solidity": float(shape.solidity),
+            "extent": float(shape.extent),
+            "orientation_rad": float(shape.orientation),
+            "circularity": float(4.0 * np.pi * area / (perimeter * perimeter)) if perimeter else 0.0,
+        })
         if calibration:
             physical = physical_by_label[prop.label]
-            area_um2 = float(prop.area) * calibration.x_um * calibration.y_um
             row.update({
-                "area_um2": area_um2,
+                "area_um2": area,
                 "centroid_row_um": float(physical.centroid[0]),
                 "centroid_col_um": float(physical.centroid[1]),
                 "bbox_min_row_um": float(prop.bbox[0]) * calibration.y_um,
@@ -151,12 +159,28 @@ def _measure(
                 "bbox_max_col_um": float(prop.bbox[3]) * calibration.x_um,
                 "major_axis_length_um": float(physical.axis_major_length),
                 "minor_axis_length_um": float(physical.axis_minor_length),
-                "equivalent_diameter_um": float(np.sqrt(4.0 * area_um2 / np.pi)),
-                "perimeter_um": _physical_perimeter(prop.image, calibration.x_um, calibration.y_um),
+                "equivalent_diameter_um": float(np.sqrt(4.0 * area / np.pi)),
+                "perimeter_um": perimeter,
             })
         measurements.append(row)
     return measurements
 
+
+def _measurement_fieldnames(calibration: SpatialCalibration | None) -> list[str]:
+    """Return a stable CSV schema, including calibrated columns for empty masks."""
+    fields = [
+        "instance_id", "area_pixels", "centroid_row_px", "centroid_col_px",
+        "bbox_min_row_px", "bbox_min_col_px", "bbox_max_row_px", "bbox_max_col_px",
+        "eccentricity", "solidity", "extent", "orientation_rad", "circularity",
+    ]
+    if calibration:
+        fields.extend([
+            "area_um2", "centroid_row_um", "centroid_col_um",
+            "bbox_min_row_um", "bbox_min_col_um", "bbox_max_row_um", "bbox_max_col_um",
+            "major_axis_length_um", "minor_axis_length_um",
+            "equivalent_diameter_um", "perimeter_um",
+        ])
+    return fields
 
 def _overlay(image: np.ndarray, instances: np.ndarray) -> np.ndarray:
     x = _normalise(image)
@@ -342,10 +366,7 @@ def predict(input_path: Path, checkpoint: Path, output: Path, device: str = "cpu
     measurements = _measure(instances, calibration)
     import csv
 
-    measurement_fields = list(measurements[0]) if measurements else [
-        "instance_id", "area_pixels", "centroid_row_px", "centroid_col_px",
-        "bbox_min_row_px", "bbox_min_col_px", "bbox_max_row_px", "bbox_max_col_px",
-    ]
+    measurement_fields = _measurement_fieldnames(calibration)
     with (output / "measurements.csv").open("w", newline="", encoding="utf-8") as handle:
         writer = csv.DictWriter(handle, fieldnames=measurement_fields)
         writer.writeheader()
@@ -372,6 +393,11 @@ def predict(input_path: Path, checkpoint: Path, output: Path, device: str = "cpu
             "minor_axis_length_um": "µm",
             "equivalent_diameter_um": "µm",
             "perimeter_um": "µm",
+            "eccentricity": "dimensionless",
+            "solidity": "dimensionless",
+            "extent": "dimensionless",
+            "orientation_rad": "rad",
+            "circularity": "dimensionless",
         },
     }
     (output / "results.json").write_text(json.dumps(results, indent=2) + "\n")

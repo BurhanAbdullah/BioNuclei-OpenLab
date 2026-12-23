@@ -634,6 +634,13 @@
     $('clearROI').addEventListener('click', () => { roi = null; $('roiSummary').textContent = 'Draw a rectangle on the viewer to inspect a spatial subset.'; drawCanvas(); });
     setupROI();
     setMetric('area');
+    // The installed app's welcome screen links here with ?access=signin|signup|guest.
+    const wanted = new URLSearchParams(location.search).get('access');
+    if (!currentToken && ['signup', 'signin', 'guest'].includes(wanted)) {
+      setAccessMode(wanted);
+      if (wanted === 'guest') ensureGuest();
+      else { const field = $(wanted === 'signin' ? 'loginEmail' : 'signupEmail'); if (field) field.focus(); }
+    }
   }
 
   // Narrow bridge for the experiment tray (assets/experiment.js). It reuses

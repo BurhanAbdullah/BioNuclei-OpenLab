@@ -38,6 +38,6 @@ Starting point for the Image Studio work (preprocessing, foci and puncta, morpho
 ## Constraints that shape the design
 
 1. The analysis server has 512 MiB and one CPU. Heavy per-pixel preprocessing on it would compete with segmentation jobs.
-2. GitHub Pages serves static files under the `/BioNuclei-DomainRobust/` subpath, so every asset path must be relative.
+2. GitHub Pages serves static files under the `/BioNuclei-OpenLab/` subpath (it was `/BioNuclei-DomainRobust/` before the December 2026 rename), so every asset path must be relative.
 3. The brief asks that images stay on the user's device unless they opt in. Browser-side processing meets that by default.
 4. There is no JavaScript build system. Adding one is not justified, so new code uses native ES modules that browsers and Node 22 both load directly.

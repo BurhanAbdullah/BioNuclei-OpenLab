@@ -1,0 +1,23 @@
+title: Temporal workspace
+description: Open a time-lapse TIFF and track nuclei in your browser. Experimental.
+scripts: vendor/pako_inflate-1.0.11.min.js vendor/UTIF-3.1.0.js m:v2/track-app.js
+class: is-app
+
+<div class="wrap"><h1 class="sr">Temporal workspace</h1>
+<div class="tk"><div class="scope">
+<div class="tk-empty" id="tkEmpty"><h2>Open a time-lapse</h2><p>TIFF, ImageJ or OME-TIFF, with one image for each time point. Read in this tab only.</p><div class="acts" style="margin:0;justify-content:center"><label class="btn" for="tkFile">Open a file</label><button class="btn alt" type="button" id="tkDemo">Use the synthetic demo</button></div></div>
+<div id="tkView" hidden><span class="tk-synth" id="tkSynth" hidden>Synthetic movie, not microscopy data</span><canvas id="tkCanvas" aria-label="Time-lapse frame. Click a nucleus to select its track."></canvas>
+<div class="tk-bar"><button type="button" id="tkPlay" aria-pressed="false">Play</button><input type="range" id="tkSlider" min="0" value="0" aria-label="Frame"><span id="tkFrame" class="num"></span></div></div></div>
+<aside class="panel" aria-label="Tracking settings"><p><b id="tkName">No file open</b> {{experimental}}</p><input class="sr" type="file" id="tkFile" accept=".tif,.tiff,image/tiff"><label class="btn alt" for="tkFile">Open another file</label>
+<div class="acts" style="margin:0"><button class="btn" type="button" id="tkRun" disabled>Track nuclei</button><button class="btn alt" type="button" id="tkCancel" hidden>Cancel</button></div>
+<p class="tk-msg" id="tkMsg" role="status" aria-live="polite">Open a file or use the demo.</p><div class="tk-prog"><i id="tkBar"></i></div>
+<label class="chk" id="tkZasTRow" hidden><input type="checkbox" id="tkZasT"> The pages are time points</label>
+<fieldset><legend>Image</legend><label class="fld">Channel <select id="tkChannel"></select></label><label class="fld" id="tkZRow" hidden>Z plane <input id="tkZ" type="number" min="1" value="1"></label><label class="fld">Pixel size (µm) <input id="tkPixel" type="number" min="0" step="any" placeholder="none"></label><label class="fld">Seconds per frame <input id="tkInterval" type="number" min="0" step="any" placeholder="none"></label></fieldset>
+<fieldset><legend>Outline nuclei</legend><label class="fld">Smoothing (px) <input id="tkSmooth" type="number" min="0" max="10" step="0.5" value="1.5"></label><label class="fld">Smallest area (px) <input id="tkMinArea" type="number" min="1" value="60"></label><label class="chk"><input type="checkbox" id="tkSplit" checked> Split touching nuclei</label></fieldset>
+<fieldset><legend>Link frames</legend><label class="fld">Largest move (px) <input id="tkMove" type="number" min="1" value="14"></label><label class="fld">Frames it may vanish <input id="tkGap" type="number" min="0" max="5" value="1"></label><label class="fld">Shortest track (frames) <input id="tkMinTrack" type="number" min="1" value="1"></label></fieldset>
+<div class="stack" style="gap:6px"><label class="chk"><input type="checkbox" id="tkOutlines" checked> Outlines</label><label class="chk"><input type="checkbox" id="tkTails" checked> Paths</label></div></aside></div>
+<div class="tk-out" id="tkResults" hidden><dl class="facts" id="tkSummary"></dl><div class="tk-charts" id="tkCharts"></div>
+<section class="stack"><h2>Lineage</h2><p class="fine">One line for each track. Daughters hang from their parent. Click a line to find the nucleus.</p><div class="tk-tree" id="tkTree"></div></section>
+<section class="stack"><h2>Tracks</h2><div class="tw tk-table" tabindex="0" role="region" aria-label="Tracks"><table id="tkTable"></table></div>
+<div class="acts" style="margin:0"><button class="btn" type="button" id="exTracks">Tracks (CSV)</button><button class="btn alt" type="button" id="exFrames">Per frame (CSV)</button><button class="btn alt" type="button" id="exLabels">Tracked labels (TIFF)</button><button class="btn alt" type="button" id="exCtc">CTC table (TXT)</button><button class="btn alt" type="button" id="exJson">Full record (JSON)</button></div>
+<p class="note">Division candidates come from size and position. Check each one on the image. Tested on synthetic movies only. <a href="temporal.html#accuracy">See where it fails</a>.</p></section></div></div>

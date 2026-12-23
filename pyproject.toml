@@ -54,12 +54,19 @@ dev = [
 mcp = [
   "mcp>=2,<3",
 ]
+runtime = [
+  "mcp>=2,<3",
+  "fastapi>=0.115",
+  "uvicorn>=0.30",
+  "cryptography>=43",
+  "anyio>=4",
+]
 web = [
   "fastapi>=0.115",
   "python-multipart>=0.0.9",
   "uvicorn>=0.30",
   "pillow>=10.0",
-  "nd2>=0.11,<0.12",
+  "nd2>=0.11,<0.13",
   "reportlab>=4.2",
   "cryptography>=43",
 ]
@@ -68,14 +75,15 @@ web = [
 bionuclei = "bionuclei.cli:main"
 bionuclei-mcp = "bionuclei.mcp_server:main"
 bionuclei-mcp-http = "bionuclei.mcp_server:main_http"
+bionuclei-runtime = "bionuclei.runtime.cli:main"
 biomcp = "biomcp.cli:main"
 bionuclei-community = "webapp.community_app:main"
 
 [project.urls]
-Homepage = "https://burhanabdullah.github.io/BioNuclei-DomainRobust/"
-Source = "https://github.com/BurhanAbdullah/BioNuclei-DomainRobust"
-Issues = "https://github.com/BurhanAbdullah/BioNuclei-DomainRobust/issues"
-Documentation = "https://github.com/BurhanAbdullah/BioNuclei-DomainRobust/tree/main/docs"
+Homepage = "https://burhanabdullah.github.io/BioNuclei-OpenLab/"
+Source = "https://github.com/BurhanAbdullah/BioNuclei-OpenLab"
+Issues = "https://github.com/BurhanAbdullah/BioNuclei-OpenLab/issues"
+Documentation = "https://github.com/BurhanAbdullah/BioNuclei-OpenLab/tree/main/docs"
 
 [tool.setuptools_scm]
 # Only release tags count. Other tags in this repository (checkpoint-*, evidence-package-*) are ignored.

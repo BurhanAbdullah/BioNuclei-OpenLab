@@ -1,0 +1,92 @@
+[
+  {
+    "file": "bbbc038-550450e4bf.webp",
+    "dataset": "BBBC038v1 (Kaggle 2018 Data Science Bowl), stage 1 test set",
+    "image_id": "550450e4bff4036fd671decdc5d42fec23578198d6a2fd79179c4368b9d6da18",
+    "source_png_sha256": "50fd914597c8e2f95ba8f7d33198e492ce64377ea8720b11b5d269025ab9073f",
+    "original_size": [
+      348,
+      520
+    ],
+    "description": "Fluorescence, dense nuclei",
+    "display_processing": "percentile contrast stretch 0.5 to 99.8, square centre crop, resized to 480 px",
+    "licence": "CC0 1.0",
+    "source": "https://bbbc.broadinstitute.org/BBBC038",
+    "note": "Descriptions say only what is visible. BBBC038 does not list the stain for each image."
+  },
+  {
+    "file": "bbbc038-0a849e0eb1.webp",
+    "dataset": "BBBC038v1 (Kaggle 2018 Data Science Bowl), stage 1 test set",
+    "image_id": "0a849e0eb15faa8a6d7329c3dd66aabe9a294cccb52ed30a90c8ca99092ae732",
+    "source_png_sha256": "2f42e456f6d5116a2504b2b33e64fc72c455bd67f965cfb66bbd9c9c4766febc",
+    "original_size": [
+      256,
+      256
+    ],
+    "description": "Fluorescence, sparse nuclei",
+    "display_processing": "percentile contrast stretch 0.5 to 99.8, square centre crop, resized to 480 px",
+    "licence": "CC0 1.0",
+    "source": "https://bbbc.broadinstitute.org/BBBC038",
+    "note": "Descriptions say only what is visible. BBBC038 does not list the stain for each image."
+  },
+  {
+    "file": "bbbc038-912a679e4b.webp",
+    "dataset": "BBBC038v1 (Kaggle 2018 Data Science Bowl), stage 1 test set",
+    "image_id": "912a679e4b9b1d1a75170254fd675b8c24b664d80ad7ea7e460241a23535a406",
+    "source_png_sha256": "befc85848e8b00b4b506c5c25a81b121c6858073b1c790eb5608878fb0858a63",
+    "original_size": [
+      256,
+      256
+    ],
+    "description": "Fluorescence, clustered nuclei with bright fragments",
+    "display_processing": "percentile contrast stretch 0.5 to 99.8, square centre crop, resized to 480 px",
+    "licence": "CC0 1.0",
+    "source": "https://bbbc.broadinstitute.org/BBBC038",
+    "note": "Descriptions say only what is visible. BBBC038 does not list the stain for each image."
+  },
+  {
+    "file": "bbbc038-0999dab07b.webp",
+    "dataset": "BBBC038v1 (Kaggle 2018 Data Science Bowl), stage 1 test set",
+    "image_id": "0999dab07b11bc85fb8464fc36c947fbd8b5d6ec49817361cb780659ca805eac",
+    "source_png_sha256": "65c1895f8a507102b1356169f7c76a2c5bc3035f552792bca4cffcc231a91b73",
+    "original_size": [
+      253,
+      519
+    ],
+    "description": "Fluorescence, nuclei in tissue",
+    "display_processing": "percentile contrast stretch 0.5 to 99.8, square centre crop, resized to 480 px",
+    "licence": "CC0 1.0",
+    "source": "https://bbbc.broadinstitute.org/BBBC038",
+    "note": "Descriptions say only what is visible. BBBC038 does not list the stain for each image."
+  },
+  {
+    "file": "bbbc038-472b1c5ff9.webp",
+    "dataset": "BBBC038v1 (Kaggle 2018 Data Science Bowl), stage 1 test set",
+    "image_id": "472b1c5ff988dadc209faea92499bc07f305208dbda29d16262b3d543ac91c71",
+    "source_png_sha256": "49828e8d68354b75a4b34c69129ca54987303535414d586f21eec48249aeed3f",
+    "original_size": [
+      680,
+      512
+    ],
+    "description": "Brightfield, stained tissue section",
+    "display_processing": "square centre crop, resized to 480 px",
+    "licence": "CC0 1.0",
+    "source": "https://bbbc.broadinstitute.org/BBBC038",
+    "note": "Descriptions say only what is visible. BBBC038 does not list the stain for each image."
+  },
+  {
+    "file": "bbbc038-44afae184c.webp",
+    "dataset": "BBBC038v1 (Kaggle 2018 Data Science Bowl), stage 1 test set",
+    "image_id": "44afae184c89e6ba55985b4d341acc1ae1e8b6ef96312064e0e6e630e022b078",
+    "source_png_sha256": "f5abb067aadd54f43725c47b8ba693ffa20b1c643116857832d2d8f57f29408e",
+    "original_size": [
+      680,
+      512
+    ],
+    "description": "Brightfield, stained tissue section",
+    "display_processing": "square centre crop, resized to 480 px",
+    "licence": "CC0 1.0",
+    "source": "https://bbbc.broadinstitute.org/BBBC038",
+    "note": "Descriptions say only what is visible. BBBC038 does not list the stain for each image."
+  }
+]

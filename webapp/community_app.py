@@ -40,7 +40,7 @@ def _configured_origins(value: str | None) -> list[str]:
 
 allowed_origins = _configured_origins(os.getenv("BIONUCLEI_ALLOWED_ORIGINS"))
 # Security headers, body size and rate limits run inside CORS, so even a refusal carries CORS headers the page can read.
-harden(app, max_body_bytes=MAX_UPLOAD_BYTES + 1024 * 1024)
+harden(app, max_body_bytes=MAX_UPLOAD_BYTES + 1024 * 1024, upload_paths=("/analyze",), server_full=community_service.server_full)
 app.add_middleware(CORSMiddleware,allow_origins=allowed_origins or ["*"],allow_credentials=False,allow_methods=["GET","POST","DELETE"],allow_headers=["*"])
 
 @app.get("/")

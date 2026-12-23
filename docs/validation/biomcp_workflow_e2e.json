@@ -1,0 +1,124 @@
+{
+  "what": "Studio 2.0 workflow through bionuclei-runtime and the BioMCP-BioNuclei server, on one real image",
+  "status": "Experimental",
+  "limits": "One public BBBC039 image. It shows that the steps connect, not how accurate the model is.",
+  "date": "2026-12-16",
+  "platform": "Linux x86_64, Python 3.13.18, CPU only",
+  "image": "docs/assets/showcase/sample_bbbc039.tif",
+  "passed": true,
+  "steps": [
+    {
+      "step": "Runtime starts and BioMCP server connects",
+      "passed": true,
+      "runtime": "0.2.0",
+      "server": "BioMCP-BioNuclei"
+    },
+    {
+      "step": "Tools are closed before pairing",
+      "passed": true
+    },
+    {
+      "step": "Another website is refused",
+      "passed": true
+    },
+    {
+      "step": "Pair with the one-time code",
+      "passed": true
+    },
+    {
+      "step": "The code does not work twice",
+      "passed": true
+    },
+    {
+      "step": "Discover tools through MCP",
+      "passed": true,
+      "tools": {
+        "inspect_image": "read",
+        "predict_image": "compute",
+        "evaluate_image": "compute",
+        "compute_instance_metrics": "read",
+        "load_result_summary": "read",
+        "read_provenance": "read"
+      }
+    },
+    {
+      "step": "A file that is not a TIFF is refused",
+      "passed": true
+    },
+    {
+      "step": "Send the image to this computer",
+      "passed": true,
+      "bytes": 726354,
+      "image_sha256": "0d93fbe37721d75105462100d1aceee5ae89285f95a0faf8049bf462ca8ff381"
+    },
+    {
+      "step": "Inspect the image",
+      "passed": true,
+      "shape": [
+        520,
+        696
+      ],
+      "dtype": "uint16"
+    },
+    {
+      "step": "The assistant proposes a plan",
+      "passed": true,
+      "planner": "rules",
+      "steps": [
+        "inspect_image",
+        "predict_image"
+      ]
+    },
+    {
+      "step": "Segmentation is refused without approval",
+      "passed": true,
+      "message": "Segment nuclei with the trained BioNuclei model needs your approval before it runs."
+    },
+    {
+      "step": "Segmentation runs after approval",
+      "passed": true,
+      "seconds": 3.6,
+      "error": null
+    },
+    {
+      "step": "Mask, table and result agree",
+      "passed": true,
+      "nuclei_in_mask": 131,
+      "rows_in_table": 131,
+      "stated": 131,
+      "files": {
+        "measurements.csv": "6ff487357f6eef63c87e4f2f0b465dbf3830c914572021484b6ec041e2dc3c85",
+        "overlay.tif": "9bee8ecf545ab30a6f8a6ba94937492253da2822f6dbab79834acea31948b8cb",
+        "provenance.json": "c77499797bf3ca138bbada33a5236ed96c89913b6edefd00a799c68bc88de1f7",
+        "results.json": "5025c0d43c867e52c994324fff0688dfdb6b5c5d0764f5afc60d411ec30afc66",
+        "segmentation_mask.tif": "d1495c1c83be51c41d25b79f405af943224459222ee13602a61c5c3f8f2a9f1c"
+      }
+    },
+    {
+      "step": "Provenance names the model, image and approval",
+      "passed": true,
+      "model_sha256": "7209a6990514380804210292ac208b0f3b0b0a054338a145e1916044762d7c92",
+      "device": "cpu"
+    },
+    {
+      "step": "No local path reaches the browser",
+      "passed": true
+    },
+    {
+      "step": "The summary repeats the file's number",
+      "passed": true
+    },
+    {
+      "step": "An earlier run can be read back",
+      "passed": true
+    },
+    {
+      "step": "Deleted data is gone",
+      "passed": true
+    },
+    {
+      "step": "Unpairing closes the session",
+      "passed": true
+    }
+  ]
+}

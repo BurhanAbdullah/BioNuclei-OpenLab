@@ -1,0 +1,149 @@
+{
+  "kind": "synthetic",
+  "status": "Experimental",
+  "note": "Synthetic time-lapses of ellipses with noise, drawn by code, with known tracks and divisions. These numbers describe behaviour on synthetic images only. They are not a validation on real microscopy data. Scenarios named Hard are included because the method partly or wholly fails on them.",
+  "method": "classical segmentation (Gaussian, Otsu, watershed), centroid linking by minimum-cost assignment, division candidates from size and position",
+  "match_radius_px": 8,
+  "generated": "2026-12-22T06:25:05.732Z",
+  "node": "v22.23.5",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+  "threads": 1,
+  "seeds": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "scenarios": [
+    {
+      "name": "Sparse, slow",
+      "movie": {},
+      "track": {
+        "maxDistance": 14
+      },
+      "detection_precision": 1,
+      "detection_recall": 1,
+      "link_precision": 1,
+      "link_recall": 1,
+      "divisions_true": 20,
+      "divisions_found": 20,
+      "divisions_correct": 20,
+      "ms_per_frame": 41.5
+    },
+    {
+      "name": "Dense",
+      "movie": {
+        "nuclei": 34,
+        "divisions": 6,
+        "width": 360,
+        "height": 280,
+        "radius": 10
+      },
+      "track": {
+        "maxDistance": 14
+      },
+      "detection_precision": 1,
+      "detection_recall": 1,
+      "link_precision": 1,
+      "link_recall": 1,
+      "divisions_true": 30,
+      "divisions_found": 30,
+      "divisions_correct": 30,
+      "ms_per_frame": 49.5
+    },
+    {
+      "name": "Fast (moves about half a nucleus per frame)",
+      "movie": {
+        "speed": 5,
+        "nuclei": 12
+      },
+      "track": {
+        "maxDistance": 22
+      },
+      "detection_precision": 1,
+      "detection_recall": 0.9994,
+      "link_precision": 0.9994,
+      "link_recall": 0.9981,
+      "divisions_true": 20,
+      "divisions_found": 20,
+      "divisions_correct": 20,
+      "ms_per_frame": 31.1
+    },
+    {
+      "name": "Low signal",
+      "movie": {
+        "signal": 260,
+        "noise": 90
+      },
+      "track": {
+        "maxDistance": 14
+      },
+      "detection_precision": 1,
+      "detection_recall": 1,
+      "link_precision": 1,
+      "link_recall": 1,
+      "divisions_true": 20,
+      "divisions_found": 20,
+      "divisions_correct": 20,
+      "ms_per_frame": 32.7
+    },
+    {
+      "name": "Hard: nuclei touch and overlap",
+      "movie": {
+        "nuclei": 40,
+        "divisions": 6,
+        "width": 300,
+        "height": 230,
+        "gap": 0.8
+      },
+      "track": {
+        "maxDistance": 14
+      },
+      "detection_precision": 0.9919,
+      "detection_recall": 0.9682,
+      "link_precision": 0.9843,
+      "link_recall": 0.9477,
+      "divisions_true": 30,
+      "divisions_found": 32,
+      "divisions_correct": 17,
+      "ms_per_frame": 40.5
+    },
+    {
+      "name": "Hard: moves more than its own diameter per frame",
+      "movie": {
+        "speed": 12,
+        "nuclei": 18
+      },
+      "track": {
+        "maxDistance": 45
+      },
+      "detection_precision": 0.9991,
+      "detection_recall": 0.9674,
+      "link_precision": 0.968,
+      "link_recall": 0.9136,
+      "divisions_true": 20,
+      "divisions_found": 22,
+      "divisions_correct": 13,
+      "ms_per_frame": 35.9
+    },
+    {
+      "name": "Hard: very low signal",
+      "movie": {
+        "signal": 70,
+        "noise": 110
+      },
+      "track": {
+        "maxDistance": 14
+      },
+      "detection_precision": 0.095,
+      "detection_recall": 0.9902,
+      "link_precision": 0.1416,
+      "link_recall": 0.9737,
+      "divisions_true": 20,
+      "divisions_found": 732,
+      "divisions_correct": 3,
+      "ms_per_frame": 66.9
+    }
+  ]
+}

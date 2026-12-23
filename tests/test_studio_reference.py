@@ -420,3 +420,17 @@ def test_gif_decodes_exactly(tmp_path, kind, w, h, n):
     for f in range(n):
         im.seek(f)
         np.testing.assert_array_equal(np.asarray(im.convert("RGB")), expected[f])
+
+
+def test_frame_interval_is_read_from_imagej_and_ome(tmp_path, rng):
+    arr = rng.integers(0, 1000, size=(4, 16, 16), dtype=np.uint16)
+    p1 = tmp_path / "ij.tif"
+    tifffile.imwrite(p1, arr, imagej=True, resolution=(10, 10), metadata={"axes": "TYX", "finterval": 2.5, "unit": "um"})
+    assert read(p1)["calibration"]["t"] == pytest.approx(2.5)
+    p2 = tmp_path / "ome.ome.tif"
+    tifffile.imwrite(p2, arr, ome=True, metadata={"axes": "TYX", "PhysicalSizeX": 0.1, "PhysicalSizeY": 0.1, "TimeIncrement": 500, "TimeIncrementUnit": "ms"})
+    assert read(p2)["calibration"]["t"] == pytest.approx(0.5)
+    p3 = tmp_path / "plain.tif"
+    tifffile.imwrite(p3, arr, photometric="minisblack")
+    cal = read(p3)["calibration"]
+    assert cal is None or cal.get("t") is None, "no frame interval is invented when the file has none"

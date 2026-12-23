@@ -232,7 +232,7 @@ def test_batch_of_25_files_with_one_bad_file(server, browser, tmp_path):
     page.click("#orgRun")
     page.wait_for_function("document.querySelector('#orgSummary dd') && document.querySelector('#orgSummary dd').textContent.includes('of 26')", timeout=300000)
     s = summary(page)
-    assert s["Batch"] == "25 of 26 file(s) analysed", s
+    assert s["Batch"] == "25 of 26 files analysed", s
     tabs = page.locator("#orgTabs [data-tab]").all_inner_texts()
     assert tabs == ["Lysosomes", "Mitochondria", "Proximity", "Problems (1)"], tabs
     rows = list(csv.DictReader(io.StringIO(download(page, "[data-csv=per_file]"))))
@@ -371,5 +371,23 @@ def test_cristae_changes_over_time_2d(server, browser, tmp_path):
     ch = list(csv.DictReader(io.StringIO(download(page, "[data-csv=cristae_changes]"))))
     assert len(ch) == 1 and ch[0]["cristae_from"] == "7" and ch[0]["cristae_to"] == "4" and ch[0]["cristae_count_change"] == "-3", ch
     assert not errors, errors
+    assert not external, external
+    page.close()
+
+
+def test_frame_interval_from_the_file_fills_the_form(server, browser, tmp_path):
+    rng = np.random.default_rng(4)
+    arr = (100 + rng.normal(0, 3, (5, 32, 32))).astype(np.uint16)
+    with_dt = tmp_path / "with_interval.tif"
+    tifffile.imwrite(with_dt, arr, imagej=True, resolution=(10, 10), metadata={"axes": "TYX", "finterval": 2.5, "unit": "um"})
+    page, errors, external = open_page(server, browser, with_dt)
+    assert page.input_value("#orgDt") == "2.5"
+    assert "2.5 s" in page.inner_text("#metaList")
+    page.close()
+    without = tmp_path / "no_interval.tif"
+    tifffile.imwrite(without, arr, photometric="minisblack")
+    page, errors2, _ = open_page(server, browser, without)
+    assert page.input_value("#orgDt") == "", "no interval is invented when the file has none"
+    assert not errors and not errors2, errors + errors2
     assert not external, external
     page.close()

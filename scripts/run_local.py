@@ -22,6 +22,7 @@ from __future__ import annotations
 import argparse
 import base64
 import http.server
+import re
 import os
 import secrets
 import socket
@@ -62,10 +63,20 @@ def local_config(api_base: str) -> bytes:
     return text.replace(PUBLIC_API, api_base).encode("utf-8")
 
 
+def add_local_api_to_policy(html: bytes, api_base: str) -> bytes:
+    """Allow the local API in the page's Content-Security-Policy meta tag only."""
+    def widen(match: re.Match) -> bytes:
+        return match.group(0).replace(PUBLIC_API.encode(), (PUBLIC_API + " " + api_base).encode())
+    return re.sub(rb'<meta http-equiv="Content-Security-Policy" content="[^"]*">', widen, html, count=1)
+
+
 class SiteHandler(http.server.SimpleHTTPRequestHandler):
     """Serves docs/ and swaps in the local config. No directory listings."""
 
     config: bytes = b""
+    # The page security policy allows only the public API. In local mode each page
+    # is served with the local API address added, on this machine only.
+    api_base: str = ""
 
     def do_GET(self):  # noqa: N802
         path = self.path.split("?", 1)[0]
@@ -77,6 +88,17 @@ class SiteHandler(http.server.SimpleHTTPRequestHandler):
             self.end_headers()
             self.wfile.write(self.config)
             return
+        if path.endswith(".html") or path == "/":
+            page = DOCS / ("index.html" if path == "/" else path.lstrip("/"))
+            if page.is_file() and page.resolve().is_relative_to(DOCS.resolve()):
+                body = add_local_api_to_policy(page.read_bytes(), self.api_base)
+                self.send_response(200)
+                self.send_header("Content-Type", "text/html; charset=utf-8")
+                self.send_header("Cache-Control", "no-store")
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+                return
         if path.endswith("/") and path != "/":
             self.send_error(404)
             return
@@ -154,6 +176,7 @@ def main(argv: list[str] | None = None) -> int:
            "PYTHONPATH": os.pathsep.join([str(ROOT / "src"), str(ROOT), os.environ.get("PYTHONPATH", "")])}
     server = subprocess.Popen([sys.executable, "-m", "uvicorn", "webapp.community_app:app", "--host", "127.0.0.1", "--port", str(args.api_port)], cwd=ROOT, env=env)
     SiteHandler.config = local_config(api)
+    SiteHandler.api_base = api
     httpd = http.server.ThreadingHTTPServer(("127.0.0.1", args.site_port), partial(SiteHandler, directory=str(DOCS)))
     threading.Thread(target=httpd.serve_forever, daemon=True).start()
     try:

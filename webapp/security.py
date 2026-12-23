@@ -175,8 +175,51 @@ class BodySizeLimitMiddleware(BaseHTTPMiddleware):
         return await call_next(request)
 
 
-def harden(app, max_body_bytes: int) -> None:
+class UploadGateMiddleware:
+    """Refuse uploads before their body is read when the server cannot take them.
+
+    Two rules protect memory under a burst of simultaneous uploads:
+    1. When `server_full()` says the job queue is full, answer 429 at once.
+    2. At most `max_inflight` upload bodies are received at the same time.
+       Any further upload gets 429 at once instead of waiting with its body buffered.
+    Both answers carry Retry-After, so browsers and scripts know when to try again.
+    """
+
+    def __init__(self, app, paths: tuple[str, ...], max_inflight: int, server_full=None) -> None:
+        self.app = app
+        self.paths = paths
+        self.max_inflight = max(1, max_inflight)
+        self.server_full = server_full
+        self.inflight = 0
+
+    async def __call__(self, scope, receive, send):
+        """Pass the request on, or answer 429 before its body is read."""
+        if scope.get("type") != "http" or scope.get("method") != "POST" or scope.get("path") not in self.paths:
+            return await self.app(scope, receive, send)
+        reason = None
+        if self.server_full is not None:
+            try:
+                if self.server_full():
+                    reason = "The server is busy with other analyses. Try again in a minute."
+            except Exception:  # a failed check must not open the gate
+                reason = "The server is busy. Try again in a minute."
+        if reason is None and self.inflight >= self.max_inflight:
+            reason = "Too many uploads are arriving at once. Try again in a minute."
+        if reason is not None:
+            response = JSONResponse({"detail": reason}, status_code=429, headers={"Retry-After": "60"})
+            return await response(scope, receive, send)
+        self.inflight += 1
+        try:
+            return await self.app(scope, receive, send)
+        finally:
+            self.inflight -= 1
+
+
+def harden(app, max_body_bytes: int, upload_paths: tuple[str, ...] = (), server_full=None) -> None:
     """Install the middlewares. Starlette runs the last added first, so size and rate checks run before the app."""
+    if upload_paths:  # added first, so it runs inside the security headers and its 429 carries them
+        app.add_middleware(UploadGateMiddleware, paths=upload_paths,
+                           max_inflight=_env_int("BIONUCLEI_MAX_INFLIGHT_UPLOADS", 4), server_full=server_full)
     app.add_middleware(SecurityHeadersMiddleware)
     app.add_middleware(BodySizeLimitMiddleware, max_bytes=max_body_bytes)
     app.add_middleware(RateLimitMiddleware)

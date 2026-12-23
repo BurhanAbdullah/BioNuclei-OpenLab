@@ -1,0 +1,161 @@
+{
+ "date": "2026-12-22",
+ "seed": 20261216,
+ "scale": 44.1,
+ "cases": 1001070,
+ "agree": 1001067,
+ "note": "Alignment and populations ran at scale 1 in the 23,600-case record, because each case takes 30 to 40 ms. Two faults found by this run were fixed before tiff and damaged were run again: a damaged rows-per-strip tag looped for minutes, and a page claiming 182 samples per pixel was unpacked before being refused.",
+ "families": {
+  "shape": {
+   "cases": 17640,
+   "agree": 17640,
+   "seconds": 102.8,
+   "reference": "scikit-image and NumPy",
+   "failures": []
+  },
+  "components": {
+   "cases": 44100,
+   "agree": 44100,
+   "seconds": 19.2,
+   "reference": "SciPy",
+   "failures": []
+  },
+  "groups": {
+   "cases": 66150,
+   "agree": 66150,
+   "seconds": 116.8,
+   "reference": "SciPy",
+   "failures": []
+  },
+  "tiff": {
+   "cases": 66150,
+   "agree": 66150,
+   "seconds": 126.7,
+   "reference": "tifffile, read and written back",
+   "failures": []
+  },
+  "spatial": {
+   "cases": 44100,
+   "agree": 44100,
+   "seconds": 79.4,
+   "reference": "SciPy",
+   "failures": []
+  },
+  "quality": {
+   "cases": 26460,
+   "agree": 26459,
+   "seconds": 28.5,
+   "reference": "NumPy and SciPy",
+   "failures": [
+    {
+     "case": 19097,
+     "problem": "saturated: got [0.03246753], expected [0]"
+    }
+   ]
+  },
+  "spot_fit": {
+   "cases": 26460,
+   "agree": 26460,
+   "seconds": 75.8,
+   "reference": "SciPy least_squares",
+   "failures": []
+  },
+  "covariance": {
+   "cases": 44100,
+   "agree": 44100,
+   "seconds": 26.8,
+   "reference": "NumPy",
+   "failures": []
+  },
+  "ring": {
+   "cases": 26460,
+   "agree": 26460,
+   "seconds": 100.4,
+   "reference": "scikit-image expand_labels",
+   "failures": []
+  },
+  "filters": {
+   "cases": 44100,
+   "agree": 44100,
+   "seconds": 55.7,
+   "reference": "SciPy",
+   "failures": []
+  },
+  "distance": {
+   "cases": 44100,
+   "agree": 44100,
+   "seconds": 51.9,
+   "reference": "SciPy",
+   "failures": []
+  },
+  "opening": {
+   "cases": 22050,
+   "agree": 22050,
+   "seconds": 19.9,
+   "reference": "SciPy",
+   "failures": []
+  },
+  "texture": {
+   "cases": 22050,
+   "agree": 22050,
+   "seconds": 19.9,
+   "reference": "scikit-image",
+   "failures": []
+  },
+  "damaged": {
+   "cases": 132300,
+   "agree": 132300,
+   "seconds": 147.7,
+   "reference": "opens with the right size, or refuses with a reason",
+   "failures": []
+  },
+  "table": {
+   "cases": 44100,
+   "agree": 44100,
+   "seconds": 20.2,
+   "reference": "Python csv",
+   "failures": []
+  },
+  "sentences": {
+   "cases": 176400,
+   "agree": 176400,
+   "seconds": 37.1,
+   "reference": "assistant rules: no crash, no unasked upload",
+   "failures": []
+  },
+  "gates": {
+   "cases": 44100,
+   "agree": 44100,
+   "seconds": 14.7,
+   "reference": "NumPy",
+   "failures": []
+  },
+  "region": {
+   "cases": 66150,
+   "agree": 66150,
+   "seconds": 75.3,
+   "reference": "NumPy and SciPy",
+   "failures": []
+  },
+  "overlap": {
+   "cases": 44100,
+   "agree": 44098,
+   "seconds": 84.5,
+   "reference": "SciPy, scikit-image and NumPy",
+   "failures": [
+    {
+     "case": 18052,
+     "problem": "Costes: no correlation below the thresholds: got [-0.05306453], expected [0]"
+    },
+    {
+     "case": 35639,
+     "problem": "Costes: no correlation below the thresholds: got [-0.10562822], expected [0]"
+    }
+   ]
+  }
+ },
+ "explained": {
+  "quality": "A 16-bit image whose single brightest pixel is exactly 1023 is read as a 10-bit camera at its ceiling. From the pixels alone this cannot be told apart from real clipping of a few pixels: a stricter rule made 412 real clipped cases disagree instead. Kept as a known limit.",
+  "overlap": "Studio stops at the first threshold where the correlation below is zero or less, which is the Costes definition. In regions of about 200 to 300 pixels one pixel moves the correlation from +0.003 to -0.05 or -0.11, outside the reference tolerance of 0.05. The check is kept as it is."
+ }
+}

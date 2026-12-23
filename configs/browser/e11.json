@@ -1,0 +1,49 @@
+{
+  "experiment": "E11, a small network that runs inside the browser page",
+  "question": "Can a network small enough to run in a browser tab outline nuclei better than the Studio's classical method on real images it has not seen?",
+  "data": {
+    "name": "BBBC038 fluorescence subset prepared for StarDist (dsb2018.zip, release 0.1.0)",
+    "url": "https://github.com/stardist/stardist/releases/download/0.1.0/dsb2018.zip",
+    "licence": "CC0 1.0 (BBBC038)",
+    "train_images": 447,
+    "test_images": 50
+  },
+  "split": {
+    "validation": "every 10th training image in file-name order",
+    "test": "the 50 images of the official test folder, scored once, after every choice was made on the validation images"
+  },
+  "model": {
+    "type": "U-Net",
+    "channels": [
+      12,
+      24,
+      48
+    ],
+    "classes": [
+      "background",
+      "inside",
+      "border"
+    ]
+  },
+  "training": {
+    "seed": 11,
+    "crop": 192,
+    "batch": 8,
+    "epochs": 30,
+    "learning_rate": 0.003,
+    "device": "CPU",
+    "augmentation": [
+      "flip",
+      "quarter turns",
+      "scale 0.6 to 1.7",
+      "brightness curve 0.6 to 1.6",
+      "noise"
+    ]
+  },
+  "comparison": "Studio's classical method with its default settings, on the same 50 images",
+  "cut_offs": {
+    "inside": 0.6,
+    "background": 0.4,
+    "chosen_on": "validation images, from 15 pairs that all gave a mean AP50 between 0.778 and 0.789"
+  }
+}

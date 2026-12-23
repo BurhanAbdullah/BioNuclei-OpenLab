@@ -41,11 +41,11 @@ body.ws{background:var(--soft);min-height:100vh;font-size:15px}
 .ws-rail-note p:not(.ws-label){margin:0 0 8px}.ws-rail-note a{color:var(--wine);font-weight:600}
 
 /* Panels */
-.ws-panel{max-width:920px;margin:0 auto;animation:wsIn .35s ease both}
+.ws-panel{max-width:1840px;margin:0 auto;animation:wsIn .35s ease both}
 @keyframes wsIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 .ws-head{margin-bottom:22px}
 .ws-head h1{font-size:clamp(1.8rem,2.6vw,2.4rem);line-height:1.12;margin:0 0 8px}
-.ws-sub{margin:0;color:var(--grey);max-width:680px;font-size:.98rem}
+.ws-sub{margin:0;color:var(--grey);max-width:none;font-size:.98rem}
 .ws-card{background:#fff;border:1px solid var(--border-subtle);border-radius:14px;padding:22px;margin-top:16px}
 .ws-card h2{font-family:var(--sans);font-size:1.05rem;font-weight:650;letter-spacing:-.01em;margin:0 0 6px}
 .ws-muted{color:var(--grey);font-size:.9rem;margin:0 0 12px}
@@ -190,7 +190,7 @@ body.ws .agent-finding p{overflow-wrap:anywhere}
 @media(max-width:860px){body.ws #agentDetails{grid-template-columns:1fr}}
 .ws-layer .viewer,.ws-layer #maskPreview{max-width:min(100%,72vh);margin-inline:auto}
 /* Lab entry page */
-.ws-lab .lab-main{max-width:1240px;margin:0 auto;padding:36px clamp(16px,3vw,40px) 72px}
+.ws-lab .lab-main{max-width:1840px;margin:0 auto;padding:36px clamp(16px,3vw,40px) 72px}
 .lab-intro{margin-bottom:24px}
 .lab-intro h1{font-size:clamp(2rem,3.4vw,3rem);margin:0 0 10px}
 .lab-grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(300px,1fr);gap:20px;align-items:start}
@@ -288,3 +288,6 @@ body.ws #agentDetails>p,body.ws #agentDetails>.raw-image-profile{grid-column:1/-
 .ws-sample{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:12px 0 4px;font-size:.88rem}
 .ws-sample>span:first-child{font-weight:600}
 .ws-btn.small{height:34px;padding:0 14px;font-size:.84rem}
+
+[data-install-app][hidden]{display:none!important}
+@media (max-width:560px){body:not(.studio) .ws-bar-end [data-install-app]{display:none}}

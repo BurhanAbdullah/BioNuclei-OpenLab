@@ -5,15 +5,20 @@
 // model runs on the server, so using it uploads one plane. That never happens
 // without the user's explicit opt-in for that run.
 
-import { writeTiff } from './export.js?v=6f4770cdca';
-import { readTiff } from './tiff.js?v=5875baecf9';
-import { makeStack, StudioError } from './stack.js?v=8ccf33ec96';
+import { writeTiff } from './export.js?v=489f05db26';
+import { readTiff } from './tiff.js?v=4f5f8abe2b';
+import { makeStack, StudioError } from './stack.js?v=80ede77285';
 
 export const MODELS = [
   {
     id: 'classical', name: 'Classical: threshold and watershed', kind: 'classical image processing',
     runs: 'In this browser', available: true,
     note: 'Gaussian smoothing, Otsu threshold, holes filled, small objects removed, touching objects split on the distance transform. Not machine learning.',
+  },
+  {
+    id: 'small-net', name: 'Small network: learned, in this page', kind: 'small trained neural network',
+    runs: 'In this browser, offline', available: true,
+    note: 'Trained on 402 open fluorescence images with expert outlines (BBBC038). Nothing is uploaded. It is smaller than the BioNuclei model on the server. For fluorescent nuclei only.',
   },
   {
     id: 'bionuclei-unet', name: 'BioNuclei trained nuclei model', kind: 'trained deep learning model',
@@ -73,7 +78,7 @@ export async function runServerModel(plane, width, height, { dtype = 'uint16', n
     fd.append('research_consent', 'false');
     fd.append('algorithm_profile', 'auto');
     fd.append('analysis_modules', 'nuclei,morphology,intensity');
-    onStatus(`Uploading one ${width} x ${height} plane (${(body.byteLength / 2 ** 20).toFixed(1)} MiB).`);
+    onStatus(`Uploading one ${width} × ${height} plane (${(body.byteLength / 2 ** 20).toFixed(1)} MiB).`);
     jobId = (await req('/analyze', { method: 'POST', body: fd })).job_id;
     let job;
     for (;;) {
