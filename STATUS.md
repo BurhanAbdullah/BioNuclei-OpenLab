@@ -115,5 +115,7 @@ Studio workstation layout (16 December 2026, branch `premium-redesign`, not merg
 | Small network in the page (E11) | Yes | 50 held-out real images, equal to PyTorch to 0.0033, browser test | Not live | F1 0.87, classical 0.73 | Experimental |
 | Ring around nuclei, pipeline | Yes | scikit-image on 600 random cases, browser test | Not live | Arithmetic only | Tested |
 | Batch and two-group comparison | Yes | Browser test with six files and one broken file | Not live | Uses Experimental tools | Experimental |
+| Batch by biological replicate (design, replicate means, tests on replicates, SuperPlot), several files at once | Yes | 100 synthetic images with known truth in Node; a folder of 100 TIFFs in Chrome | Not live | Statistics checked against SciPy; the tools it runs are Experimental | Tested (software) |
+| Segmentation methods: 7 global and 4 local thresholds, 3 ways to split, cell territories | Yes | Matches scikit-image and SciPy on random images; scored on 50 real BBBC038 test images | Not live | `results/browser/segmentation_methods.json` | Tested |
 | Assistant in the page (rules) | Yes | 4,000 random requests, unit and browser tests | Live (#296) | Not applicable | Tested |
 | TIFF reading | Yes | 1,500 random files against tifffile, 3,000 damaged files | Not live | Not applicable | Tested |
