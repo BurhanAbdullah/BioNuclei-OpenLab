@@ -4,6 +4,13 @@ Notable changes to the website, Image Studio and the Lab. Science results are re
 
 ## Unreleased
 
+### Studio: four channels from separate files, channel names, bright-field and DIC (24 December 2026)
+
+- Choose or drop a field's channel files together (`field01_DAPI.tif`, `_FITC`, `_TRITC`, `_Cy5`, `_DIC`) and they open as one image, named by dye, in wavelength order, with the usual colours. Before, Studio opened only the first file, so a field saved one file per channel showed only DAPI.
+- Batch groups channel files into one image per field, refuses fields whose channels differ, and measures every channel in every nucleus.
+- Channels can be renamed and recoloured, or named DAPI, FITC, TRITC and Cy5 in one click. Renaming is recorded and replays with a session.
+- New Bright-field and DIC operation: flat-field (Gaussian or polynomial surface), invert and local contrast, each checked against SciPy and NumPy. A session saved after opening channel files now reopens, because the merged image is its starting point.
+
 ### Analysis server: backups only from encrypted storage (24 December 2026)
 
 - With `BIONUCLEI_ALLOW_UNENCRYPTED_STORAGE=1` (meant for local testing), `/admin/backup` still served an archive, in plaintext, although it promises an encrypted one. It now answers 503 unless storage is encrypted. This was the gap behind November's #186.

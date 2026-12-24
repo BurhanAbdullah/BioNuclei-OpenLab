@@ -12,7 +12,7 @@
 <link rel="stylesheet" href="assets/workstation.css?v=121bde76ef">
 <link rel="stylesheet" href="assets/theme.css?v=cc4579ecf3">
 <script src="assets/theme.js?v=6fa4932db6"></script>
-<link rel="stylesheet" href="assets/studio.css?v=41148ae7d2">
+<link rel="stylesheet" href="assets/studio.css?v=025c21dd70">
 <link rel="stylesheet" href="assets/studio-pro.css?v=8bc2a37bf8">
 </head>
 <body class="ws studio">
@@ -123,9 +123,9 @@
       <h1 id="openTitle">Open a microscopy image</h1>
       <p class="ws-muted">TIFF, multipage TIFF, ImageJ hyperstacks and OME-TIFF, 8, 16 or 32-bit, up to 200 MiB. Channels, Z planes and time points are read from the file metadata. Research software, not for clinical diagnosis.</p>
       <label class="ws-drop st-drop" id="studioDrop">
-        <input id="studioFile" type="file" accept=".tif,.tiff,.ome.tif,.ome.tiff,image/tiff">
+        <input id="studioFile" type="file" multiple accept=".tif,.tiff,.ome.tif,.ome.tiff,image/tiff">
         <span class="st-drop-title">Drop a TIFF here or <u>browse files</u></span>
-        <span class="ws-muted">The file is read in this tab only.</span>
+        <span class="ws-muted">Saved one file per channel? Choose them together (field01_DAPI.tif, field01_FITC.tif, …) and they open as one image, named and ordered by dye. Files are read in this tab only.</span>
       </label>
       <div class="st-versions" role="group" aria-label="Choose your workspace">
         <a class="st-version is-current" href="bionuclei-studio.html" aria-current="page"><b>Studio 1.x</b><span>You run each step yourself. Everything works in this browser.</span><em>Available</em></a>
@@ -241,6 +241,12 @@
               <button class="ws-btn small" type="button" id="keepApply">Keep selected channels</button>
               <label class="ws-btn ghost small st-file">Add channel from file <input id="mergeFile" type="file" accept=".tif,.tiff,image/tiff"></label>
             </div>
+            <p class="ws-muted">Names and colours. Analysis panels and tables use these names. Pixels do not change.</p>
+            <div class="st-row" id="chNames"></div>
+            <div class="st-row">
+              <button class="ws-btn small" type="button" id="chNamesApply">Apply names</button>
+              <button class="ws-btn ghost small" type="button" id="chFour">Name as DAPI, FITC, TRITC, Cy5</button>
+            </div>
           </div>
 
           <div class="st-op" id="opProject">
@@ -251,6 +257,26 @@
               <label>From Z <input id="projZ0" type="number" min="1" value="1"></label>
               <label>to Z <input id="projZ1" type="number" min="1" value="1"></label>
               <button class="ws-btn small" type="button" id="projApply">Project</button>
+            </div>
+          </div>
+
+          <div class="st-op" id="opTransmitted">
+            <h3>Bright-field and DIC</h3>
+            <p class="ws-muted" id="tlHelp">For transmitted-light channels. Flat-field evens out uneven illumination. Invert makes dark nuclei bright, as outlining expects. Local contrast evens out the relief of DIC. These change pixel values (to 32-bit float) and are recorded; Undo goes back. For display only, use Min, Max and Gamma in the channel list.</p>
+            <div class="st-row">
+              <label>Channel <select id="tlChannel"></select></label>
+              <label>Flat-field <select id="tlFlatMethod"><option value="">None</option><option value="gaussian">Gaussian background</option><option value="surface">Smooth surface (polynomial)</option></select></label>
+              <label id="tlFlatSizeLabel">Size (px) <input id="tlFlatSize" type="number" min="5" max="200" value="50"></label>
+            </div>
+            <div class="st-row">
+              <label><input type="checkbox" id="tlInvert"> Invert</label>
+              <label><input type="checkbox" id="tlLocal"> Local contrast</label>
+              <label>Size (px) <input id="tlLocalSize" type="number" min="2" max="100" value="15"></label>
+            </div>
+            <p class="ws-fine" id="tlNote"></p>
+            <div class="st-row">
+              <button class="ws-btn ghost small" type="button" id="tlPreview" aria-pressed="false">Preview on this plane</button>
+              <button class="ws-btn small" type="button" id="tlApply">Apply to all planes</button>
             </div>
           </div>
 
@@ -432,6 +458,6 @@
 <script src="assets/studio/boot.js?v=f1e6a9a0a7"></script>
 <script src="assets/bionuclei-config.js"></script>
 <script src="assets/vendor/UTIF-3.1.0.js?v=77017a6c82"></script>
-<script type="module" src="assets/studio/app.js?v=c7dd7c5d50"></script>
+<script type="module" src="assets/studio/app.js?v=6800f6e91d"></script>
 </body>
 </html>

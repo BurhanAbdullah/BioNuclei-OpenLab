@@ -1,8 +1,9 @@
 // Batch panel: choose files, use the settings of Segmentation and Foci, get one table for all.
 
-import { analyseFile, compareGroups, groupOf } from './batch.js?v=b454c5cc27';
+import { analyseFile, compareGroups, groupOf } from './batch.js?v=54489f8448';
 import { readTiff } from './tiff.js?v=4f5f8abe2b';
-import { SOFTWARE } from './stack.js?v=80ede77285';
+import { SOFTWARE, derive } from './stack.js?v=80ede77285';
+import { groupChannelFiles, commonChannels, mergeField } from './channels.js?v=b8fe2aac21';
 import { toCsv } from './export.js?v=489f05db26';
 import { buildDesign, parseSheet, summarise, compare as compareReplicates, superPlot, DEFAULT_PATTERN } from './replicates.js?v=80807dd2b7';
 
@@ -65,8 +66,31 @@ export function mount(studio, root) {
     say();
   }
 
+  // Files saved one per channel (field01_DAPI.tif, field01_FITC.tif, ...) become one image per field, in
+  // wavelength order. A field whose channels differ from most fields is not measured, so that a channel
+  // number means the same dye in every row.
+  function chosenItems() {
+    const files = chosenFiles(), names = files.map(f => f.webkitRelativePath || f.name);
+    const g = groupChannelFiles(names), common = commonChannels(g.fields).join(', '), items = [];
+    for (const f of g.fields) {
+      const sig = f.members.map(m => m.dye.name).join(', ');
+      items.push({ first: f.members[0].index, name: f.key, files: f.members.map(m => files[m.index]), members: f.members,
+        error: sig !== common ? `has ${sig}, but most fields have ${common}. Not measured, so each channel number keeps one meaning.` : null });
+    }
+    for (const i of g.singles) items.push({ first: i, name: names[i], files: [files[i]], members: null, error: null });
+    items.sort((a, b) => a.first - b.first);
+    return { items, fields: g.fields.length, channels: common, problems: g.problems.filter(x => /two files/.test(x)) };
+  }
+  async function readItem(it) {
+    if (!it.members) return readTiff(await it.files[0].arrayBuffer(), { UTIF: window.UTIF, name: it.name });
+    const stacks = [];
+    for (const f of it.files) stacks.push(await readTiff(await f.arrayBuffer(), { UTIF: window.UTIF, name: f.webkitRelativePath || f.name }));
+    const merged = await mergeField(stacks, it.members);
+    return derive(merged, { source: { ...merged.source, name: it.name } });
+  }
+
   async function run() {
-    const files = chosenFiles(); if (!files.length) { studio.message('Choose the files first.', 'error'); return; }
+    const chosen = chosenItems(), files = chosen.items; if (!files.length) { studio.message('Choose the files first.', 'error'); return; }
     const s = settings(), stop = new AbortController(), t0 = performance.now(), res = { settings: s, summaries: [], nuclei: [], errors: [], warnings: [], files: files.length, stopped: false }; st.stop = stop;
     q('#baRun').disabled = true; q('#baStop').hidden = false;
     // Several files at once, each read only when its turn comes and dropped after it is measured, so a
@@ -79,7 +103,7 @@ export function mount(studio, root) {
         const i = next++; if (i >= files.length) return;
         const f = files[i];
         // Files in a chosen folder are named by their path in it, because replicate folders often hold files of the same name.
-        try { const r = await analyseFile(await readTiff(await f.arrayBuffer(), { UTIF: window.UTIF, name: f.webkitRelativePath || f.name }), s, { signal: stop.signal }); done[i] = { ok: r }; }
+        try { if (f.error) throw new Error(f.error); const r = await analyseFile(await readItem(f), s, { signal: stop.signal }); done[i] = { ok: r }; }
         catch (e) { if (stop.signal.aborted) return; done[i] = { error: e.message }; }
         finished++; tick();
       }
@@ -88,8 +112,10 @@ export function mount(studio, root) {
       tick();
       await Promise.all(Array.from({ length: par }, lane));
       if (stop.signal.aborted) res.stopped = true;
-      done.forEach((d, i) => { const f = files[i]; if (!d) return; if (d.error) { res.errors.push({ file: f.webkitRelativePath || f.name, error: d.error }); return; } res.summaries.push(d.ok.summary); for (const row of d.ok.nuclei) res.nuclei.push(row); if (d.ok.warnings.length) res.warnings.push({ file: f.name, warnings: d.ok.warnings }); });
-      res.parallel = par; res.paths = files.map(f => ({ name: f.webkitRelativePath || f.name, path: f.webkitRelativePath || f.name }));
+      done.forEach((d, i) => { const f = files[i]; if (!d) return; if (d.error) { res.errors.push({ file: f.name, error: d.error }); return; } res.summaries.push(d.ok.summary); for (const row of d.ok.nuclei) res.nuclei.push(row); if (d.ok.warnings.length) res.warnings.push({ file: f.name, warnings: d.ok.warnings }); });
+      for (const pr of chosen.problems) res.warnings.push({ file: pr.split(':')[0], warnings: [pr] });
+      if (chosen.fields) res.channel_files = { fields: chosen.fields, channels: chosen.channels.split(', ') };
+      res.parallel = par; res.paths = files.map(f => ({ name: f.name, path: f.name }));
       res.seconds = +((performance.now() - t0) / 1000).toFixed(1); st.res = res; render();
       q('#baSay').textContent = `${res.stopped ? 'Stopped. ' : ''}${res.summaries.length} of ${files.length} files measured in ${res.seconds} s.`;
       studio.message(q('#baSay').textContent, res.errors.length ? 'warn' : '');
@@ -140,7 +166,7 @@ export function mount(studio, root) {
     if (rep && kind === 'superplot') { studio.download(`superplot_${rep.measure}.svg`, rep.svg, 'image/svg+xml'); return; }
     const table = { files: r.summaries, nuclei: r.nuclei }[b.dataset.ba]; if (table && !table.length) { studio.message('There are no rows to save.', 'warn'); return; }
     if (table) { const keys = [...new Set(table.flatMap(Object.keys))]; studio.download(`batch_${b.dataset.ba}.csv`, toCsv(table.map(safe), keys), 'text/csv'); }
-    else studio.download('batch_record.json', JSON.stringify({ software: SOFTWARE, kind: 'batch', status: 'Experimental', created: new Date().toISOString(), settings: r.settings, channels_count_from: 0, files: r.files, measured: r.summaries.length, stopped: r.stopped, seconds: r.seconds, errors: r.errors, quality_warnings: r.warnings, comparison: st.compare || null }, null, 2) + '\n', 'application/json');
+    else studio.download('batch_record.json', JSON.stringify({ software: SOFTWARE, kind: 'batch', status: 'Experimental', created: new Date().toISOString(), settings: r.settings, channels_count_from: 0, files: r.files, channel_files: r.channel_files || null, measured: r.summaries.length, stopped: r.stopped, seconds: r.seconds, errors: r.errors, quality_warnings: r.warnings, comparison: st.compare || null }, null, 2) + '\n', 'application/json');
   });
   q('#baSave').addEventListener('click', () => studio.download('pipeline.json', JSON.stringify({ software: SOFTWARE, kind: 'pipeline', channels_count_from: 0, pipeline: settings() }, null, 2) + '\n', 'application/json'));
   q('#baLoad').addEventListener('change', async ev => { const f = ev.target.files[0]; ev.target.value = ''; if (!f) return; try { const j = JSON.parse(await f.text()); if (j?.kind !== 'pipeline' || typeof j.pipeline !== 'object' || !j.pipeline) throw 0; applyPipeline(j.pipeline); studio.message('Pipeline loaded. Its settings are now in each tool.'); } catch { studio.message('This is not a pipeline file saved by Studio.', 'error'); } });
@@ -149,7 +175,11 @@ export function mount(studio, root) {
   q('#baPat').placeholder = DEFAULT_PATTERN;
   const cores = Math.max(1, (navigator.hardwareConcurrency || 2) - 1), best = Math.min(4, cores);
   q('#baPar').innerHTML = [1, 2, 3, 4].filter(k => k <= Math.max(1, cores)).map(k => `<option value="${k}" ${k === best ? 'selected' : ''}>${k}</option>`).join('');
-  const count = () => { const f = chosenFiles(); q('#baCount').textContent = f.length ? `${f.length} TIFF file${f.length === 1 ? '' : 's'} chosen.` : ''; };
+  const count = () => {
+    const f = chosenFiles(); if (!f.length) { q('#baCount').textContent = ''; return; }
+    const c = chosenItems();
+    q('#baCount').textContent = `${f.length} TIFF file${f.length === 1 ? '' : 's'} chosen.${c.fields ? ` ${c.fields} field${c.fields === 1 ? '' : 's'} saved one file per channel (${c.channels}), each measured as one image.` : ''}${c.problems.length ? ` ${c.problems.length} not combined: two files of one dye.` : ''}`;
+  };
   q('#baFiles').addEventListener('change', count); q('#baFolder').addEventListener('change', count); q('#baStop').addEventListener('click', () => st.stop?.abort()); q('#baCompare').addEventListener('click', compare);
   document.addEventListener('input', say); document.addEventListener('change', say); studio.onChange(() => setTimeout(say)); say();
 }

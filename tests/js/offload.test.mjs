@@ -22,7 +22,7 @@ test('Node has no Worker, so tasks run inline', () => {
 });
 
 test('every task in the table is reachable through runTask', () => {
-  assert.deepEqual(Object.keys(TASKS).sort(), ['align', 'cellTerritories', 'chromatin', 'classifyPixels', 'detect', 'detect3d', 'localiseFrames', 'segment3d', 'segmentClassical', 'segmentSmall', 'segmentWith', 'subtractBackground']);
+  assert.deepEqual(Object.keys(TASKS).sort(), ['adjustTransmitted', 'align', 'cellTerritories', 'chromatin', 'classifyPixels', 'detect', 'detect3d', 'localiseFrames', 'segment3d', 'segmentClassical', 'segmentSmall', 'segmentWith', 'subtractBackground']);
 });
 
 test('the segmentation-method, territory and chromatin tasks equal the direct calls', async () => {
@@ -63,4 +63,15 @@ test('an already cancelled request does no work', async () => {
 
 test('an unknown task is refused', async () => {
   await assert.rejects(runTask('rm -rf', []), /Unknown task/);
+});
+
+test('the bright-field adjustment task equals the direct call', async () => {
+  const { adjustTransmitted } = await import('../../docs/assets/studio/transmitted.js');
+  const { makeStack } = await import('../../docs/assets/studio/stack.js');
+  const plane = Uint16Array.from({ length: 48 * 40 }, (_, i) => 3000 + (i % 48) * 10 - ((i * 7919) % 300));
+  const stack = makeStack({ width: 48, height: 40, dtype: 'uint16', planes: [plane] });
+  const opts = { channels: [0], flatten: 10, invert: true, localContrast: 4 };
+  const a = await runTask('adjustTransmitted', [stack, opts]), b = await adjustTransmitted(stack, opts);
+  assert.deepEqual(Array.from(a.planes[0]), Array.from(b.planes[0]));
+  assert.equal(a.history.at(-1).operation, 'transmitted_adjustment');
 });

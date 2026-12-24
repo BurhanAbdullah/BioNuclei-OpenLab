@@ -199,3 +199,8 @@ body.studio .ws-rail{max-height:calc(100vh - 56px - 48px)}
 
 [data-install-app][hidden],[data-install-row][hidden]{display:none!important}
 body.studio.has-image [data-install-row]{display:none}
+
+/* Channel names and colours (Process, Channels) */
+.st-chname{display:inline-flex;align-items:center;gap:.35em}
+.st-chname input[type=text]{width:9em}
+.st-chname input[type=color]{width:2.2em;height:1.8em;padding:0;border:0;background:none}
