@@ -2,20 +2,20 @@
 // The worker (worker.js) and the inline fallback (offload.js) share this table,
 // so both paths run exactly the same code and give exactly the same pixels.
 
-import { subtractBackground, align } from './ops.js?v=ad64fd9ce3';
-import { detect } from './foci.js?v=03caeac824';
-import { detect3d } from './foci3d.js?v=227d4adbe3';
-import { segmentClassical, segment3d } from './morphology.js?v=7299faa9c0';
+import { subtractBackground, align } from './ops.js?v=f2ec1e681d';
+import { detect } from './foci.js?v=0464e292fc';
+import { detect3d } from './foci3d.js?v=3e6e2e22eb';
+import { segmentClassical, segment3d } from './morphology.js?v=ad3f06b0dc';
 
-import { localiseFrames } from './molecule.js?v=cdcd962702';
+import { localiseFrames } from './molecule.js?v=12221a190a';
 
-import { classifyPixels } from './classifier.js?v=4425c6ba1b';
+import { classifyPixels } from './classifier.js?v=934791e211';
 
 import { segmentSmall } from './smallnet.js?v=cdfa2565fd';
 
-import { segmentWith, cellTerritories } from './segment-methods.js?v=7b60792335';
-import { analyseChromatin } from './chromatin.js?v=11259e663b';
-import { adjustTransmitted } from './transmitted.js?v=050c153774';
+import { segmentWith, cellTerritories } from './segment-methods.js?v=4d16833126';
+import { analyseChromatin } from './chromatin.js?v=b2970ac0be';
+import { adjustTransmitted } from './transmitted.js?v=b4de9652b8';
 
 export const TASKS = {
   segmentSmall: (plane, width, height, options) => segmentSmall(plane, width, height, options),

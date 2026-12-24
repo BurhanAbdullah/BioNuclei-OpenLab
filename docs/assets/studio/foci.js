@@ -12,7 +12,7 @@
 // Spots are not assumed to be single molecules or single particles.
 
 import { label, regions, watershed } from './labels.js?v=069e3be880';
-import { SOFTWARE } from './stack.js?v=80ede77285';
+import { SOFTWARE } from './stack.js?v=d332d25910';
 
 export const FOCI_METHODS = {
   log: { label: 'Laplacian of Gaussian (recommended for small spots)', help: 'Best for round, diffraction-limited spots such as smFISH or uptake puncta. Set the spot diameter to the typical spot size.' },

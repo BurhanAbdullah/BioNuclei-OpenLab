@@ -1,7 +1,7 @@
 // The cell around each nucleus, as secondary and tertiary objects in CellProfiler: grow every nucleus by a set
 // distance without letting neighbours overlap, and measure the ring. Pure functions. Status: Tested.
 
-import { distanceTransform } from './morphology.js?v=7299faa9c0';
+import { distanceTransform } from './morphology.js?v=ad3f06b0dc';
 
 // Each background pixel within `distance` of a nucleus gets the label of the nearest nucleus.
 export function expandLabels(labels, w, h, distance) {

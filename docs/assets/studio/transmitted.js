@@ -11,9 +11,9 @@
 // Local contrast:  (I − G(I, s)) / sqrt(G(I², s) − G(I, s)² + ε). Each pixel as a local z-score; evens out
 //                  the relief of DIC and the uneven contrast of bright-field. Values are unitless.
 
-import { derive, StudioError } from './stack.js?v=80ede77285';
-import { record } from './history.js?v=a03a6fac09';
-import { gaussianFilter } from './foci.js?v=03caeac824';
+import { derive, StudioError } from './stack.js?v=d332d25910';
+import { record } from './history.js?v=e0836bd16c';
+import { gaussianFilter } from './foci.js?v=0464e292fc';
 
 export const LIMITS = { flatten: [5, 200], localContrast: [2, 100] };
 const EPS = 1e-6;

@@ -3,7 +3,7 @@
 // settings of the other modules and adds no measurement of its own.
 
 import { numericColumns, classify, median, nice, CLASS_COLOURS } from './phenotype.js?v=d23bb34623';
-import { getPlane } from './stack.js?v=80ede77285';
+import { getPlane } from './stack.js?v=d332d25910';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const fmt = v => v == null || !Number.isFinite(v) ? '' : Number.isInteger(v) ? String(v) : String(+v.toPrecision(4));

@@ -2,9 +2,9 @@
 // files of one field into one multi-channel image in wavelength order, and name or recolour channels.
 // Names only: the pixels are never changed here.
 
-import { derive, StudioError, sha256 } from './stack.js?v=80ede77285';
-import { record } from './history.js?v=a03a6fac09';
-import { mergeChannels } from './ops.js?v=ad64fd9ce3';
+import { derive, StudioError, sha256 } from './stack.js?v=d332d25910';
+import { record } from './history.js?v=e0836bd16c';
+import { mergeChannels } from './ops.js?v=f2ec1e681d';
 
 // Colours as ImageJ shows them by default. Order is the usual emission order; transmitted light last.
 export const BANDS = {
@@ -45,7 +45,7 @@ function tokenDye(token) {
 // (the key that groups a field's files), or null when there is no dye or more than one.
 export function detectDye(fileName) {
   const slash = fileName.lastIndexOf('/');
-  const dir = fileName.slice(0, slash + 1), base = fileName.slice(slash + 1).replace(/\.(ome\.)?tiff?$/i, '');
+  const dir = fileName.slice(0, slash + 1), base = fileName.slice(slash + 1).replace(/\.(ome\.)?tiff?$|\.(nd2|czi)$/i, '');
   const hits = [];
   for (const m of base.matchAll(/[A-Za-z0-9]+/g)) {
     let dye = tokenDye(m[0]), end = m.index + m[0].length;

@@ -1,13 +1,13 @@
 // Batch: the same outlines, measurements and spot counts for many files, then one row per file.
 // Nothing here touches the page, so the tests run it in Node. Status: Experimental, like the tools it uses.
 
-import { getPlane } from './stack.js?v=80ede77285';
-import { measureObjects } from './morphology.js?v=7299faa9c0';
-import { assign, perNucleus } from './foci.js?v=03caeac824';
+import { getPlane } from './stack.js?v=d332d25910';
+import { measureObjects } from './morphology.js?v=ad3f06b0dc';
+import { assign, perNucleus } from './foci.js?v=0464e292fc';
 import { imageQuality } from './regions.js?v=56b748c1a7';
 import { describe, welchT, mannWhitney, hedgesG } from './stats.js?v=da3c4c30c6';
-import { addRing } from './cells.js?v=a08c73d291';
-import { runTask } from './offload.js?v=e646af7655';
+import { addRing } from './cells.js?v=501414d7c7';
+import { runTask } from './offload.js?v=c3cc537840';
 
 // Chromatin measures copied into each nucleus row, prefixed chromatin_.
 export const CHROMATIN_KEYS = ['domain_count', 'domain_area_fraction', 'signal_fraction_in_domains', 'concentration_index', 'cv', 'peripheral_enrichment', 'glcm_contrast', 'glcm_homogeneity'];

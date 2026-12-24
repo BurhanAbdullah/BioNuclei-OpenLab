@@ -17,7 +17,7 @@ import {
   pruneSpurs, skeletonGraph, holesPerObject, shapes, trends, meanOf, sdOf, medianOf, round, units, like, coords,
   eig3, eigvec3, fillHoles,
 } from './organelle-core.js?v=6456c7674d';
-import { SOFTWARE } from './stack.js?v=80ede77285';
+import { SOFTWARE } from './stack.js?v=d332d25910';
 
 export const MITO_SEGMENTATION = {
   intensity: { label: 'Intensity threshold (Otsu)', help: 'Smooths the image and applies one Otsu threshold. Good for clean images with even illumination.' },

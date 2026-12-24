@@ -6,9 +6,9 @@
 // checked against the pixel digest recorded when it was first applied. A session whose replay
 // does not reproduce the same pixels is refused, not shown.
 
-import { SOFTWARE, StudioError, pixelId } from './stack.js?v=80ede77285';
-import { crop, cropZT, splitChannel, reinterpretPages, planesAsTime, project, subtractBackground, align } from './ops.js?v=ad64fd9ce3';
-import { renameChannels } from './channels.js?v=8985ea37dd';
+import { SOFTWARE, StudioError, pixelId } from './stack.js?v=d332d25910';
+import { crop, cropZT, splitChannel, reinterpretPages, planesAsTime, project, subtractBackground, align } from './ops.js?v=f2ec1e681d';
+import { renameChannels } from './channels.js?v=19c855dbd8';
 
 export const SESSION_FORMAT = 'bionuclei-studio-session/1';
 const MAX_SESSION_BYTES = 5 * 1024 * 1024;
@@ -101,6 +101,6 @@ export async function replaySession(original, session, { run = defaultRun, onSte
 }
 
 async function defaultRun(op, args) {
-  const { TASKS } = await import('./tasks.js?v=042140c6df');
+  const { TASKS } = await import('./tasks.js?v=2e1fab2e54');
   return TASKS[op](...args);
 }

@@ -2,8 +2,8 @@
 // biological names: a class is only what the person calls it.
 
 import { CLASS_COLOURS, nice, numericColumns, classify, histogram, spatialStats, median } from './phenotype.js?v=d23bb34623';
-import { SOFTWARE } from './stack.js?v=80ede77285';
-import { toCsv } from './export.js?v=489f05db26';
+import { SOFTWARE } from './stack.js?v=d332d25910';
+import { toCsv } from './export.js?v=6a55956349';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const rgb = c => `rgb(${c.join()})`;

@@ -1,23 +1,23 @@
 // Image Studio page controller. Wires the interface to the tested engine
 // modules. All processing happens in this browser tab.
 
-import { readTiff } from './tiff.js?v=4f5f8abe2b';
-import { getPlane, planeStats, describe, StudioError, typeRange, SOFTWARE, plural, derive, DEFAULT_COLORS } from './stack.js?v=80ede77285';
-import { groupChannelFiles, mergeField, renameChannels, standardFour, dyeOfName, detectDye } from './channels.js?v=8985ea37dd';
-import { adjustPlane } from './transmitted.js?v=050c153774';
+import { readImage, IMAGE_NAME } from './formats.js?v=74726b8185';
+import { getPlane, planeStats, describe, StudioError, typeRange, SOFTWARE, plural, derive, DEFAULT_COLORS } from './stack.js?v=d332d25910';
+import { groupChannelFiles, mergeField, renameChannels, standardFour, dyeOfName, detectDye } from './channels.js?v=19c855dbd8';
+import { adjustPlane } from './transmitted.js?v=b4de9652b8';
 import { mountTour } from './tour.js?v=682f8f082e';
 import { mountLayers } from './layers.js?v=ac3b2478cc';
 import { mountPalette } from './palette.js?v=8277e6888b';
 import { mountLayout } from './layout.js?v=8edaafd093';
 import { mountShell } from './shell.js?v=ed5c1ab650';
-import { mountBench } from './bench.js?v=a9fe62def5';
+import { mountBench } from './bench.js?v=81657ae999';
 import { mountWorkstation } from './workstation.js?v=aa04ce41c3';
-import { buildSession, parseSession, replaySession } from './session.js?v=65294b3a33';
-import { runTask } from './offload.js?v=e646af7655';
-import { crop, cropZT, splitChannel, mergeChannels, reinterpretPages, project, backgroundPreview, BACKGROUND_METHODS, estimateSeconds } from './ops.js?v=ad64fd9ce3';
+import { buildSession, parseSession, replaySession } from './session.js?v=43df128809';
+import { runTask } from './offload.js?v=c3cc537840';
+import { crop, cropZT, splitChannel, mergeChannels, reinterpretPages, project, backgroundPreview, BACKGROUND_METHODS, estimateSeconds } from './ops.js?v=f2ec1e681d';
 import { renderComposite, histogram, autoRange, windowFromBC, bcFromWindow } from './display.js?v=62d025bec9';
 import { renderFigure } from './figure.js?v=e120c97f7a';
-import { writeTiff, provenanceJson } from './export.js?v=489f05db26';
+import { writeTiff, provenanceJson } from './export.js?v=6a55956349';
 
 const $ = id => document.getElementById(id);
 const state = { original: null, current: null, versions: [], redo: [], compare: false, compareDisplay: null, display: [], z: 0, t: 0, zoom: null, cropping: false, sel: null, bgPreview: false, tlPreview: false, previewCache: null, listeners: [] };
@@ -106,8 +106,7 @@ function setStep(step) {
 // ---------- opening ----------
 
 async function openBuffer(buffer, name) {
-  if (!window.UTIF) throw new StudioError('The TIFF decoder did not load.', 'Reload the page.');
-  return readTiff(buffer, { UTIF: window.UTIF, name });
+  return readImage(buffer, { UTIF: window.UTIF, name }); // TIFF, OME-TIFF, ND2 or CZI, by the file's first bytes
 }
 
 async function openFile(file) {
@@ -118,8 +117,8 @@ async function openFile(file) {
 // Several files at once: the channel files of one field (field01_DAPI.tif, field01_FITC.tif, ...),
 // merged into one image in wavelength order and named by dye.
 async function openFiles(list) {
-  const files = [...list].filter(f => /\.tiff?$/i.test(f.name));
-  if (!files.length) { message('Drop a TIFF or OME-TIFF file.', 'warn'); return; }
+  const files = [...list].filter(f => IMAGE_NAME.test(f.name));
+  if (!files.length) { message('Drop a TIFF, OME-TIFF, ND2 or CZI file.', 'warn'); return; }
   if (files.length === 1) return openFile(files[0]);
   const result = await busy(`Reading ${files.length} files…`, async () => {
     const g = groupChannelFiles(files.map(f => f.name));
@@ -745,43 +744,43 @@ wire();
 setStep('open');
 document.documentElement.dataset.studio = SOFTWARE;
 // Morphology mounts first so that its objects can feed the foci panel.
-import('./morph-ui.js?v=a96b504daf').then(m => m.mount(studio, $('morphMount'))).catch(e => {
+import('./morph-ui.js?v=d750240af7').then(m => m.mount(studio, $('morphMount'))).catch(e => {
   $('morphMount').innerHTML = '<p class="st-note">The morphology module could not be loaded. Reload the page to try again.</p>';
   console.error(e);
-}).finally(() => import('./foci-ui.js?v=570be94f84').then(m => m.mount(studio, $('fociMount'))).catch(e => {
+}).finally(() => import('./foci-ui.js?v=30c216146d').then(m => m.mount(studio, $('fociMount'))).catch(e => {
   $('fociMount').innerHTML = '<p class="st-note">The foci module could not be loaded. Reload the page to try again.</p>';
   console.error(e);
 }));
-import('./chromatin-ui.js?v=b7294da92f').then(m => m.mount(studio, $('chromatinMount'))).catch(e => {
+import('./chromatin-ui.js?v=b2c2eea4ac').then(m => m.mount(studio, $('chromatinMount'))).catch(e => {
   $('chromatinMount').innerHTML = '<p class="st-note">The chromatin module could not be loaded. Reload the page to try again.</p>';
   console.error(e);
 });
-import('./organelle-ui.js?v=c4c3c449bb').then(m => m.mount(studio, $('organelleMount'))).catch(e => {
+import('./organelle-ui.js?v=71f36e3078').then(m => m.mount(studio, $('organelleMount'))).catch(e => {
   $('organelleMount').innerHTML = '<p class="st-note">The organelle module could not be loaded. Reload the page to try again.</p>';
   console.error(e);
 });
-import('./molecule-ui.js?v=431cf223d6').then(m => m.mount(studio, $('moleculeMount'))).catch(e => {
+import('./molecule-ui.js?v=cfa043a0db').then(m => m.mount(studio, $('moleculeMount'))).catch(e => {
   $('moleculeMount').innerHTML = '<p class="st-note">The single-molecule module could not be loaded. Reload the page to try again.</p>';
   console.error(e);
 });
-import('./regions-ui.js?v=4426335e31').then(m => m.mount(studio, $('regionMount'), $('qualityMount'))).catch(e => {
+import('./regions-ui.js?v=3a20b47e2d').then(m => m.mount(studio, $('regionMount'), $('qualityMount'))).catch(e => {
   $('regionMount').innerHTML = '<p class="st-note">The region module could not be loaded. Reload the page to try again.</p>';
   console.error(e);
 });
-import('./batch-ui.js?v=9b09308a41').then(m => m.mount(studio, $('batchMount'))).catch(e => {
+import('./batch-ui.js?v=382d82f0f7').then(m => m.mount(studio, $('batchMount'))).catch(e => {
   $('batchMount').innerHTML = '<p class="st-note">The batch module could not be loaded. Reload the page to try again.</p>';
   console.error(e);
 });
-import('./extra-ui.js?v=d065827dfa').then(m => { m.mountAlign(studio); m.mountColoc(studio, $('colocMount')); m.mountTeach(studio, $('teachMount')); }).catch(console.error);
-import('./track-ui.js?v=5ad5745541').then(m => m.mount(studio, $('trackMount'))).catch(e => {
+import('./extra-ui.js?v=58f208505f').then(m => { m.mountAlign(studio); m.mountColoc(studio, $('colocMount')); m.mountTeach(studio, $('teachMount')); }).catch(console.error);
+import('./track-ui.js?v=e5e347424b').then(m => m.mount(studio, $('trackMount'))).catch(e => {
   $('trackMount').innerHTML = '<p class="st-note">The tracking module could not be loaded. Reload the page to try again.</p>';
   console.error(e);
 });
-import('./pheno-ui.js?v=d032fb08bd').then(m => m.mountPhenotype(studio, $('phenoMount'), $('spatialMount'))).catch(e => {
+import('./pheno-ui.js?v=66e0935048').then(m => m.mountPhenotype(studio, $('phenoMount'), $('spatialMount'))).catch(e => {
   for (const id of ['phenoMount', 'spatialMount']) $(id).innerHTML = '<p class="st-note">This module could not be loaded. Reload the page to try again.</p>';
   console.error(e);
 });
-import('./view3d-ui.js?v=7662235d7e').then(m => m.mount(studio, $('view3dMount'))).catch(e => {
+import('./view3d-ui.js?v=c72c103e83').then(m => m.mount(studio, $('view3dMount'))).catch(e => {
   $('view3dMount').innerHTML = '<p class="st-note">The 3-D module could not be loaded. Reload the page to try again.</p>';
   console.error(e);
 });

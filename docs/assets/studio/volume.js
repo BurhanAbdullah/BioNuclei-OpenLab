@@ -5,7 +5,7 @@
 // volume is larger than the GPU or memory limits, the copy is downsampled by an
 // integer factor per axis and the viewer says so.
 
-import { getPlane, typeRange } from './stack.js?v=80ede77285';
+import { getPlane, typeRange } from './stack.js?v=d332d25910';
 
 export const VOLUME_LIMITS = { maxVoxelsPerChannel: 64 * 2 ** 20, maxChannels: 4 };
 

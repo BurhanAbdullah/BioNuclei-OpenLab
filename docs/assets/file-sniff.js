@@ -16,7 +16,7 @@
     if (eq(h, 0, [0x49, 0x49, 0x2b, 0]) || eq(h, 0, [0x4d, 0x4d, 0, 0x2b])) return K('bigtiff', 'BigTIFF image', true);
     if (eq(h, 0, [0xda, 0xce, 0xbe, 0x0a])) return K('nd2', 'Nikon ND2 microscopy file', true);
     if (eq(h, 0, [0, 0, 0, 0x0c, 0x6a, 0x50, 0x20, 0x20, 0x0d, 0x0a, 0x87, 0x0a])) return name.endsWith('.nd2') ? K('nd2_legacy', 'Legacy Nikon ND2 file (JPEG 2000 based)', false, EXPORT) : K('jp2', 'This is a JPEG 2000 image', false, 'Upload the original TIFF, OME-TIFF or ND2 from the microscope.');
-    if (eq(h, 0, str('ZISRAWFILE'))) return K('czi', 'This is a Zeiss CZI microscopy file, which BioNuclei cannot read yet', false, EXPORT);
+    if (eq(h, 0, str('ZISRAWFILE'))) return { ...K('czi', 'This is a Zeiss CZI microscopy file. The analysis server cannot read it yet; Studio opens it on this device', false, 'Use Analyse in Studio on this device, or export OME-TIFF from ZEN to upload it.'), local: true };
     if (eq(h, 0, [0x70, 0, 0, 0]) && name.endsWith('.lif')) return K('lif', 'This is a Leica LIF microscopy project, which BioNuclei cannot read yet', false, EXPORT);
     if (h.length >= 132 && eq(h, 128, str('DICM'))) return K('dicom', 'This is a DICOM medical image, which BioNuclei does not analyze', false, 'BioNuclei is built for fluorescence microscopy, not clinical imaging.');
     if (eq(h, 0, [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])) return K('png', 'This is a PNG image', false, PHOTO);

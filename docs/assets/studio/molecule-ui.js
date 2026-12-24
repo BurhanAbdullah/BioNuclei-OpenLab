@@ -1,10 +1,10 @@
 // Single molecules panel: localise, link, estimate diffusion, draw and export.
 
-import { linkMolecules, analyseMolecules, syntheticMolecules, MOLECULE_LIMITS } from './molecule.js?v=cdcd962702';
+import { linkMolecules, analyseMolecules, syntheticMolecules, MOLECULE_LIMITS } from './molecule.js?v=12221a190a';
 import { colourOf } from './charts.js?v=fe6f932f94';
-import { getPlane, makeStack, SOFTWARE } from './stack.js?v=80ede77285';
-import { planesAsTime } from './ops.js?v=ad64fd9ce3';
-import { toCsv } from './export.js?v=489f05db26';
+import { getPlane, makeStack, SOFTWARE } from './stack.js?v=d332d25910';
+import { planesAsTime } from './ops.js?v=f2ec1e681d';
+import { toCsv } from './export.js?v=6a55956349';
 
 const UM = { 'µm': 1, 'μm': 1, um: 1, micron: 1, microns: 1, nm: 1e-3, mm: 1e3 };
 const fmt = v => v == null || !Number.isFinite(v) ? 'n/a' : Math.abs(v) >= 1000 ? Math.round(v).toLocaleString('en') : String(+v.toPrecision(3));

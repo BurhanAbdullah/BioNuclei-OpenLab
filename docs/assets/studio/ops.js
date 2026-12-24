@@ -2,9 +2,9 @@
 // records the operation, its parameters and input and output pixel digests.
 // The input Stack is never modified.
 
-import { makeStack, derive, arrayFor, planeIndex, StudioError, typeRange } from './stack.js?v=80ede77285';
-import { record } from './history.js?v=a03a6fac09';
-import { gaussianFilter } from './foci.js?v=03caeac824';
+import { makeStack, derive, arrayFor, planeIndex, StudioError, typeRange } from './stack.js?v=d332d25910';
+import { record } from './history.js?v=e0836bd16c';
+import { gaussianFilter } from './foci.js?v=0464e292fc';
 import { driftOf, shiftBetween, shiftPlane } from './align.js?v=9dcf82f95a';
 
 // ---------- axes ----------

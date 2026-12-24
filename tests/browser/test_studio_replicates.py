@@ -91,7 +91,7 @@ def test_one_hundred_images_on_this_device_by_replicate(server, browser, folder)
     try:
         setup_pipeline(p)
         p.set_input_files("#baFolder", str(folder))
-        assert "100 TIFF files chosen" in p.inner_text("#baCount")
+        assert "100 image files chosen" in p.inner_text("#baCount")
         par = int(p.input_value("#baPar"))
         p.click("#baRun")
         p.wait_for_function("/100 of 100 files measured in/.test(document.querySelector('#baSay').textContent)", timeout=600_000)

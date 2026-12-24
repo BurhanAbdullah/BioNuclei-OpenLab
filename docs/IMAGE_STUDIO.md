@@ -73,7 +73,11 @@ Exports: tracks CSV, per-frame CSV, label stack with track ids, Cell Tracking Ch
 
 ## What it reads
 
-TIFF, multipage TIFF, ImageJ hyperstacks and OME-TIFF. Pixel types are 8 and 16-bit unsigned integers and 32-bit float. Uncompressed, LZW, Deflate and PackBits files are supported. Files up to 200 MiB and planes up to 50 million pixels are accepted.
+TIFF, multipage TIFF, ImageJ hyperstacks and OME-TIFF; **Nikon ND2** and **Zeiss CZI**. The format is recognised from the file's first bytes, not its name. Pixel types are 8 and 16-bit unsigned integers and 32-bit float. Files up to 512 MiB are accepted, with up to 50 million pixels per plane and 400 million in all (a 16-bit image at that limit needs about 800 MB of memory).
+
+- **TIFF**: uncompressed, LZW, Deflate and PackBits.
+- **ND2** (the modern format, version 3): uncompressed and lossless frames; time and Z loops; channel names, pixel size, Z step and objective from the file. With several stage positions, the first is opened and Studio says so. Checked pixel for pixel against the nd2 Python package on a real 29-plane file. Older JPEG 2000 ND2 files, lossy ND2 and tiled ND2 are refused with a reason.
+- **CZI**: uncompressed and zstd (both Zeiss variants); tiled (mosaic) images put together from their tile positions; one scene at a time; channel names and pixel size from the file. Checked pixel for pixel on files written by Zeiss's own library. JPEG and JPEG XR compression, colour (BGR) pixels and pyramid levels are refused with a reason.
 
 **Channel files of one field.** Microscopes often save each channel as its own file (`field01_DAPI.tif`, `field01_FITC.tif`, `field01_TRITC.tif`, `field01_Cy5.tif`). Choose or drop them together and they open as one image. The dye is read from each file name, and channels are put in wavelength order (blue, green, red, far-red, then transmitted light) with ImageJ's colours. Names recognised: DAPI, Hoechst, BFP, AF405; FITC, GFP, YFP, AF488; TRITC, Cy3, RFP, mCherry, Texas Red, AF555, AF568, AF594; Cy5, AF647, DRAQ5; DIC, BF, bright field, phase contrast, transmitted; laser lines 405, 488, 561, 640 and 647 nm. Prefixes such as `w1DAPI` and `c2FITC` are understood. Files with no dye in the name are combined in file-name order and named by file. Two files of the same dye are not combined. The opened image's checksum covers all its files, so a saved session reopens only on the same files.
 

@@ -4,7 +4,7 @@
 // similar, smaller nuclei is reported as a division candidate for a person to check.
 // This is offline analysis of a saved file. It is not live tracking.
 
-import { track, trackMetrics } from './lysosome.js?v=5715ba6cde';
+import { track, trackMetrics } from './lysosome.js?v=8accb89a72';
 
 export const TRACK_LIMITS = [
   'Checked on synthetic time-lapses only. Accuracy on your images is not known.',
