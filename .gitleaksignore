@@ -4,3 +4,6 @@
 # secret or service-role key, still fails the scan.
 3ae760bd01f1dfb8a2bd710125f05482b0ccece0:.github/workflows/keep_alive.yml:generic-api-key:32
 9405e34c9ed25c053a7c2c9682ffac7773c005a3:docs/assets/bionuclei-config.js:generic-api-key:8
+
+# Reviewed 24 December 2026: a test file name ("a_w1DAPI.tif", a MetaMorph-style channel prefix), not a key.
+f3885d326ccf300f946c44093df2225e9d57dc18:tests/test_channels_transmitted.py:generic-api-key:87
