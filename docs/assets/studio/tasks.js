@@ -15,6 +15,7 @@ import { segmentSmall } from './smallnet.js?v=cdfa2565fd';
 
 import { segmentWith, cellTerritories } from './segment-methods.js?v=7b60792335';
 import { analyseChromatin } from './chromatin.js?v=11259e663b';
+import { adjustTransmitted } from './transmitted.js?v=050c153774';
 
 export const TASKS = {
   segmentSmall: (plane, width, height, options) => segmentSmall(plane, width, height, options),
@@ -29,4 +30,5 @@ export const TASKS = {
   segmentWith: (plane, width, height, options) => segmentWith(plane, width, height, options),
   cellTerritories: (labels, width, height, options) => cellTerritories(labels, width, height, options),
   chromatin: (plane, labels, width, height, options) => analyseChromatin(plane, labels, width, height, options),
+  adjustTransmitted: (stack, options) => adjustTransmitted(stack, options),
 };

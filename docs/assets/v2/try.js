@@ -2,7 +2,7 @@
 // in this tab. The count is whatever the code finds. Nothing is precomputed.
 import { readTiff } from '../studio/tiff.js?v=4f5f8abe2b';
 import { getPlane } from '../studio/stack.js?v=80ede77285';
-import { runTask } from '../studio/offload.js?v=c4943825c6';
+import { runTask } from '../studio/offload.js?v=7e74e456ec';
 import { frameObjects } from '../studio/nuclei-track.js?v=c1b016de22';
 
 const btn = document.getElementById('tryRun'), msg = document.getElementById('tryMsg'), cv = document.getElementById('tryCanvas');

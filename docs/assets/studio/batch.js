@@ -7,7 +7,7 @@ import { assign, perNucleus } from './foci.js?v=03caeac824';
 import { imageQuality } from './regions.js?v=56b748c1a7';
 import { describe, welchT, mannWhitney, hedgesG } from './stats.js?v=da3c4c30c6';
 import { addRing } from './cells.js?v=a08c73d291';
-import { runTask } from './offload.js?v=c4943825c6';
+import { runTask } from './offload.js?v=7e74e456ec';
 
 // Chromatin measures copied into each nucleus row, prefixed chromatin_.
 export const CHROMATIN_KEYS = ['domain_count', 'domain_area_fraction', 'signal_fraction_in_domains', 'concentration_index', 'cv', 'peripheral_enrichment', 'glcm_contrast', 'glcm_homogeneity'];

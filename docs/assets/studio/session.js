@@ -8,6 +8,7 @@
 
 import { SOFTWARE, StudioError, pixelId } from './stack.js?v=80ede77285';
 import { crop, cropZT, splitChannel, reinterpretPages, project, subtractBackground, align } from './ops.js?v=278433bc63';
+import { renameChannels } from './channels.js?v=b8fe2aac21';
 
 export const SESSION_FORMAT = 'bionuclei-studio-session/1';
 const MAX_SESSION_BYTES = 5 * 1024 * 1024;
@@ -29,8 +30,18 @@ const REPLAY = {
 };
 
 REPLAY.align = (s, p, run) => run('align', [s, { what: p.what, reference: p.reference_channel, maxShift: p.max_shift_px }]);
+REPLAY.rename_channels = (s, p) => renameChannels(s, (p.names || []).map((name, i) => ({ name, color: p.colors?.[i] })));
+REPLAY.transmitted_adjustment = (s, p, run) => run('adjustTransmitted', [s, {
+  channels: p.channels,
+  flatten: p.flat_field ? (p.flat_field_sigma ?? 1) : 0,
+  flattenMethod: /surface/.test(p.flat_field || '') ? 'surface' : 'gaussian',
+  invert: !!p.invert,
+  localContrast: p.local_contrast_sigma ?? 0,
+}]);
 
 export const REPLAYABLE = Object.keys(REPLAY);
+
+function startsWith(a, b) { return b.length <= a.length && b.every((e, i) => a[i]?.output_id === e.output_id); }
 
 export function buildSession({ original, current, display = [], z = 0, t = 0 }) {
   if (!original || !current) throw new StudioError('Open an image before saving a session.');
@@ -40,7 +51,8 @@ export function buildSession({ original, current, display = [], z = 0, t = 0 }) 
     saved_at: new Date().toISOString(),
     source: { name: original.source?.name, sha256: original.source?.sha256, bytes: original.source?.bytes },
     image: { width: current.width, height: current.height, sizeZ: current.sizeZ, sizeC: current.sizeC, sizeT: current.sizeT, dtype: current.dtype },
-    history: current.history,
+    // Steps after the starting image. An image opened from several channel files starts with its merge.
+    history: current.history.slice(startsWith(current.history, original.history) ? original.history.length : 0),
     display: display.map(d => ({ visible: d.visible, color: d.color, min: d.min, max: d.max, gamma: d.gamma, opacity: d.opacity })),
     view: { z, t },
     not_included: 'Image pixels, and results of the analysis panels (segmentation, spots, chromatin). Run those again after reopening.',
@@ -88,6 +100,6 @@ export async function replaySession(original, session, { run = defaultRun, onSte
 }
 
 async function defaultRun(op, args) {
-  const { TASKS } = await import('./tasks.js?v=108d303efb');
+  const { TASKS } = await import('./tasks.js?v=bf28ef5357');
   return TASKS[op](...args);
 }

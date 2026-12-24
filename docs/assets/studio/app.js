@@ -2,22 +2,24 @@
 // modules. All processing happens in this browser tab.
 
 import { readTiff } from './tiff.js?v=4f5f8abe2b';
-import { getPlane, planeStats, describe, StudioError, typeRange, SOFTWARE, plural } from './stack.js?v=80ede77285';
+import { getPlane, planeStats, describe, StudioError, typeRange, SOFTWARE, plural, derive, DEFAULT_COLORS } from './stack.js?v=80ede77285';
+import { groupChannelFiles, mergeField, renameChannels, standardFour, dyeOfName, detectDye } from './channels.js?v=b8fe2aac21';
+import { adjustPlane } from './transmitted.js?v=050c153774';
 import { mountTour } from './tour.js?v=682f8f082e';
 import { mountLayers } from './layers.js?v=ac3b2478cc';
 import { mountPalette } from './palette.js?v=8277e6888b';
 import { mountShell } from './shell.js?v=ed5c1ab650';
 import { mountBench } from './bench.js?v=a9fe62def5';
 import { mountWorkstation } from './workstation.js?v=aa04ce41c3';
-import { buildSession, parseSession, replaySession } from './session.js?v=bc2959ac67';
-import { runTask } from './offload.js?v=c4943825c6';
+import { buildSession, parseSession, replaySession } from './session.js?v=2db7a99893';
+import { runTask } from './offload.js?v=7e74e456ec';
 import { crop, cropZT, splitChannel, mergeChannels, reinterpretPages, project, backgroundPreview, BACKGROUND_METHODS, estimateSeconds } from './ops.js?v=278433bc63';
 import { renderComposite, histogram, autoRange, windowFromBC, bcFromWindow } from './display.js?v=62d025bec9';
 import { renderFigure } from './figure.js?v=e120c97f7a';
 import { writeTiff, provenanceJson } from './export.js?v=489f05db26';
 
 const $ = id => document.getElementById(id);
-const state = { original: null, current: null, versions: [], redo: [], compare: false, compareDisplay: null, display: [], z: 0, t: 0, zoom: null, cropping: false, sel: null, bgPreview: false, previewCache: null, listeners: [] };
+const state = { original: null, current: null, versions: [], redo: [], compare: false, compareDisplay: null, display: [], z: 0, t: 0, zoom: null, cropping: false, sel: null, bgPreview: false, tlPreview: false, previewCache: null, listeners: [] };
 export const studio = {
   get stack() { return state.current; },
   get z() { return state.z; },
@@ -112,6 +114,39 @@ async function openFile(file) {
   if (stack) setOriginal(stack);
 }
 
+// Several files at once: the channel files of one field (field01_DAPI.tif, field01_FITC.tif, ...),
+// merged into one image in wavelength order and named by dye.
+async function openFiles(list) {
+  const files = [...list].filter(f => /\.tiff?$/i.test(f.name));
+  if (!files.length) { message('Drop a TIFF or OME-TIFF file.', 'warn'); return; }
+  if (files.length === 1) return openFile(files[0]);
+  const result = await busy(`Reading ${files.length} files…`, async () => {
+    const g = groupChannelFiles(files.map(f => f.name));
+    let members, name, note = '';
+    if (g.fields.length) {
+      const f = g.fields[0]; members = f.members; name = f.key || files[f.members[0].index].name;
+      if (g.fields.length > 1) note = ` You chose ${g.fields.length} fields; this is the first. Batch measures them all.`;
+      const left = files.length - g.fields.reduce((n, x) => n + x.members.length, 0);
+      if (left && g.fields.length === 1) note += ` ${plural(left, 'file')} without a dye in the name ${left === 1 ? 'was' : 'were'} not added.`;
+    } else {
+      if (files.length > 8) throw new StudioError('Choose the channel files of one field, up to eight.', 'To measure many images, use Batch.');
+      // No dye in the names: combine in name order and name each channel by its file.
+      members = files.map((f, index) => ({ index, name: f.name, dye: { name: f.name.replace(/\.(ome\.)?tiff?$/i, '').slice(0, 60), color: DEFAULT_COLORS[index % DEFAULT_COLORS.length] } }))
+        .sort((a, b) => a.name.localeCompare(b.name, 'en', { numeric: true }));
+      members.forEach((m, i) => { m.dye.color = DEFAULT_COLORS[i % DEFAULT_COLORS.length]; });
+      name = members[0].name;
+      note = ' The file names do not say which dye each file holds, so the channels are in file-name order and named by file. Rename them under Process, Channels.';
+    }
+    const stacks = [];
+    for (const m of members) stacks.push(await openBuffer(await files[m.index].arrayBuffer(), files[m.index].name));
+    return { stack: await mergeField(stacks, members, name), note, problems: g.problems };
+  });
+  if (!result) return;
+  setOriginal(result.stack);
+  const s = result.stack;
+  message(`Opened ${s.source.name}: ${plural(s.sizeC, 'channel')} (${s.channels.map(c => c.name).join(', ')}) from ${plural(s.source.files.length, 'file')}, ${s.width} × ${s.height} px.${result.note}${result.problems.length ? ' ' + result.problems.join(' ') : ''}`);
+}
+
 async function openSample() {
   const stack = await busy('Loading the sample image…', async () => {
     const r = await fetch('assets/showcase/sample_bbbc039.tif');
@@ -123,6 +158,8 @@ async function openSample() {
 
 function setOriginal(stack) {
   state.original = stack;
+  state.tlPreview = false; state.bgPreview = false;
+  for (const id of ['tlPreview', 'bgPreview']) { $(id).setAttribute('aria-pressed', 'false'); $(id).textContent = 'Preview on this plane'; }
   state.versions = []; state.redo = [];
   $('studioWork').hidden = false; // show first so the viewer has a width to fit to
   setCurrent(stack, true);
@@ -188,8 +225,22 @@ function setCompare(on) {
   $('viewTitle').textContent = state.compare ? 'Image (previous version, before the last operation)' : 'Image';
 }
 
+function tlOptions() {
+  const m = $('tlFlatMethod').value;
+  return { flatten: m ? (m === 'surface' ? 1 : +$('tlFlatSize').value) : 0, flattenMethod: m || 'gaussian', invert: $('tlInvert').checked, localContrast: $('tlLocal').checked ? +$('tlLocalSize').value : 0 };
+}
+
 function previewPlanes() {
   const planes = currentPlanes();
+  if (state.tlPreview && +$('tlChannel').value < planes.length) {
+    const c = +$('tlChannel').value, o = tlOptions(), key = `tl|${c}|${JSON.stringify(o)}|${state.z}|${state.t}`;
+    if (state.previewCache && state.previewCache.key === key) return state.previewCache.planes;
+    const s = state.current, out = planes.slice();
+    if (o.flatten || o.invert || o.localContrast) out[c] = adjustPlane(planes[c], s.width, s.height, o);
+    const [min, max] = autoRange(out[c]);
+    state.previewCache = { key, planes: out, tlRange: { c, min, max } };
+    return out;
+  }
   if (!state.bgPreview) return planes;
   const method = $('bgMethod').value, size = +$('bgSize').value;
   const chosen = selectedBgChannels();
@@ -216,8 +267,10 @@ function draw() {
     state.zoom = null;
   }
   applyZoom();
-  const settings = state.compare ? state.compareDisplay : state.bgPreview ? state.display.map(d => ({ ...d, min: 0, max: Math.max(1, d.max - d.min) })) : state.display;
-  const rgba = renderComposite(previewPlanes(), settings, s.width, s.height);
+  const shown = previewPlanes(), tl = state.tlPreview && state.previewCache?.tlRange;
+  const settings = state.compare ? state.compareDisplay : state.bgPreview ? state.display.map(d => ({ ...d, min: 0, max: Math.max(1, d.max - d.min) }))
+    : tl ? state.display.map((d, c) => c === tl.c ? { ...d, min: tl.min, max: tl.max, gamma: 1 } : d) : state.display;
+  const rgba = renderComposite(shown, settings, s.width, s.height);
   canvas.getContext('2d').putImageData(new ImageData(rgba, s.width, s.height), 0, 0);
   syncOverlay();
   drawOverlay();
@@ -425,6 +478,21 @@ function buildProcess() {
   $('bgChannels').innerHTML = s.channels.map((ch, c) => `<label><input type="checkbox" value="${c}" checked> ${escapeHtml(ch.name)}</label>`).join('');
   $('bgChannels').querySelectorAll('input').forEach(i => i.onchange = () => { state.previewCache = null; if (state.bgPreview) draw(); });
   updateBgHelp();
+  $('chNames').innerHTML = s.channels.map((ch, c) => `<label class="st-chname">C${c + 1} <input type="text" maxlength="60" value="${escapeHtml(ch.name)}" data-c="${c}" aria-label="Name of channel ${c + 1}"><input type="color" value="${ch.color}" data-c="${c}" aria-label="Colour of channel ${c + 1}"></label>`).join('');
+  $('chFour').disabled = s.sizeC !== 4;
+  $('chFour').title = s.sizeC === 4 ? 'Channels 1 to 4 become DAPI, FITC, TRITC and Cy5, in that order' : `Needs exactly four channels; this image has ${s.sizeC}.`;
+  // The transmitted-light channel: one named DIC, bright-field or similar, else the last channel.
+  const tl = s.channels.findIndex(ch => dyeOfName(ch.name)?.kind === 'transmitted');
+  $('tlChannel').innerHTML = s.channels.map((ch, c) => `<option value="${c}">${c + 1}. ${escapeHtml(ch.name)}</option>`).join('');
+  $('tlChannel').value = String(tl >= 0 ? tl : s.sizeC - 1);
+  updateTlNote();
+}
+
+function updateTlNote() {
+  const m = $('tlFlatMethod').value;
+  $('tlFlatSizeLabel').hidden = m !== 'gaussian';
+  $('tlNote').textContent = m === 'gaussian' ? 'Gaussian background: choose a size well above the size of a cell. Within about twice that size of the image edge, the correction is partial.'
+    : m === 'surface' ? 'Smooth surface: fits a gentle ramp or bowl over the whole image. No edge effect, but it cannot follow patchy shading.' : '';
 }
 
 function updateBgHelp() {
@@ -468,11 +536,11 @@ function suffix() {
 // ---------- events ----------
 
 function wire() {
-  $('studioFile').addEventListener('change', e => { const f = e.target.files[0]; if (f) openFile(f); });
+  $('studioFile').addEventListener('change', e => { const files = [...e.target.files]; e.target.value = ''; if (files.length) openFiles(files); });
   const drop = $('studioDrop');
   ['dragenter', 'dragover'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.add('is-over'); }));
   ['dragleave', 'drop'].forEach(t => drop.addEventListener(t, () => drop.classList.remove('is-over')));
-  drop.addEventListener('drop', e => { e.preventDefault(); const f = e.dataTransfer.files[0]; if (f) openFile(f); });
+  drop.addEventListener('drop', e => { e.preventDefault(); const files = [...e.dataTransfer.files]; if (files.length) openFiles(files); });
   $('studioSample').addEventListener('click', openSample);
   mountWorkstation(studio);
   mountLayers(studio);
@@ -485,8 +553,7 @@ function wire() {
   addEventListener('drop', e => {
     if (!isFile(e) || e.defaultPrevented || e.target.closest?.('input[type=file]')) return;
     e.preventDefault();
-    const f = e.dataTransfer.files[0]; if (!f) return;
-    if (/\.tiff?$/i.test(f.name)) openFile(f); else message('Drop a TIFF or OME-TIFF file.', 'warn');
+    const files = [...e.dataTransfer.files]; if (files.length) openFiles(files);
   });
   if ($('tourStart')) mountTour($('tourStart'), { openSample: async () => { if (!state.current) await openSample(); } });
   $('studioCancel')?.addEventListener('click', () => activeCancel?.abort());
@@ -545,15 +612,39 @@ function wire() {
   $('mergeFile').addEventListener('change', async e => {
     const f = e.target.files[0]; e.target.value = '';
     if (!f) return;
-    applyOp(`Adding channels from ${f.name}…`, async () => mergeChannels([state.current, await openBuffer(await f.arrayBuffer(), f.name)]));
+    applyOp(`Adding channels from ${f.name}…`, async () => {
+      let added = await openBuffer(await f.arrayBuffer(), f.name);
+      const d = detectDye(f.name);
+      if (d && added.sizeC === 1) added = derive(added, { channels: [{ name: d.dye.name, color: d.dye.color }] });
+      return mergeChannels([state.current, added]);
+    });
   });
+
+  const nameChanges = () => [...$('chNames').querySelectorAll('input[type=text]')].map(i => ({ name: i.value, color: $('chNames').querySelector(`input[type=color][data-c="${i.dataset.c}"]`).value }));
+  $('chNamesApply').addEventListener('click', () => applyOp('Renaming channels…', () => renameChannels(state.current, nameChanges())));
+  $('chFour').addEventListener('click', () => applyOp('Naming channels…', async () => renameChannels(state.current, standardFour(state.current))));
+
+  const tlRedraw = () => { state.previewCache = null; if (state.tlPreview) busy('Computing preview…', async () => draw()); };
+  ['tlChannel', 'tlFlatSize', 'tlInvert', 'tlLocal', 'tlLocalSize'].forEach(id => $(id).addEventListener('change', tlRedraw));
+  $('tlFlatMethod').addEventListener('change', () => { updateTlNote(); tlRedraw(); });
+  $('tlPreview').addEventListener('click', async () => {
+    state.tlPreview = !state.tlPreview; state.bgPreview = false; state.previewCache = null;
+    $('bgPreview').setAttribute('aria-pressed', 'false'); $('bgPreview').textContent = 'Preview on this plane';
+    $('tlPreview').setAttribute('aria-pressed', String(state.tlPreview));
+    $('tlPreview').textContent = state.tlPreview ? 'Show original' : 'Preview on this plane';
+    await busy(state.tlPreview ? 'Computing preview…' : '', async () => draw());
+  });
+  $('tlApply').addEventListener('click', () => applyOp('Adjusting the transmitted-light channel…', signal => runTask('adjustTransmitted', [state.current, { channels: [+$('tlChannel').value], ...tlOptions() }], { signal }), { cancellable: true }).then(() => {
+    state.tlPreview = false; $('tlPreview').setAttribute('aria-pressed', 'false'); $('tlPreview').textContent = 'Preview on this plane';
+  }));
 
   $('projApply').addEventListener('click', () => applyOp('Projecting…', () => project(state.current, { method: $('projMethod').value, z0: +$('projZ0').value - 1, z1: +$('projZ1').value - 1 })));
 
   $('bgMethod').addEventListener('change', () => { updateBgHelp(); state.previewCache = null; if (state.bgPreview) draw(); });
   $('bgSize').addEventListener('change', () => { updateBgHelp(); state.previewCache = null; if (state.bgPreview) busy('Computing preview…', async () => draw()); });
   $('bgPreview').addEventListener('click', async () => {
-    state.bgPreview = !state.bgPreview;
+    state.bgPreview = !state.bgPreview; state.tlPreview = false; state.previewCache = null;
+    $('tlPreview').setAttribute('aria-pressed', 'false'); $('tlPreview').textContent = 'Preview on this plane';
     $('bgPreview').setAttribute('aria-pressed', String(state.bgPreview));
     $('bgPreview').textContent = state.bgPreview ? 'Show original' : 'Preview on this plane';
     await busy(state.bgPreview ? 'Computing preview…' : '', async () => draw());
@@ -660,11 +751,11 @@ import('./regions-ui.js?v=938e6ac1b1').then(m => m.mount(studio, $('regionMount'
   $('regionMount').innerHTML = '<p class="st-note">The region module could not be loaded. Reload the page to try again.</p>';
   console.error(e);
 });
-import('./batch-ui.js?v=431f4eea1b').then(m => m.mount(studio, $('batchMount'))).catch(e => {
+import('./batch-ui.js?v=2d27529ed4').then(m => m.mount(studio, $('batchMount'))).catch(e => {
   $('batchMount').innerHTML = '<p class="st-note">The batch module could not be loaded. Reload the page to try again.</p>';
   console.error(e);
 });
-import('./extra-ui.js?v=c4efbd37d7').then(m => { m.mountAlign(studio); m.mountColoc(studio, $('colocMount')); m.mountTeach(studio, $('teachMount')); }).catch(console.error);
+import('./extra-ui.js?v=159c067172').then(m => { m.mountAlign(studio); m.mountColoc(studio, $('colocMount')); m.mountTeach(studio, $('teachMount')); }).catch(console.error);
 import('./track-ui.js?v=2332b07aed').then(m => m.mount(studio, $('trackMount'))).catch(e => {
   $('trackMount').innerHTML = '<p class="st-note">The tracking module could not be loaded. Reload the page to try again.</p>';
   console.error(e);
