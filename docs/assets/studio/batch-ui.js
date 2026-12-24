@@ -1,9 +1,9 @@
 // Batch panel: choose files, use the settings of Segmentation and Foci, get one table for all.
 
-import { analyseFile, compareGroups, groupOf } from './batch.js?v=54489f8448';
+import { analyseFile, compareGroups, groupOf } from './batch.js?v=7379c06cbc';
 import { readTiff } from './tiff.js?v=4f5f8abe2b';
 import { SOFTWARE, derive } from './stack.js?v=80ede77285';
-import { groupChannelFiles, commonChannels, mergeField } from './channels.js?v=b8fe2aac21';
+import { groupChannelFiles, commonChannels, mergeField } from './channels.js?v=8985ea37dd';
 import { toCsv } from './export.js?v=489f05db26';
 import { buildDesign, parseSheet, summarise, compare as compareReplicates, superPlot, DEFAULT_PATTERN } from './replicates.js?v=80807dd2b7';
 
@@ -78,8 +78,10 @@ export function mount(studio, root) {
         error: sig !== common ? `has ${sig}, but most fields have ${common}. Not measured, so each channel number keeps one meaning.` : null });
     }
     for (const i of g.singles) items.push({ first: i, name: names[i], files: [files[i]], members: null, error: null });
+    for (const l of g.incomplete) items.push({ first: l.index, name: l.key, files: [files[l.index]], members: null,
+      error: `has only ${l.dye.name}, but most fields have ${common}. Not measured, so each channel number keeps one meaning.` });
     items.sort((a, b) => a.first - b.first);
-    return { items, fields: g.fields.length, channels: common, problems: g.problems.filter(x => /two files/.test(x)) };
+    return { items, fields: g.fields.length, incomplete: g.incomplete.length, channels: common, problems: g.problems.filter(x => /two files/.test(x)) };
   }
   async function readItem(it) {
     if (!it.members) return readTiff(await it.files[0].arrayBuffer(), { UTIF: window.UTIF, name: it.name });
@@ -178,7 +180,7 @@ export function mount(studio, root) {
   const count = () => {
     const f = chosenFiles(); if (!f.length) { q('#baCount').textContent = ''; return; }
     const c = chosenItems();
-    q('#baCount').textContent = `${f.length} TIFF file${f.length === 1 ? '' : 's'} chosen.${c.fields ? ` ${c.fields} field${c.fields === 1 ? '' : 's'} saved one file per channel (${c.channels}), each measured as one image.` : ''}${c.problems.length ? ` ${c.problems.length} not combined: two files of one dye.` : ''}`;
+    q('#baCount').textContent = `${f.length} TIFF file${f.length === 1 ? '' : 's'} chosen.${c.fields ? ` ${c.fields} field${c.fields === 1 ? '' : 's'} saved one file per channel (${c.channels}), each measured as one image.` : ''}${c.incomplete ? ` ${c.incomplete} field${c.incomplete === 1 ? ' has' : 's have'} channels missing and will not be measured.` : ''}${c.problems.length ? ` ${c.problems.length} not combined: two files of one dye.` : ''}`;
   };
   q('#baFiles').addEventListener('change', count); q('#baFolder').addEventListener('change', count); q('#baStop').addEventListener('click', () => st.stop?.abort()); q('#baCompare').addEventListener('click', compare);
   document.addEventListener('input', say); document.addEventListener('change', say); studio.onChange(() => setTimeout(say)); say();

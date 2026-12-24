@@ -7,3 +7,4 @@
 
 # Reviewed 24 December 2026: a test file name ("a_w1DAPI.tif", a MetaMorph-style channel prefix), not a key.
 f3885d326ccf300f946c44093df2225e9d57dc18:tests/test_channels_transmitted.py:generic-api-key:87
+0b9709b003e844ba5e473ccc8f36c86fac6d02d0:tests/test_channels_transmitted.py:generic-api-key:87

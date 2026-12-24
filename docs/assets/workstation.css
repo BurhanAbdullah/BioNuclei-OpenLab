@@ -291,3 +291,6 @@ body.ws #agentDetails>p,body.ws #agentDetails>.raw-image-profile{grid-column:1/-
 
 [data-install-app][hidden]{display:none!important}
 @media (max-width:560px){body:not(.studio) .ws-bar-end [data-install-app]{display:none}}
+
+/* Lab: analyse in Studio on this device */
+.lab-handoff{margin:.6rem 0;display:grid;gap:.35rem;justify-items:start}

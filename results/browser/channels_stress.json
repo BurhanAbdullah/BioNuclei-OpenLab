@@ -1,0 +1,55 @@
+{
+ "what": "Random checks of Studio's channel and bright-field code (docs/assets/studio/channels.js, transmitted.js) against SciPy 1.x and NumPy, run with scripts/stress_channels.py.",
+ "date": "2026-12-24",
+ "seeds": [
+  1,
+  2,
+  3,
+  4,
+  5
+ ],
+ "cases_per_check_per_seed": 2000,
+ "total_checks": 58456,
+ "total_failed": 0,
+ "seconds": 100.3,
+ "threads": 1,
+ "checks": {
+  "flat-field (Gaussian) vs SciPy": {
+   "cases": 10000,
+   "failed": 0
+  },
+  "invert vs NumPy": {
+   "cases": 10000,
+   "failed": 0
+  },
+  "local contrast vs SciPy": {
+   "cases": 10000,
+   "failed": 0
+  },
+  "polynomial surface vs NumPy lstsq": {
+   "cases": 10000,
+   "failed": 0
+  },
+  "dye found in a random file name": {
+   "cases": 10000,
+   "failed": 0
+  },
+  "no dye where there is none": {
+   "cases": 1400,
+   "failed": 0
+  },
+  "random fields grouped, wavelength order": {
+   "cases": 2500,
+   "failed": 0
+  },
+  "a field missing one channel is reported": {
+   "cases": 2056,
+   "failed": 0
+  },
+  "merge keeps pixels and order": {
+   "cases": 2500,
+   "failed": 0
+  }
+ },
+ "found_earlier": "Before the fix in this record's pull request, 85 of 210 'a field missing one channel is reported' cases failed (seed 20261224): a field left with one file was treated as an image of its own."
+}
