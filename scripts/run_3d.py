@@ -45,7 +45,7 @@ def main() -> None:
         from bionuclei.three_d import model as m
 
         net = m.BoundaryUNet3D()
-        net.load_state_dict(torch.load(out / "e9.pt", map_location="cpu"))
+        net.load_state_dict(torch.load(out / "e9.pt", map_location="cpu", weights_only=True))
         torch.set_num_threads(4)
         method = lambda v: m.segment(net, v)  # noqa: E731
     else:

@@ -234,6 +234,9 @@ def admin_backup(request: Request):
         store = SecureStore.from_env()
     except StorageConfigError as exc:
         raise HTTPException(status_code=503, detail=str(exc)) from exc
+    if not store.encrypted:
+        # BIONUCLEI_ALLOW_UNENCRYPTED_STORAGE is for local testing; a backup made from it would be plaintext.
+        raise HTTPException(status_code=503, detail="Backups are served only from encrypted storage. Set BIONUCLEI_DATA_KEY.")
     backups = store.root / "system" / "backups"
     archive, digest, manifest = store.build_backup(backups)
     for old in sorted(backups.glob("bionuclei-backup-*.tar.gz"))[:-3]:

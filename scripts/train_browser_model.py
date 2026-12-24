@@ -171,12 +171,12 @@ def train(args):
         log.append(row)
         print(json.dumps(row), flush=True)
     OUT.mkdir(parents=True, exist_ok=True)
-    (OUT / "e11_training.json").write_text(json.dumps({"config": CONFIG, "train_images": len(tr), "validation_images": len(val), "parameters": sum(p.numel() for p in net.parameters()), "threads": torch.get_num_threads(), "seconds": round(time.time() - t0), "peak_memory_mb": resource.getrusage(resource.RUSAGE_SELF).ru_maxrss // 1024, "chosen_epoch": torch.load(args.checkpoint)["epoch"], "log": log}, indent=1) + "\n")
+    (OUT / "e11_training.json").write_text(json.dumps({"config": CONFIG, "train_images": len(tr), "validation_images": len(val), "parameters": sum(p.numel() for p in net.parameters()), "threads": torch.get_num_threads(), "seconds": round(time.time() - t0), "peak_memory_mb": resource.getrusage(resource.RUSAGE_SELF).ru_maxrss // 1024, "chosen_epoch": torch.load(args.checkpoint, weights_only=True)["epoch"], "log": log}, indent=1) + "\n")
 
 
 def restore(args):
     net = SmallUNet(CONFIG["model"]["channels"])
-    net.load_state_dict(torch.load(args.checkpoint)["state"])
+    net.load_state_dict(torch.load(args.checkpoint, weights_only=True)["state"])
     return net.eval()
 
 
