@@ -1,6 +1,6 @@
-"""BioMCP server-pack registry.
+"""BioImagingMCP server-pack registry.
 
-The registry is intentionally declarative: BioMCP may only expose packs whose
+The registry is intentionally declarative: BioImagingMCP may only expose packs whose
 runtime command and scientific status are explicitly registered.  A registry
 entry describes the MCP server boundary; it does not claim that every planned
 scientific capability is implemented.
@@ -11,15 +11,15 @@ import json
 from pathlib import Path
 from typing import Any
 
-REGISTRY_PATH = Path(__file__).resolve().parents[2] / "biomcp" / "registry.json"
+REGISTRY_PATH = Path(__file__).resolve().with_name("registry.json")
 
 
 def load_registry(path: Path | None = None) -> dict[str, Any]:
-    """Load and validate the BioMCP registry."""
+    """Load and validate the BioImagingMCP registry."""
     target = path or REGISTRY_PATH
     payload = json.loads(target.read_text(encoding="utf-8"))
     if not isinstance(payload, dict) or not isinstance(payload.get("servers"), list):
-        raise ValueError("BioMCP registry must contain a servers list")
+        raise ValueError("BioImagingMCP registry must contain a servers list")
     seen: set[str] = set()
     for entry in payload["servers"]:
         if not isinstance(entry, dict):
@@ -28,7 +28,7 @@ def load_registry(path: Path | None = None) -> dict[str, Any]:
         if not isinstance(name, str) or not name.strip():
             raise ValueError("Registry entries require a non-empty name")
         if name in seen:
-            raise ValueError(f"Duplicate BioMCP server: {name}")
+            raise ValueError(f"Duplicate BioImagingMCP server: {name}")
         seen.add(name)
         if entry.get("status") not in {"experimental", "validated", "planned", "deprecated"}:
             raise ValueError(f"Invalid registry status for {name}")
@@ -42,7 +42,7 @@ def get_server(name: str, path: Path | None = None) -> dict[str, Any]:
     for entry in load_registry(path)["servers"]:
         if entry["name"] == name:
             return entry
-    raise KeyError(f"Unknown BioMCP server: {name}")
+    raise KeyError(f"Unknown BioImagingMCP server: {name}")
 
 
 def installable_servers(path: Path | None = None) -> list[dict[str, Any]]:

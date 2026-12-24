@@ -4,6 +4,11 @@ Notable changes to the website, Image Studio and the Lab. Science results are re
 
 ## Unreleased
 
+### BioMCP is now BioImagingMCP (24 December 2026)
+
+- This repository's own MCP package is renamed, because GenomOncology's unrelated BioMCP project already uses the name and the `biomcp` command. The command is now `bioimagingmcp`; old `BIOMCP_*` settings still work. Page addresses and links to the BioMCP repository are unchanged; that repository is renamed in its own pull request.
+- Fixed while renaming: Claude Desktop configuration went to the wrong file on macOS and Windows, Codex configuration went to a file Codex does not read, the registry was missing from non-editable installs, and a server started at the disk root allowed the whole disk.
+
 ### Analysis server: backups only from encrypted storage (24 December 2026)
 
 - With `BIONUCLEI_ALLOW_UNENCRYPTED_STORAGE=1` (meant for local testing), `/admin/backup` still served an archive, in plaintext, although it promises an encrypted one. It now answers 503 unless storage is encrypted. This was the gap behind November's #186.

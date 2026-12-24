@@ -1,4 +1,4 @@
-"""The Studio 2.0 assistant: plans BioMCP steps and reports what they returned.
+"""The Studio 2.0 assistant: plans BioImagingMCP steps and reports what they returned.
 
 Rules it keeps (see docs/LOCAL_RUNTIME.md, "Assistant"):
 

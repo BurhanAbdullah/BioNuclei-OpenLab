@@ -1,4 +1,4 @@
-"""Registry-backed BioMCP server launcher."""
+"""Registry-backed BioImagingMCP server launcher."""
 from __future__ import annotations
 
 import shutil
@@ -13,5 +13,5 @@ def launch(name: str, extra: list[str] | None = None) -> int:
         raise RuntimeError(f"Server '{name}' is not installable (status: {entry['status']}).")
     command = str(entry["command"])
     if not shutil.which(command):
-        raise RuntimeError(f"BioMCP server command not found on PATH: {command}")
+        raise RuntimeError(f"BioImagingMCP server command not found on PATH: {command}")
     return int(subprocess.run([command, *(extra or [])], check=False).returncode)

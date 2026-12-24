@@ -1,14 +1,14 @@
 {
-  "name": "io.github.burhanabdullah/biomcp",
-  "title": "BioMCP",
+  "name": "io.github.burhanabdullah/bioimagingmcp",
+  "title": "BioImagingMCP",
   "description": "MCP interoperability layer for validated biomedical and bioimaging scientific tools.",
   "repository": "https://github.com/BurhanAbdullah/BioNuclei-OpenLab",
   "package": {
     "python": "bionuclei-domainrobust",
-    "command": "biomcp"
+    "command": "bioimagingmcp"
   },
   "transports": ["stdio", "streamable-http"],
-  "backend": "BioNuclei is a separate scientific backend; BioMCP does not reimplement its measurements.",
+  "backend": "BioNuclei is a separate scientific backend; BioImagingMCP does not reimplement its measurements.",
   "tool_names": [
     "inspect_image",
     "predict_image",

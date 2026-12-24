@@ -35,7 +35,7 @@ Date: 13 December 2026. Commit inspected: `d5f1ac4` (main), plus the fix in this
 | SEC-015 | Customer accounts and their data | Implemented, sign-in service down on 15 Dec 2026 | Sign-up and sign-in run on Supabase Auth over HTTPS. Supabase stores only a bcrypt hash of each password, never the password. BioNuclei never receives passwords. The browser does not keep the session after the page closes. On the Lab server each job stores the account id, never the email. Uploads are deleted after processing. Result files and upload names are encrypted with AES-256-GCM under a per-job key, which is itself wrapped with AES-256-GCM. On 15 Dec 2026 the Supabase project answered HTTP 526 (likely paused). Sign-in and sign-up fail until the owner restores it. Guest mode works. |
 | SEC-016 | Request for RSA-1024 | Not adopted | RSA-1024 gives about 80-bit security, and NIST disallowed it after 2013 (SP 800-131A). The data at rest already uses AES-256-GCM (256-bit keys). Any future public-key use should be RSA-3072, X25519 or Ed25519. |
 | SEC-017 | Hiding code from reverse engineering | Needs your decision D14 | The repository is public and every script the browser runs can be read by any visitor. Obfuscation slows reading but does not protect. Real secrecy means keeping logic and data on the server and making the repository private. See `DECISIONS_NEEDED.md` D14. |
-| SEC-018 | Local runtime bridge for Studio 2.0 | Done, Experimental | `bionuclei-runtime` listens on 127.0.0.1 only, checks Host (DNS rebinding) and Origin, answers Private Network Access preflights only for listed sites, needs a pairing code then a 12-hour origin-bound token, takes image and job ids instead of paths, needs approval for compute tools, encrypts images and results with AES-256-GCM, keeps an audit log without image data, and stops cancelled steps by restarting the BioMCP process. See `LOCAL_RUNTIME.md`. Tests: `test_runtime_security.py`, `test_runtime_bridge.py`. |
+| SEC-018 | Local runtime bridge for Studio 2.0 | Done, Experimental | `bionuclei-runtime` listens on 127.0.0.1 only, checks Host (DNS rebinding) and Origin, answers Private Network Access preflights only for listed sites, needs a pairing code then a 12-hour origin-bound token, takes image and job ids instead of paths, needs approval for compute tools, encrypts images and results with AES-256-GCM, keeps an audit log without image data, and stops cancelled steps by restarting the BioImagingMCP process. See `LOCAL_RUNTIME.md`. Tests: `test_runtime_security.py`, `test_runtime_bridge.py`. |
 
 ### SEC-001. The HTTP MCP server was open to the network and could read or write any file
 
@@ -47,10 +47,10 @@ Date: 13 December 2026. Commit inspected: `d5f1ac4` (main), plus the fix in this
 - **Exploitability.** Anyone who can reach the port can send MCP tool calls. No public deployment of this server exists (`render.yaml` deploys only the two FastAPI services), so the risk applied to anyone who followed the deployment doc.
 - **Impact.** Disclosure of JSON secrets on the host, and files written anywhere the process could write.
 - **Fix.**
-  - Every path argument must resolve inside `BIOMCP_ALLOWED_ROOTS`, or the start folder when that is unset. Resolution happens before the check, so `..`, `~` and symbolic links cannot escape.
+  - Every path argument must resolve inside `BIOIMAGINGMCP_ALLOWED_ROOTS` (the old name `BIOMCP_ALLOWED_ROOTS` still works), or the start folder when that is unset. A server started at the disk root, as some clients do, allows nothing until the setting is given. Resolution happens before the check, so `..`, `~` and symbolic links cannot escape.
   - The two JSON readers open only `provenance.json` and `results.json`.
   - `inspect_image` returns the file name only.
-  - The HTTP server defaults to `127.0.0.1`. It refuses to start on any other address without `BIOMCP_MCP_TOKEN`, a secret of at least 32 characters. When a token is set, every request must send it as a bearer token, compared in constant time.
+  - The HTTP server defaults to `127.0.0.1`. It refuses to start on any other address without `BIOIMAGINGMCP_MCP_TOKEN`, a secret of at least 32 characters. When a token is set, every request must send it as a bearer token, compared in constant time.
 - **Verification.** `tests/test_mcp_security.py`, 17 tests:
   - escape by `..`, by a symbolic link and by an absolute path;
   - refusal to read a credentials file;
@@ -64,7 +64,7 @@ Date: 13 December 2026. Commit inspected: `d5f1ac4` (main), plus the fix in this
 
 ### SEC-002. Agents can still be steered by what they read
 
-- **Evidence.** An agent connected to BioMCP may read text from images, provenance files or user prompts that contains instructions.
+- **Evidence.** An agent connected to BioImagingMCP may read text from images, provenance files or user prompts that contains instructions.
 - **Current state.** SEC-001 limits any agent to the allowed folders and to the tools listed above. No tool runs shell commands, changes keys, changes access policy or controls hardware.
 - **Open.** The directive also asks for per-agent identities, per-agent tool allowlists, tool-call audit logs and approval for sensitive operations. None of these exist yet. They come next, in `AGENT_SECURITY.md`, with tests.
 

@@ -1,9 +1,9 @@
-"""Which BioMCP tools the browser may call, with typed arguments and permissions.
+"""Which BioImagingMCP tools the browser may call, with typed arguments and permissions.
 
 The browser never sends a file path. It names images by id and earlier results by
 job id. The bridge decrypts what a call needs into a fresh scratch folder, gives
-the BioMCP tool those paths, and encrypts what the tool writes. A tool that is not
-listed here cannot be called from the browser, even if the BioMCP server has it.
+the BioImagingMCP tool those paths, and encrypts what the tool writes. A tool that is not
+listed here cannot be called from the browser, even if the BioImagingMCP server has it.
 
 Permission classes:
 - read: inspects or compares data, writes nothing new. Runs when asked.
@@ -46,12 +46,12 @@ class JobArgs(_Args):
 
 @dataclass(frozen=True)
 class BridgeTool:
-    name: str            # the BioMCP tool it calls
+    name: str            # the BioImagingMCP tool it calls
     title: str
     permission: str      # read | compute
     timeout_s: float
     args: type[_Args]
-    # Builds the BioMCP arguments: (validated args, context) -> dict
+    # Builds the BioImagingMCP arguments: (validated args, context) -> dict
     build: Callable[[Any, CallContext], dict]
 
 
@@ -99,5 +99,5 @@ def describe(server_tools: list[dict]) -> list[dict]:
         })
     for name in sorted(set(by_name) - set(TOOLS)):
         out.append({"name": name, "available": False, "permission": "not exposed",
-                    "description": "The BioMCP server has this tool, but the browser bridge does not expose it."})
+                    "description": "The BioImagingMCP server has this tool, but the browser bridge does not expose it."})
     return out

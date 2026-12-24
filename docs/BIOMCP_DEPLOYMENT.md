@@ -1,6 +1,8 @@
-# BioMCP Deployment
+# BioImagingMCP Deployment
 
-BioMCP has two supported execution modes.
+Settings use the `BIOIMAGINGMCP_` prefix. The names used before December 2026 (`BIOMCP_ALLOWED_ROOTS`, `BIOMCP_MCP_HOST`, `BIOMCP_MCP_PORT`, `BIOMCP_MCP_TOKEN`) still work; when both are set, the new name wins.
+
+BioImagingMCP has two supported execution modes.
 
 ## Local agent mode
 
@@ -15,20 +17,20 @@ The MCP SDK handles protocol framing; scientific computation remains inside the 
 
 ## Hosted MCP mode
 
-For an agent or shared client that needs a network endpoint, use Streamable HTTP. The server listens on 127.0.0.1 by default. Tools may only read and write inside the folders in `BIOMCP_ALLOWED_ROOTS` (separated by `:` on Linux and macOS, `;` on Windows). Without it, only the folder the server was started in is allowed.
+For an agent or shared client that needs a network endpoint, use Streamable HTTP. The server listens on 127.0.0.1 by default. Tools may only read and write inside the folders in `BIOIMAGINGMCP_ALLOWED_ROOTS` (separated by `:` on Linux and macOS, `;` on Windows). Without it, only the folder the server was started in is allowed.
 
 ```bash
 python -m pip install -e '.[mcp]'
-BIOMCP_ALLOWED_ROOTS=/srv/bionuclei/data:/srv/bionuclei/models \
-BIOMCP_MCP_PORT=8001 \
+BIOIMAGINGMCP_ALLOWED_ROOTS=/srv/bionuclei/data:/srv/bionuclei/models \
+BIOIMAGINGMCP_MCP_PORT=8001 \
 bionuclei-mcp-http
 ```
 
 To accept connections from other machines, set a random token of at least 32 characters. The server refuses to start on a non-loopback address without one, and every request must send `Authorization: Bearer <token>`. Put TLS in front of it (a reverse proxy), because the token must not travel in clear text.
 
 ```bash
-export BIOMCP_MCP_TOKEN="$(python -c 'import secrets; print(secrets.token_urlsafe(32))')"
-BIOMCP_MCP_HOST=0.0.0.0 BIOMCP_ALLOWED_ROOTS=/srv/bionuclei/data bionuclei-mcp-http
+export BIOIMAGINGMCP_MCP_TOKEN="$(python -c 'import secrets; print(secrets.token_urlsafe(32))')"
+BIOIMAGINGMCP_MCP_HOST=0.0.0.0 BIOIMAGINGMCP_ALLOWED_ROOTS=/srv/bionuclei/data bionuclei-mcp-http
 ```
 
 `read_provenance` reads only files named `provenance.json`, and `load_result_summary` only files named `results.json`. `inspect_image` returns the file name, not the full server path.

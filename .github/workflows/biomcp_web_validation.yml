@@ -40,8 +40,8 @@ jobs:
           python - <<'PY'
           from bionuclei.mcp_server import build_server
           server = build_server()
-          assert server.name == "BioMCP-BioNuclei"
-          print("BioMCP server construction: PASS")
+          assert server.name == "BioImagingMCP-BioNuclei"
+          print("BioImagingMCP server construction: PASS")
           PY
       - name: Run MCP-focused tests
         run: pytest -q tests/test_mcp_server.py

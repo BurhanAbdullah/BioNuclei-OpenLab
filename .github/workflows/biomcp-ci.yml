@@ -1,21 +1,25 @@
-name: BioMCP CI
+name: BioImagingMCP CI
 
 on:
   push:
     paths:
+      - 'src/bioimagingmcp/**'
       - 'src/biomcp/**'
       - 'src/bionuclei/mcp_server.py'
       - 'tests/test_biomcp_cli.py'
+      - 'tests/test_bioimagingmcp_rename.py'
       - 'pyproject.toml'
-      - 'biomcp/**'
+      - 'bioimagingmcp/**'
       - '.github/workflows/biomcp-ci.yml'
   pull_request:
     paths:
+      - 'src/bioimagingmcp/**'
       - 'src/biomcp/**'
       - 'src/bionuclei/mcp_server.py'
       - 'tests/test_biomcp_cli.py'
+      - 'tests/test_bioimagingmcp_rename.py'
       - 'pyproject.toml'
-      - 'biomcp/**'
+      - 'bioimagingmcp/**'
       - '.github/workflows/biomcp-ci.yml'
 
 permissions:
@@ -34,15 +38,25 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install -e '.[test]'
       - name: CLI smoke tests
-        run: pytest -q tests/test_biomcp_cli.py
+        run: pytest -q tests/test_biomcp_cli.py tests/test_biomcp_registry.py tests/test_bioimagingmcp_rename.py
       - name: Static package checks
         run: |
-          python -m biomcp --version
-          python -m biomcp list
-          python -m biomcp install --path /tmp/biomcp-mcp.json
+          python -m bioimagingmcp --version
+          python -m bioimagingmcp list
+          python -m bioimagingmcp install --path /tmp/bioimagingmcp-mcp.json
           python - <<'PY'
           import json
-          p = json.load(open('/tmp/biomcp-mcp.json'))
-          assert 'biomcp_bionuclei' in p['mcpServers']
-          assert p['mcpServers']['biomcp_bionuclei']['command'] == 'bionuclei-mcp'
+          p = json.load(open('/tmp/bioimagingmcp-mcp.json'))
+          assert 'bioimagingmcp_bionuclei' in p['mcpServers']
+          import os, shutil
+          command = p['mcpServers']['bioimagingmcp_bionuclei']['command']
+          assert command == shutil.which('bionuclei-mcp') and os.path.isabs(command), command
+          PY
+      - name: The wheel carries the registry
+        run: |
+          python -m pip wheel --no-deps -w /tmp/wheel .
+          python - <<'PY'
+          import glob, zipfile
+          names = zipfile.ZipFile(glob.glob('/tmp/wheel/*.whl')[0]).namelist()
+          assert 'bioimagingmcp/registry.json' in names, 'registry.json missing from the wheel'
           PY
