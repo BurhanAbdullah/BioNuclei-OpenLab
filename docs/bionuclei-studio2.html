@@ -10,11 +10,11 @@
 <link rel="icon" href="assets/logo-mark.svg" type="image/svg+xml"><link rel="icon" href="assets/favicon-32.png" type="image/png" sizes="32x32"><link rel="apple-touch-icon" href="assets/apple-touch-icon.png"><meta name="theme-color" content="#7b1638"><link rel="manifest" href="manifest.webmanifest"><script src="assets/updates.js?v=2d961f0cd5" defer></script><script src="assets/pwa.js?v=f0d5a7cbb2" defer></script>
 <link rel="preload" href="assets/fonts/red-hat-text-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/site.css?v=ecf9179abe">
-<link rel="stylesheet" href="assets/workstation.css?v=121bde76ef">
+<link rel="stylesheet" href="assets/workstation.css?v=25c60900f5">
 <link rel="stylesheet" href="assets/theme.css?v=cc4579ecf3">
 <script src="assets/theme.js?v=6fa4932db6"></script>
 <link rel="stylesheet" href="assets/studio.css?v=025c21dd70">
-<link rel="stylesheet" href="assets/studio-pro.css?v=8bc2a37bf8">
+<link rel="stylesheet" href="assets/studio-pro.css?v=adf14becbc">
 </head>
 <body class="ws studio">
 <a class="ws-skip" href="#studioMain">Skip to workspace</a>
@@ -80,41 +80,38 @@
   <aside class="ws-rail st-rail" aria-label="Studio tools">
     <button class="st-rail-toggle" type="button" id="railToggle" aria-expanded="true" aria-controls="studioSteps" title="Collapse the tool rail"><svg class="st-ic"><use href="#i-rail"/></svg><span class="st-sr">Collapse the tool rail</span></button>
     <nav id="studioSteps" class="st-tools" aria-label="Tools">
-      <p class="st-group">Project</p>
-      <ul>
-        <li data-step="open"><a href="#openCard" title="Open an image, a sample or a session"><svg class="st-ic"><use href="#i-open"/></svg><span>Open</span></a></li>
-      </ul>
-      <p class="st-group">Image</p>
-      <ul>
-        <li data-step="inspect"><a href="#inspCard" title="Axes, channels, calibration"><svg class="st-ic"><use href="#i-inspect"/></svg><span>Inspect</span></a></li>
-        <li data-step="channels"><a href="#channelsCard" title="Colour, range, brightness and contrast per channel"><svg class="st-ic"><use href="#i-channels"/></svg><span>Channels</span></a></li>
-        <li data-step="process"><a href="#procCard" title="Crop, channels, projection, background, history"><svg class="st-ic"><use href="#i-process"/></svg><span>Preprocess</span></a></li>
-      </ul>
-      <p class="st-group">Analysis</p>
-      <ul>
-        <li data-step="regions"><a href="#regionCard" title="Draw shapes and lines and read the pixels"><svg class="st-ic"><use href="#i-region"/></svg><span>Regions</span></a></li>
-        <li data-step="morph"><a href="#morphCard" title="Segment objects and measure their shape"><svg class="st-ic"><use href="#i-segment"/></svg><span>Segmentation</span></a></li>
-        <li data-step="foci"><a href="#fociCard" title="Spot detection and counts per nucleus"><svg class="st-ic"><use href="#i-foci"/></svg><span>Foci</span></a></li>
-        <li data-step="chromatin"><a href="#chromatinCard" title="Domains, texture, radial profile, group comparison"><svg class="st-ic"><use href="#i-chromatin"/></svg><span>Chromatin</span></a></li>
-        <li data-step="organelles"><a href="#organelleCard" title="Lysosomes, mitochondria, ER, Golgi, cytoskeleton"><svg class="st-ic"><use href="#i-organelle"/></svg><span>Organelles</span></a></li>
-        <li data-step="tracking"><a href="#trackCard" title="Follow nuclei and divisions through a time-lapse"><svg class="st-ic"><use href="#i-track"/></svg><span>Tracking</span></a></li>
-        <li data-step="molecules"><a href="#moleculeCard" title="Follow single molecules and measure diffusion"><svg class="st-ic"><use href="#i-molecule"/></svg><span>Molecules</span></a></li>
-        <li data-step="phenotype"><a href="#phenoCard" title="Sort nuclei into classes with two thresholds"><svg class="st-ic"><use href="#i-gate"/></svg><span>Phenotype</span></a></li>
-        <li data-step="spatial"><a href="#spatialCard" title="Distances, neighbours and clustering"><svg class="st-ic"><use href="#i-spatial"/></svg><span>Spatial</span></a></li>
-      </ul>
-      <p class="st-group">View</p>
-      <ul>
-        <li data-step="viewer"><a href="#viewerCard" title="2-D viewer"><svg class="st-ic"><use href="#i-view2d"/></svg><span>2-D viewer</span></a></li>
-        <li data-step="view3d"><a href="#view3dCard" title="Volume, slices, time, animation, recording"><svg class="st-ic"><use href="#i-view3d"/></svg><span>3-D</span></a></li>
-      </ul>
-      <p class="st-group">Output</p>
-      <ul>
-        <li data-step="batch"><a href="#batchCard" title="Measure many files with the same settings"><svg class="st-ic"><use href="#i-batch"/></svg><span>Batch</span></a></li>
-        <li data-step="export"><a href="#exportCard" title="Images, tables, figures, provenance"><svg class="st-ic"><use href="#i-export"/></svg><span>Export</span></a></li>
-        <li data-step="assistant"><a href="#assistantCard" title="Ask in words, approve the plan, read a summary"><svg class="st-ic"><use href="#i-assistant"/></svg><span>Assistant</span></a></li>
+        <p class="st-group">Processing</p>
+        <ul>
+          <li data-step="open"><a href="#openCard" title="Open an image, a sample or a session"><svg class="st-ic"><use href="#i-open"/></svg><span>Open</span></a></li>
+          <li data-step="inspect"><a href="#inspCard" title="Axes, channels, calibration"><svg class="st-ic"><use href="#i-inspect"/></svg><span>Inspect</span></a></li>
+          <li data-step="process"><a href="#procCard" title="Crop, channels, projection, background, history"><svg class="st-ic"><use href="#i-process"/></svg><span>Preprocess</span></a></li>
+        </ul>
+        <p class="st-group">Analysis</p>
+        <ul>
+          <li data-step="regions"><a href="#regionCard" title="Draw shapes and lines and read the pixels"><svg class="st-ic"><use href="#i-region"/></svg><span>Regions</span></a></li>
+          <li data-step="morph"><a href="#morphCard" title="Segment objects and measure their shape"><svg class="st-ic"><use href="#i-segment"/></svg><span>Segmentation</span></a></li>
+          <li data-step="foci"><a href="#fociCard" title="Spot detection and counts per nucleus"><svg class="st-ic"><use href="#i-foci"/></svg><span>Foci</span></a></li>
+          <li data-step="chromatin"><a href="#chromatinCard" title="Domains, texture, radial profile, group comparison"><svg class="st-ic"><use href="#i-chromatin"/></svg><span>Chromatin</span></a></li>
+          <li data-step="organelles"><a href="#organelleCard" title="Lysosomes, mitochondria, ER, Golgi, cytoskeleton"><svg class="st-ic"><use href="#i-organelle"/></svg><span>Organelles</span></a></li>
+          <li data-step="phenotype"><a href="#phenoCard" title="Sort nuclei into classes with two thresholds"><svg class="st-ic"><use href="#i-gate"/></svg><span>Phenotype</span></a></li>
+          <li data-step="spatial"><a href="#spatialCard" title="Distances, neighbours and clustering"><svg class="st-ic"><use href="#i-spatial"/></svg><span>Spatial</span></a></li>
+          <li data-step="batch"><a href="#batchCard" title="Measure many files with the same settings"><svg class="st-ic"><use href="#i-batch"/></svg><span>Batch</span></a></li>
+          <li data-step="assistant"><a href="#assistantCard" title="Ask in words, approve the plan, read a summary"><svg class="st-ic"><use href="#i-assistant"/></svg><span>Assistant</span></a></li>
         <li data-step="runtime"><a href="#runtimeCard" title="Local runtime, BioMCP tools and approved runs"><svg class="st-ic"><use href="#i-device"/></svg><span>Runtime</span></a></li>
-      </ul>
-    </nav>
+        </ul>
+        <p class="st-group">Tracking</p>
+        <ul>
+          <li data-step="tracking"><a href="#trackCard" title="Follow nuclei and divisions through a time-lapse"><svg class="st-ic"><use href="#i-track"/></svg><span>Tracking</span></a></li>
+          <li data-step="molecules"><a href="#moleculeCard" title="Follow single molecules and measure diffusion"><svg class="st-ic"><use href="#i-molecule"/></svg><span>Molecules</span></a></li>
+        </ul>
+        <p class="st-group">Visualisation</p>
+        <ul>
+          <li data-step="channels"><a href="#channelsCard" title="Colour, range, brightness and contrast per channel"><svg class="st-ic"><use href="#i-channels"/></svg><span>Channels</span></a></li>
+          <li data-step="view3d"><a href="#view3dCard" title="Volume, slices, time, animation, recording"><svg class="st-ic"><use href="#i-view3d"/></svg><span>3-D</span></a></li>
+          <li data-step="export"><a href="#exportCard" title="Images, tables, figures, provenance"><svg class="st-ic"><use href="#i-export"/></svg><span>Export</span></a></li>
+          <li data-step="viewer"><a href="#viewerCard" title="2-D viewer"><svg class="st-ic"><use href="#i-view2d"/></svg><span>2-D viewer</span></a></li>
+        </ul>
+      </nav>
     <p class="st-rail-note">Images stay in this browser. Only the trained model sends one plane to our server, and only after you agree.</p>
   </aside>
 
@@ -215,7 +212,7 @@
       </div>
 
       <section class="ws-card" aria-labelledby="procTitle" id="procCard">
-        <p class="ws-label">Step 4 · Preprocess</p>
+        <p class="ws-label">Step 3 · Preprocess</p>
         <h2 id="procTitle">Preprocessing</h2>
         <p class="ws-muted">Each operation creates a new version of the image and keeps the previous one, so you undo or reset to the original at any time.</p>
         <div class="st-ops">
@@ -329,7 +326,7 @@
       </section>
 
       <section class="ws-card" aria-labelledby="regionTitle" id="regionCard">
-        <p class="ws-label">Step 5 · Regions</p>
+        <p class="ws-label">Step 4 · Regions</p>
         <h2 id="regionTitle">Measure regions and lines</h2>
         <p class="st-status-line"><span class="ws-badge st-tested">Tested</span> <span class="ws-muted">Checked against NumPy and SciPy.</span></p>
         <details class="st-meaning"><summary>What this result does and does not mean</summary><p>Counts, means and profiles of the pixel values under the shape you draw, on the channel, plane and time point you see. A pixel counts when its centre is inside. Values are not corrected for background or exposure, so compare images only when they were recorded the same way.</p></details>
@@ -337,7 +334,7 @@
       </section>
 
       <section class="ws-card" aria-labelledby="morphTitle" id="morphCard">
-        <p class="ws-label">Step 6 · Segmentation</p>
+        <p class="ws-label">Step 5 · Segmentation</p>
         <h2 id="morphTitle">Segment objects and measure their shape</h2>
         <p class="st-status-line"><span class="ws-badge is-plane st-exp" title="Outlines are checked on real images. Shape measures on synthetic images only">Experimental</span> <span class="ws-muted">Outlines checked on 50 real images with expert outlines. Shape measures checked on synthetic data only.</span></p>
         <details class="st-meaning"><summary>What this result does and does not mean</summary><p>On 50 real images with 2,460 nuclei outlined by experts (BBBC038), the small network scored F1 0.87 and the classical method 0.73. One in five to ten nuclei is missed, merged or split, and other microscopes may do worse. Shape measures are checked against scikit-image on synthetic images only. Counts and shapes depend on the threshold and on touching nuclei being split correctly, so check the outline overlay before you use the numbers. Not for clinical use.</p></details>
@@ -346,7 +343,7 @@
       </section>
 
       <section class="ws-card" aria-labelledby="fociTitle" id="fociCard">
-        <p class="ws-label">Step 7 · Foci and puncta</p>
+        <p class="ws-label">Step 6 · Foci and puncta</p>
         <h2 id="fociTitle">Foci and puncta counting</h2>
         <p class="st-status-line"><span class="ws-badge is-plane st-exp" title="Validated on synthetic data only">Experimental</span> <span class="ws-muted">Validated on synthetic data only.</span></p>
         <details class="st-meaning"><summary>What this result does and does not mean</summary><p>Spot detection (LoG, blob or adaptive threshold), checked on synthetic images with known spot positions. It has not yet been compared with manual counts on real images. A count is the number of local peaks above your threshold, and a peak is no proof of a biological focus. Not for clinical use.</p></details>
@@ -354,7 +351,7 @@
       </section>
 
       <section class="ws-card" aria-labelledby="chromatinTitle" id="chromatinCard">
-        <p class="ws-label">Step 8 · Chromatin</p>
+        <p class="ws-label">Step 7 · Chromatin</p>
         <h2 id="chromatinTitle">Chromatin and DNA domains</h2>
         <p class="st-status-line"><span class="ws-badge is-plane st-exp" title="Validated on synthetic data only">Experimental</span> <span class="ws-muted">Validated on synthetic data only.</span></p>
         <details class="st-meaning"><summary>What this result does and does not mean</summary><p>Texture, domain and radial measures computed from pixel intensities, checked on synthetic images only. They depend on staining, exposure, pixel size and focus, so compare only images acquired the same way. Group comparisons treat biological replicates, not cells, as the unit. Not for clinical use.</p></details>
@@ -362,13 +359,13 @@
       </section>
 
       <section class="ws-card" aria-labelledby="orgTitle" id="organelleCard">
-        <p class="ws-label">Step 9 · Organelles</p>
+        <p class="ws-label">Step 8 · Organelles</p>
         <h2 id="orgTitle">Organelle shape and dynamics in 2-D and 3-D</h2>
         <div id="organelleMount"><p class="ws-muted">Loading the organelle module.</p></div>
       </section>
 
       <section class="ws-card" aria-labelledby="trackTitle" id="trackCard">
-        <p class="ws-label">Step 10 · Tracking</p>
+        <p class="ws-label">Step 14 · Tracking</p>
         <h2 id="trackTitle">Follow nuclei through time</h2>
         <p class="st-status-line"><span class="ws-badge is-plane st-exp" title="Validated on synthetic data only">Experimental</span> <span class="ws-muted">Validated on synthetic data only.</span></p>
         <details class="st-meaning"><summary>What this result does and does not mean</summary><p>Classical segmentation of each saved frame, then linking by position. It analyses a finished recording, or follows a folder while your acquisition software saves one TIFF per frame into it. It only reads files that are already saved, so it never controls or slows the microscope. Checked on synthetic movies, where it fails when nuclei overlap, move further than their own diameter between frames, or are very dim. A division is a candidate from size and position, not a confirmed mitosis. Not for clinical use.</p></details>
@@ -376,7 +373,7 @@
       </section>
 
       <section class="ws-card" aria-labelledby="molTitle" id="moleculeCard">
-        <p class="ws-label">Step 11 · Single molecules</p>
+        <p class="ws-label">Step 15 · Single molecules</p>
         <h2 id="molTitle">Track single molecules</h2>
         <p class="st-status-line"><span class="ws-badge is-plane st-exp" title="Validated on synthetic data only">Experimental</span> <span class="ws-muted">Validated on synthetic data only.</span></p>
         <details class="st-meaning"><summary>What this result does and does not mean</summary><p>It finds bright spots in each frame of a finished recording, links them by position and estimates how fast they diffuse. It is not live tracking. A spot is a diffraction-limited signal: whether it is one molecule depends on your labelling and is for you to show. Links can swap when molecules are close together, fast ones leave the focal plane, and two populations in the fit are not proof of two states. Checked on simulated movies, and on one real recording of beads in water. Not yet checked on single molecules in cells. Not for clinical use.</p></details>
@@ -384,7 +381,7 @@
       </section>
 
       <section class="ws-card" aria-labelledby="phenoTitle" id="phenoCard">
-        <p class="ws-label">Step 12 · Phenotype</p>
+        <p class="ws-label">Step 9 · Phenotype</p>
         <h2 id="phenoTitle">Sort nuclei into classes</h2>
         <p class="st-status-line"><span class="ws-badge is-plane st-exp" title="Validated on synthetic data only">Experimental</span> <span class="ws-muted">Validated on synthetic data only.</span></p>
         <details class="st-meaning"><summary>What this result does and does not mean</summary><p>Two thresholds split the measured nuclei into four classes. The counts are exact for the thresholds you set. The classes are yours: a gate does not show that a nucleus is positive, dividing or sick. Set gates from your controls, and keep them the same for every image.</p></details>
@@ -392,7 +389,7 @@
       </section>
 
       <section class="ws-card" aria-labelledby="spatialTitle" id="spatialCard">
-        <p class="ws-label">Step 13 · Spatial</p>
+        <p class="ws-label">Step 10 · Spatial</p>
         <h2 id="spatialTitle">How the nuclei are spread out</h2>
         <p class="st-status-line"><span class="ws-badge is-plane st-exp" title="Validated on synthetic data only">Experimental</span> <span class="ws-muted">Validated on synthetic data only.</span></p>
         <details class="st-meaning"><summary>What this result does and does not mean</summary><p>Distances between nucleus centres, on this plane only. Checked against SciPy on synthetic points. Clustering can come from how cells were plated, from the field you chose or from missed nuclei, so compare several fields and replicates.</p></details>
@@ -400,13 +397,13 @@
       </section>
 
       <section class="ws-card" aria-labelledby="v3Title" id="view3dCard">
-        <p class="ws-label">Step 14 · 3-D view</p>
+        <p class="ws-label">Step 17 · 3-D view</p>
         <h2 id="v3Title">3-D volume, animation and recording</h2>
         <div id="view3dMount"><p class="ws-muted">Loading the 3-D module.</p></div>
       </section>
 
       <section class="ws-card" aria-labelledby="batchTitle" id="batchCard">
-        <p class="ws-label">Step 15 · Batch</p>
+        <p class="ws-label">Step 11 · Batch</p>
         <h2 id="batchTitle">Measure many files</h2>
         <p class="st-status-line"><span class="ws-badge is-plane st-exp" title="Uses Experimental tools">Experimental</span> <span class="ws-muted">It uses Segmentation and Foci, which are Experimental.</span></p>
         <details class="st-meaning"><summary>What this result does and does not mean</summary><p>The same settings are used for every file, one file at a time, in this tab. Check the outlines on a few files first, because one setting rarely suits every image. The comparison counts each file as one sample. Cells in one image are not independent, so it never counts cells as samples.</p></details>
@@ -414,7 +411,7 @@
       </section>
 
       <section class="ws-card" aria-labelledby="expTitle" id="exportCard">
-        <p class="ws-label">Step 16 · Export</p>
+        <p class="ws-label">Step 18 · Export</p>
         <h2 id="expTitle">Export</h2>
         <p class="ws-muted">Exports are new files. The original file is never changed.</p>
         <div class="st-row">
@@ -475,8 +472,8 @@
 <script src="assets/studio/boot.js?v=f1e6a9a0a7"></script>
 <script src="assets/bionuclei-config.js"></script>
 <script src="assets/vendor/UTIF-3.1.0.js?v=77017a6c82"></script>
-<script type="module" src="assets/studio2/assistant-ui.js?v=fdc914b438"></script>
+<script type="module" src="assets/studio2/assistant-ui.js?v=31010829bd"></script>
 <script type="module" src="assets/studio2/runtime-ui.js?v=76ecdda83c"></script>
-<script type="module" src="assets/studio/app.js?v=6800f6e91d"></script>
+<script type="module" src="assets/studio/app.js?v=c7bd83d160"></script>
 </body>
 </html>

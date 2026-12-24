@@ -7,8 +7,8 @@
 // does not reproduce the same pixels is refused, not shown.
 
 import { SOFTWARE, StudioError, pixelId } from './stack.js?v=80ede77285';
-import { crop, cropZT, splitChannel, reinterpretPages, project, subtractBackground, align } from './ops.js?v=278433bc63';
-import { renameChannels } from './channels.js?v=b8fe2aac21';
+import { crop, cropZT, splitChannel, reinterpretPages, planesAsTime, project, subtractBackground, align } from './ops.js?v=ad64fd9ce3';
+import { renameChannels } from './channels.js?v=8985ea37dd';
 
 export const SESSION_FORMAT = 'bionuclei-studio-session/1';
 const MAX_SESSION_BYTES = 5 * 1024 * 1024;
@@ -30,6 +30,7 @@ const REPLAY = {
 };
 
 REPLAY.align = (s, p, run) => run('align', [s, { what: p.what, reference: p.reference_channel, maxShift: p.max_shift_px }]);
+REPLAY.planes_as_time = s => planesAsTime(s);
 REPLAY.rename_channels = (s, p) => renameChannels(s, (p.names || []).map((name, i) => ({ name, color: p.colors?.[i] })));
 REPLAY.transmitted_adjustment = (s, p, run) => run('adjustTransmitted', [s, {
   channels: p.channels,
@@ -100,6 +101,6 @@ export async function replaySession(original, session, { run = defaultRun, onSte
 }
 
 async function defaultRun(op, args) {
-  const { TASKS } = await import('./tasks.js?v=bf28ef5357');
+  const { TASKS } = await import('./tasks.js?v=042140c6df');
   return TASKS[op](...args);
 }

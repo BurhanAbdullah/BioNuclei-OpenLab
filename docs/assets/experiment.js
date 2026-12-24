@@ -193,7 +193,7 @@
       item.kind = kind.accepted ? kind.label : '';
       if (!kind.accepted) { item.verdict = 'rejected'; item.reason = kind.message; return; }
     } else if (!/\.(tiff?|nd2)$/.test(lower)) { item.verdict = 'rejected'; item.reason = 'Unsupported format. Use TIFF/TIF or Nikon ND2.'; return; }
-    const limit = window.__BIONUCLEI_MAX_UPLOAD || 64 * 1048576;
+    const limit = window.__BIONUCLEI_MAX_UPLOAD || 25 * 1048576; // the server's default (webapp/community.py) until /health answers
     if (f.size > limit) { item.verdict = 'rejected'; item.reason = `Larger than the ${Math.round(limit / 1048576)} MiB upload limit.`; return; }
     const buf = await f.arrayBuffer();
     const digest = await crypto.subtle.digest('SHA-256', buf);

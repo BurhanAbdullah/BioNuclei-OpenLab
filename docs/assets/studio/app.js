@@ -3,17 +3,18 @@
 
 import { readTiff } from './tiff.js?v=4f5f8abe2b';
 import { getPlane, planeStats, describe, StudioError, typeRange, SOFTWARE, plural, derive, DEFAULT_COLORS } from './stack.js?v=80ede77285';
-import { groupChannelFiles, mergeField, renameChannels, standardFour, dyeOfName, detectDye } from './channels.js?v=b8fe2aac21';
+import { groupChannelFiles, mergeField, renameChannels, standardFour, dyeOfName, detectDye } from './channels.js?v=8985ea37dd';
 import { adjustPlane } from './transmitted.js?v=050c153774';
 import { mountTour } from './tour.js?v=682f8f082e';
 import { mountLayers } from './layers.js?v=ac3b2478cc';
 import { mountPalette } from './palette.js?v=8277e6888b';
+import { mountLayout } from './layout.js?v=8edaafd093';
 import { mountShell } from './shell.js?v=ed5c1ab650';
 import { mountBench } from './bench.js?v=a9fe62def5';
 import { mountWorkstation } from './workstation.js?v=aa04ce41c3';
-import { buildSession, parseSession, replaySession } from './session.js?v=2db7a99893';
-import { runTask } from './offload.js?v=7e74e456ec';
-import { crop, cropZT, splitChannel, mergeChannels, reinterpretPages, project, backgroundPreview, BACKGROUND_METHODS, estimateSeconds } from './ops.js?v=278433bc63';
+import { buildSession, parseSession, replaySession } from './session.js?v=65294b3a33';
+import { runTask } from './offload.js?v=e646af7655';
+import { crop, cropZT, splitChannel, mergeChannels, reinterpretPages, project, backgroundPreview, BACKGROUND_METHODS, estimateSeconds } from './ops.js?v=ad64fd9ce3';
 import { renderComposite, histogram, autoRange, windowFromBC, bcFromWindow } from './display.js?v=62d025bec9';
 import { renderFigure } from './figure.js?v=e120c97f7a';
 import { writeTiff, provenanceJson } from './export.js?v=489f05db26';
@@ -126,7 +127,7 @@ async function openFiles(list) {
     if (g.fields.length) {
       const f = g.fields[0]; members = f.members; name = f.key || files[f.members[0].index].name;
       if (g.fields.length > 1) note = ` You chose ${g.fields.length} fields; this is the first. Batch measures them all.`;
-      const left = files.length - g.fields.reduce((n, x) => n + x.members.length, 0);
+      const left = g.singles.length;
       if (left && g.fields.length === 1) note += ` ${plural(left, 'file')} without a dye in the name ${left === 1 ? 'was' : 'were'} not added.`;
     } else {
       if (files.length > 8) throw new StudioError('Choose the channel files of one field, up to eight.', 'To measure many images, use Batch.');
@@ -196,8 +197,9 @@ async function applyOp(label, fn, options) {
   state.versions.push(before);
   state.redo = [];
   setCurrent(out);
-  setStep('process');
+  if (!options?.stay) setStep('process'); // a tool that applies a step for its own use keeps its panel open
   message(`${out.history.at(-1).operation.replace(/_/g, ' ')} applied. Undo or reset to go back.`);
+  return out;
 }
 
 // ---------- drawing ----------
@@ -542,10 +544,25 @@ function wire() {
   ['dragleave', 'drop'].forEach(t => drop.addEventListener(t, () => drop.classList.remove('is-over')));
   drop.addEventListener('drop', e => { e.preventDefault(); const files = [...e.dataTransfer.files]; if (files.length) openFiles(files); });
   $('studioSample').addEventListener('click', openSample);
+
+  // A file handed over from the Lab page in this browser (?from=lab). The Lab tab passes the File
+  // itself through postMessage, in memory: nothing is uploaded or written to browser storage. Only a
+  // window of this same site that opened this one is listened to.
+  if (new URLSearchParams(location.search).get('from') === 'lab' && window.opener) {
+    const take = e => {
+      if (e.origin !== location.origin || e.source !== window.opener || e.data?.type !== 'bionuclei-file') return;
+      window.removeEventListener('message', take);
+      const files = [...(e.data.files || [])].filter(f => f instanceof File);
+      if (files.length) openFiles(files); else message('The Lab sent no file. Open it here instead.', 'warn');
+    };
+    window.addEventListener('message', take);
+    try { window.opener.postMessage({ type: 'bionuclei-ready' }, location.origin); } catch { /* the Lab tab was closed */ }
+  }
   mountWorkstation(studio);
   mountLayers(studio);
   mountPalette(studio);
   mountShell(studio);
+  mountLayout(studio);
   mountBench(studio);
   // A TIFF dropped anywhere on the page opens, as on the drop area.
   const isFile = e => [...(e.dataTransfer?.types || [])].includes('Files');
@@ -743,20 +760,20 @@ import('./organelle-ui.js?v=c4c3c449bb').then(m => m.mount(studio, $('organelleM
   $('organelleMount').innerHTML = '<p class="st-note">The organelle module could not be loaded. Reload the page to try again.</p>';
   console.error(e);
 });
-import('./molecule-ui.js?v=0774dc0031').then(m => m.mount(studio, $('moleculeMount'))).catch(e => {
+import('./molecule-ui.js?v=431cf223d6').then(m => m.mount(studio, $('moleculeMount'))).catch(e => {
   $('moleculeMount').innerHTML = '<p class="st-note">The single-molecule module could not be loaded. Reload the page to try again.</p>';
   console.error(e);
 });
-import('./regions-ui.js?v=938e6ac1b1').then(m => m.mount(studio, $('regionMount'), $('qualityMount'))).catch(e => {
+import('./regions-ui.js?v=4426335e31').then(m => m.mount(studio, $('regionMount'), $('qualityMount'))).catch(e => {
   $('regionMount').innerHTML = '<p class="st-note">The region module could not be loaded. Reload the page to try again.</p>';
   console.error(e);
 });
-import('./batch-ui.js?v=2d27529ed4').then(m => m.mount(studio, $('batchMount'))).catch(e => {
+import('./batch-ui.js?v=9b09308a41').then(m => m.mount(studio, $('batchMount'))).catch(e => {
   $('batchMount').innerHTML = '<p class="st-note">The batch module could not be loaded. Reload the page to try again.</p>';
   console.error(e);
 });
-import('./extra-ui.js?v=159c067172').then(m => { m.mountAlign(studio); m.mountColoc(studio, $('colocMount')); m.mountTeach(studio, $('teachMount')); }).catch(console.error);
-import('./track-ui.js?v=2332b07aed').then(m => m.mount(studio, $('trackMount'))).catch(e => {
+import('./extra-ui.js?v=d065827dfa').then(m => { m.mountAlign(studio); m.mountColoc(studio, $('colocMount')); m.mountTeach(studio, $('teachMount')); }).catch(console.error);
+import('./track-ui.js?v=5ad5745541').then(m => m.mount(studio, $('trackMount'))).catch(e => {
   $('trackMount').innerHTML = '<p class="st-note">The tracking module could not be loaded. Reload the page to try again.</p>';
   console.error(e);
 });
@@ -764,7 +781,7 @@ import('./pheno-ui.js?v=d032fb08bd').then(m => m.mountPhenotype(studio, $('pheno
   for (const id of ['phenoMount', 'spatialMount']) $(id).innerHTML = '<p class="st-note">This module could not be loaded. Reload the page to try again.</p>';
   console.error(e);
 });
-import('./view3d-ui.js?v=fd59269432').then(m => m.mount(studio, $('view3dMount'))).catch(e => {
+import('./view3d-ui.js?v=7662235d7e').then(m => m.mount(studio, $('view3dMount'))).catch(e => {
   $('view3dMount').innerHTML = '<p class="st-note">The 3-D module could not be loaded. Reload the page to try again.</p>';
   console.error(e);
 });

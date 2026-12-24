@@ -9,6 +9,15 @@ import { driftOf, shiftBetween, shiftPlane } from './align.js?v=9dcf82f95a';
 
 // ---------- axes ----------
 
+// Z planes that are really time points (a time-lapse saved without metadata saying so). The pixel
+// order is unchanged and channel names are kept; only the axis is renamed.
+export async function planesAsTime(stack) {
+  if (stack.sizeT !== 1 || stack.sizeZ < 2) throw new StudioError('This needs an image with several Z planes and one time point.', `This image has ${stack.sizeZ} Z planes and ${stack.sizeT} time points.`);
+  const calibration = stack.calibration ? { ...stack.calibration, z: null } : stack.calibration;
+  const out = derive(stack, { sizeZ: 1, sizeT: stack.sizeZ, axes: 'Z planes used as time points (user set)', calibration });
+  return record(stack, out, 'planes_as_time', { time_points: stack.sizeZ });
+}
+
 export async function reinterpretPages(stack, { sizeC = 1, sizeZ = 1, sizeT = 1, order = 'CZT' }) {
   const n = stack.planes.length;
   if (sizeC * sizeZ * sizeT !== n) throw new StudioError(`C x Z x T must equal the ${n} planes in the file.`);

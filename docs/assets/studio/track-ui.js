@@ -6,6 +6,7 @@ import { frameObjects, trackNuclei, summariseTracks, ctcTable, trackedLabels, TR
 import { syntheticMovie } from './synthetic-movie.js?v=2d4ec1b600';
 import { lineChart, lineageSvg, colourOf } from './charts.js?v=fe6f932f94';
 import { getPlane, makeStack, SOFTWARE } from './stack.js?v=80ede77285';
+import { planesAsTime } from './ops.js?v=ad64fd9ce3';
 import { writeTiff, toCsv } from './export.js?v=489f05db26';
 import { readTiff } from './tiff.js?v=4f5f8abe2b';
 import { readyFrames, LIVE_LIMITS } from './live.js?v=01038e9630';
@@ -23,7 +24,8 @@ export function mount(studio, root) {
       <p class="ws-muted" id="trkLiveStatus" aria-live="polite"></p>
       <details><summary>Limits of live mode</summary><ul class="rt-notes">${LIVE_LIMITS.map(t => `<li>${t}</li>`).join('')}</ul></details>
     </div>
-    <p class="st-note" id="trkNone">Tracking needs a time-lapse, and this image has one time point. If your file's pages are time points, say so under Reinterpret pages in Inspect.</p>
+    <p class="st-note" id="trkNone">Tracking needs a time-lapse, and this image has one time point. If it is a time-lapse saved as a Z-stack, use the button below.</p>
+    <div class="st-row" id="trkNoneZ" hidden><button class="ws-btn small" type="button" id="trkNoneZBtn"></button> <small class="ws-muted">For a time-lapse saved as a Z-stack. Recorded; Undo goes back.</small></div>
     <div class="st-row" id="trkDemoRow"><button class="ws-btn ghost small" type="button" id="trkDemo">Try a synthetic time-lapse</button> <small class="ws-muted">Drawn by code. It is not microscopy data.</small></div>
     <div id="trkBody" hidden>
       <div class="st-row"><label>Channel <select id="trkChannel"></select></label>
@@ -223,6 +225,7 @@ export function mount(studio, root) {
   });
   q('#trkRun').addEventListener('click', () => run());
   q('#trkShow').addEventListener('change', e => { st.show = e.target.checked; studio.redraw(); });
+  q('#trkNoneZBtn').addEventListener('click', () => studio.apply('Using the Z planes as time points…', () => planesAsTime(studio.stack), { stay: true }));
   q('#trkDemo').addEventListener('click', () => {
     const m = syntheticMovie();
     studio.openStack(makeStack({ width: m.width, height: m.height, sizeT: m.planes.length, dtype: 'uint16', planes: m.planes, channels: [{ name: 'Synthetic nuclei' }], source: { name: 'synthetic_timelapse.tif', synthetic: true } }));
@@ -234,6 +237,7 @@ export function mount(studio, root) {
     if (!s) return;
     const many = s.sizeT > 1;
     q('#trkNone').hidden = many; q('#trkDemoRow').hidden = many; q('#trkBody').hidden = !many;
+    q('#trkNoneZ').hidden = many || s.sizeZ < 2; q('#trkNoneZBtn').textContent = `Use the ${s.sizeZ} Z planes as time points`;
     if (s !== last) {
       last = s; const prev = q('#trkChannel').value;
       q('#trkChannel').replaceChildren(...s.channels.map((ch, i) => new Option(`${i + 1}. ${ch.name || `Channel ${i + 1}`}`, i)));

@@ -3,6 +3,7 @@
 import { linkMolecules, analyseMolecules, syntheticMolecules, MOLECULE_LIMITS } from './molecule.js?v=cdcd962702';
 import { colourOf } from './charts.js?v=fe6f932f94';
 import { getPlane, makeStack, SOFTWARE } from './stack.js?v=80ede77285';
+import { planesAsTime } from './ops.js?v=ad64fd9ce3';
 import { toCsv } from './export.js?v=489f05db26';
 
 const UM = { 'µm': 1, 'μm': 1, um: 1, micron: 1, microns: 1, nm: 1e-3, mm: 1e3 };
@@ -23,7 +24,8 @@ export function plot({ title, xLabel, yLabel, bars = null, points = null, lines 
 export function mount(studio, root) {
   const st = { res: null, sel: null, show: true };
   root.innerHTML = `
-    <p class="st-note" id="molNone">This tool needs a time-lapse, and this image has one time point. If your file's pages are time points, say so under Reinterpret pages in Inspect.</p>
+    <p class="st-note" id="molNone">This tool needs a time-lapse, and this image has one time point. If it is a time-lapse saved as a Z-stack, use the button below.</p>
+    <div class="st-row" id="molNoneZ" hidden><button class="ws-btn small" type="button" id="molNoneZBtn"></button> <small class="ws-muted">For a time-lapse saved as a Z-stack. Recorded; Undo goes back.</small></div>
     <div class="st-row" id="molDemoRow"><button class="ws-btn ghost small" type="button" id="molDemo">Try a simulated movie</button> <small class="ws-muted">Drawn by code, with known answers. It is not microscopy data.</small></div>
     <div id="molBody" hidden>
       <div class="st-ops"><div class="st-op"><h3>Find molecules</h3>
@@ -146,10 +148,13 @@ export function mount(studio, root) {
     studio.message('Opened a simulated movie, drawn by code. It is not microscopy data.', 'warn');
   });
 
+  q('#molNoneZBtn').addEventListener('click', () => studio.apply('Using the Z planes as time points…', () => planesAsTime(studio.stack), { stay: true }));
+
   let last = null;
   studio.onChange(s => {
     if (!s) return; const many = s.sizeT > 1;
     q('#molNone').hidden = many; q('#molDemoRow').hidden = many; q('#molBody').hidden = !many;
+    q('#molNoneZ').hidden = many || s.sizeZ < 2; q('#molNoneZBtn').textContent = `Use the ${s.sizeZ} Z planes as time points`;
     if (s === last) return; const sameImage = last?.source === s.source; last = s;
     const prev = q('#molChannel').value; q('#molChannel').replaceChildren(...s.channels.map((ch, i) => new Option(`${i + 1}. ${ch.name || `Channel ${i + 1}`}`, i))); q('#molChannel').value = prev && +prev < s.sizeC ? prev : '0';
     if (!sameImage) { const c = s.calibration, f = c && UM[c.unit || 'µm']; q('#molPx').value = c?.x && f ? +(c.x * f).toPrecision(6) : ''; q('#molDt').value = c?.t ? +(c.t * 1000).toPrecision(6) : ''; }
