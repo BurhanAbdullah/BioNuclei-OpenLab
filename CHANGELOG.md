@@ -6,8 +6,8 @@ Notable changes to the website, Image Studio and the Lab. Science results are re
 
 ### BioMCP is now BioImagingMCP (24 December 2026)
 
-- Renamed because GenomOncology's unrelated BioMCP project already uses the name and the `biomcp` command. The command is now `bioimagingmcp`; old imports, `python -m biomcp` and `BIOMCP_*` settings still work. Page addresses are unchanged.
-- Fixed while renaming: Claude Desktop configuration went to the wrong file on macOS and Windows, Codex configuration went to a file Codex does not read, the registry was missing from non-editable installs, a server started at the disk root allowed the whole disk, and the interoperability check imported a module that did not exist.
+- This repository's own MCP package is renamed, because GenomOncology's unrelated BioMCP project already uses the name and the `biomcp` command. The command is now `bioimagingmcp`; old `BIOMCP_*` settings still work. Page addresses and links to the BioMCP repository are unchanged; that repository is renamed in its own pull request.
+- Fixed while renaming: Claude Desktop configuration went to the wrong file on macOS and Windows, Codex configuration went to a file Codex does not read, the registry was missing from non-editable installs, and a server started at the disk root allowed the whole disk.
 
 ### Analysis server: backups only from encrypted storage (24 December 2026)
 

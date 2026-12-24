@@ -2,7 +2,7 @@
 
 ## 0.2.0 (24 December 2026)
 
-- Renamed BioMCP to BioImagingMCP; command `bioimagingmcp`. Old imports, `python -m biomcp` and `BIOMCP_*` settings still work. See MIGRATION.md.
+- Renamed this repository's BioMCP copy to BioImagingMCP; command `bioimagingmcp`. Old `BIOMCP_*` settings still work. No `biomcp` package or command is installed from here any more, so it cannot clash with the BioMCP repository's package. See MIGRATION.md.
 - `install` writes the right Claude Desktop file on macOS, Windows and Linux; prints `mcp add` commands for Claude Code and Codex; writes full command paths; `--allow FOLDER`.
 - A server started at the disk root allows no folders instead of the whole disk.
 - The registry ships inside the package.

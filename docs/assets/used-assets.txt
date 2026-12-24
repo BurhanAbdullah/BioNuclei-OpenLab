@@ -1,1 +1,1 @@
-logo-mark.svg and logo-lockup.svg are supplied BioImagingMCP visual identity assets used by the homepage.
+logo-mark.svg and logo-lockup.svg are supplied BioMCP visual identity assets used by the homepage.

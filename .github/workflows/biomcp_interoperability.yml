@@ -1,4 +1,4 @@
-name: BioImagingMCP interoperability
+name: BioMCP interoperability
 
 on:
   pull_request:
@@ -39,7 +39,7 @@ jobs:
           cache: pip
       - name: Install BioNuclei MCP server
         run: python -m pip install -e ".[mcp]"
-      - name: Install pinned public BioImagingMCP client with external-stdio support
-        run: python -m pip install "git+https://github.com/BurhanAbdullah/BioImagingMCP.git@8914fdbbbc89bd88e9b7d080edce464d1a7b7cfa"
-      - name: Run real BioImagingMCP-to-BioNuclei scientific tool calls
+      - name: Install pinned public BioMCP client with external-stdio support
+        run: python -m pip install "git+https://github.com/BurhanAbdullah/BioMCP.git@8914fdbbbc89bd88e9b7d080edce464d1a7b7cfa"
+      - name: Run real BioMCP-to-BioNuclei scientific tool calls
         run: python scripts/biomcp_interop_smoke.py

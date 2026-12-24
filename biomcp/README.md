@@ -1,9 +1,7 @@
-# BioMCP is now BioImagingMCP
+# This folder moved
 
-This folder moved to [`bioimagingmcp/`](../bioimagingmcp/README.md) in December 2026.
+The MCP package that lived in this repository is now BioImagingMCP, in
+[`bioimagingmcp/`](../bioimagingmcp/README.md). See
+[`bioimagingmcp/MIGRATION.md`](../bioimagingmcp/MIGRATION.md) for what changed.
 
-BioMCP was renamed because GenomOncology's unrelated biomedical project
-(literature, clinical trials and genomic variants) already uses the name BioMCP,
-the `biomcp` command and the MCP registry name `io.github.genomoncology/biomcp`.
-
-What changed for you is in [`bioimagingmcp/MIGRATION.md`](../bioimagingmcp/MIGRATION.md).
+The separate BioMCP repository is at https://github.com/BurhanAbdullah/BioMCP.

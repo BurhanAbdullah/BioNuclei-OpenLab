@@ -1,1 +1,1 @@
-"""Deployable web adapters for BioNuclei/BioImagingMCP."""
+"""Deployable web adapters for BioNuclei/BioMCP."""

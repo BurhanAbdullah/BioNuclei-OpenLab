@@ -1,5 +1,5 @@
-"""BioMCP was renamed BioImagingMCP: the new names work, the old ones still do, and the
-installer writes configuration that real MCP clients can use."""
+"""The in-repo MCP package is BioImagingMCP: new names work, old BIOMCP_* settings still do,
+and the installer writes configuration that real MCP clients can use."""
 from __future__ import annotations
 
 import importlib
@@ -8,7 +8,6 @@ import json
 import os
 import subprocess
 import sys
-import warnings
 from pathlib import Path
 
 import numpy as np
@@ -22,31 +21,17 @@ def run(module: str, *args: str, env: dict | None = None, cwd: Path | None = Non
                           env=env, cwd=cwd or ROOT)
 
 
-# ---- the old names keep working ---------------------------------------------------
+# ---- no clash with the separate BioMCP repository --------------------------------------
 
-def test_old_import_forwards_to_the_new_package_with_a_warning():
-    sys.modules.pop("biomcp", None)
-    with warnings.catch_warnings(record=True) as caught:
-        warnings.simplefilter("always")
-        old = importlib.import_module("biomcp")
-    assert any(issubclass(w.category, DeprecationWarning) and "bioimagingmcp" in str(w.message) for w in caught)
-    from bioimagingmcp import registry as new_registry
-    from biomcp.registry import load_registry  # the old submodule path still imports
-
-    assert old.registry is new_registry and load_registry is new_registry.load_registry
-
-
-def test_python_m_biomcp_still_runs_and_points_to_the_new_name():
-    result = run("biomcp", "list")
-    assert result.returncode == 0 and "bionuclei" in result.stdout
-    assert "BioImagingMCP" in result.stdout and "now 'bioimagingmcp'" in result.stderr
-
-
-def test_no_biomcp_command_is_installed_so_it_cannot_clash():
+def test_no_biomcp_package_or_command_is_installed_from_here():
+    # The BioMCP repository (BurhanAbdullah/BioMCP) and GenomOncology's BioMCP both install a
+    # `biomcp` package and command. This repository must install neither, or one would
+    # overwrite the other in an environment that has both.
     tomllib = pytest.importorskip("tomllib")
-    scripts = tomllib.loads((ROOT / "pyproject.toml").read_text())["project"]["scripts"]
-    assert "biomcp" not in scripts  # GenomOncology's BioMCP installs this command
-    assert scripts["bioimagingmcp"] == "bioimagingmcp.cli:main"
+    project = tomllib.loads((ROOT / "pyproject.toml").read_text())
+    assert "biomcp" not in project["project"]["scripts"]
+    assert project["project"]["scripts"]["bioimagingmcp"] == "bioimagingmcp.cli:main"
+    assert not (ROOT / "src" / "biomcp").exists()
 
 
 def test_old_and_new_setting_names(monkeypatch):
@@ -86,6 +71,7 @@ def test_a_server_started_at_the_disk_root_allows_nothing(monkeypatch):
         ms.confined(str(ROOT / "pyproject.toml"))
 
 
+@pytest.mark.skipif(importlib.util.find_spec("mcp") is None, reason="needs the optional MCP SDK")
 def test_the_runtime_ignores_allowed_roots_from_the_users_shell(tmp_path, monkeypatch):
     from bionuclei.runtime.mcp_client import BioImagingMCPClient
 

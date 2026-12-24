@@ -1,4 +1,4 @@
-# BioImagingMCP Architecture
+# BioMCP Architecture
 
 ## Architectural goal
 
@@ -17,7 +17,7 @@ Create a composable, auditable path from a human bioimaging question to executab
 └──────────┬───────────┘
            ↓
 ┌──────────────────────────────┐
-│ BioImagingMCP                       │
+│ BioMCP                       │
 │ typed scientific tool layer  │
 └──────────┬───────────────────┘
            ↓
@@ -45,21 +45,21 @@ models    workflows  procedures   validation
 
 ## Ecosystem order
 
-The architecture is intentionally ordered around **BioImagingMCP first, BioNuclei second, then the broader Bio* layers**.
+The architecture is intentionally ordered around **BioMCP first, BioNuclei second, then the broader Bio* layers**.
 
-1. **BioImagingMCP** — the interoperability layer that connects agents to scientific capabilities through typed, auditable contracts.
+1. **BioMCP** — the interoperability layer that connects agents to scientific capabilities through typed, auditable contracts.
 2. **BioNuclei** — the first concrete scientific foundation and implementation testbed, providing real bioimaging data, models, evaluation, failure analysis and provenance.
 3. **BioFM** — domain-aware vision and multimodal foundation-model research.
 4. **BioWF** — reproducible and auditable workflow composition.
 5. **BioSkills** — reusable scientific procedures, validation rules and domain guidance.
 
-This ordering is architectural rather than a claim that every layer is already implemented. BioNuclei is the current scientific base; the other Bio* layers expand around the BioImagingMCP interoperability boundary as they are implemented and validated.
+This ordering is architectural rather than a claim that every layer is already implemented. BioNuclei is the current scientific base; the other Bio* layers expand around the BioMCP interoperability boundary as they are implemented and validated.
 
-## BioImagingMCP
+## BioMCP
 
-BioImagingMCP is the central interoperability layer. Each scientific capability is exposed through a typed contract describing its purpose, inputs, outputs, constraints, validation rules, execution semantics and provenance requirements.
+BioMCP is the central interoperability layer. Each scientific capability is exposed through a typed contract describing its purpose, inputs, outputs, constraints, validation rules, execution semantics and provenance requirements.
 
-The agent plans and selects operations; BioImagingMCP mediates access to them; the underlying scientific software performs the measurement.
+The agent plans and selects operations; BioMCP mediates access to them; the underlying scientific software performs the measurement.
 
 ## BioNuclei — first scientific foundation
 
@@ -76,11 +76,11 @@ Its workflow naturally provides the initial tool surface:
 - experiment manifests and provenance;
 - E1–E7 controlled research protocol.
 
-This makes BioNuclei the **scientific foundation and testbed** for BioImagingMCP rather than merely another ecosystem page.
+This makes BioNuclei the **scientific foundation and testbed** for BioMCP rather than merely another ecosystem page.
 
 ## BioFM
 
-BioFM is the model/reasoning layer for domain-aware visual representation and multimodal biological reasoning. It can provide models to BioImagingMCP, but model outputs remain subject to explicit evaluation and provenance.
+BioFM is the model/reasoning layer for domain-aware visual representation and multimodal biological reasoning. It can provide models to BioMCP, but model outputs remain subject to explicit evaluation and provenance.
 
 ## BioWF
 
@@ -159,7 +159,7 @@ Similarly, when a dataset is unavailable or a protocol precondition fails, the s
 
 ## Evaluation of the architecture
 
-BioImagingMCP should eventually be evaluated on:
+BioMCP should eventually be evaluated on:
 
 - task completion;
 - tool-selection accuracy;

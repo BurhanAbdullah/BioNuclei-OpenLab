@@ -68,7 +68,7 @@ Every user-facing feature and the tests that cover it. "Local" runs in `pytest` 
 | Inference, decoding, metrics, evaluation paths, splits | `test_inference.py`, `test_metrics.py`, `test_bbbc039_*`, `test_e6_*`, `test_s_biad634_pairing.py` |
 | Released checkpoint loads safely | `test_weights_only_research_loaders.py`, `test_model.py` |
 
-## G. BioImagingMCP
+## G. BioMCP
 
 | Feature | Local tests |
 |---|---|

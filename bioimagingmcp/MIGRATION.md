@@ -2,15 +2,19 @@
 
 ## BioMCP → BioImagingMCP (December 2026)
 
-BioMCP was renamed BioImagingMCP because GenomOncology's unrelated biomedical project
-already uses the name BioMCP, the `biomcp` command and the MCP registry name
-`io.github.genomoncology/biomcp`. Installing both on one computer would have put two
-different `biomcp` commands on the same PATH.
+This repository's own MCP package was renamed BioImagingMCP because GenomOncology's
+unrelated biomedical project already uses the name BioMCP, the `biomcp` command and the
+MCP registry name `io.github.genomoncology/biomcp`.
+
+This is the copy that lives inside BioNuclei-OpenLab. The separate BioMCP repository
+(`BurhanAbdullah/BioMCP`) is its own product, with its own `biomcp` package and command;
+it is renamed in its own pull request there. This repository no longer installs a
+`biomcp` package or command, so it cannot overwrite that one.
 
 | Before | Now | Old form still works? |
 |---|---|---|
-| `biomcp list`, `install`, `doctor`, `run` | `bioimagingmcp …` | `python -m biomcp …` works and prints a note; the `biomcp` command is no longer installed |
-| `import biomcp`, `from biomcp.registry import …` | `import bioimagingmcp` | Yes, with a DeprecationWarning |
+| `biomcp list`, `install`, `doctor`, `run` (from this repository) | `bioimagingmcp …` | No: the `biomcp` name belongs to the BioMCP repository's package |
+| `import biomcp` (this repository's copy) | `import bioimagingmcp` | No, for the same reason |
 | `BIOMCP_ALLOWED_ROOTS`, `BIOMCP_MCP_HOST`, `BIOMCP_MCP_PORT`, `BIOMCP_MCP_TOKEN`, `BIOMCP_STREAMABLE_HTTP_PATH` | `BIOIMAGINGMCP_…` | Yes. If both are set, the new name wins |
 | `~/.biomcp/config.json` | `~/.bioimagingmcp/config.json` | Read until something is saved under the new name; the old file is left alone |
 | Client entry `biomcp_bionuclei` | `bioimagingmcp_bionuclei` | `bioimagingmcp install` replaces the old entry, so the server is not listed twice |
@@ -34,8 +38,9 @@ and changelog entries, keep the name they were written with.
   It now allows nothing there and says which setting to use.
 - `registry.json` was read from the repository layout, so a normal (non-editable) install could not
   find it. It now ships inside the package.
-- `scripts/biomcp_interop_smoke.py` imported a module that did not exist. That module,
-  `bioimagingmcp.mcp_client`, now exists: it starts any registered server and calls its tools.
+- New `bioimagingmcp.mcp_client` starts any registered server and calls its tools, for
+  scripts and checks. (`scripts/biomcp_interop_smoke.py` still uses the BioMCP repository's
+  own client on purpose: that check proves an independent client works with BioNuclei.)
 
 ---
 

@@ -1,10 +1,10 @@
-# BioImagingMCP Roadmap
+# BioMCP Roadmap
 
-This roadmap turns the BioImagingMCP manifesto into an executable research programme. BioNuclei is the validated scientific substrate; BioImagingMCP is the interoperability layer that lets humans and agents invoke deterministic scientific operations without replacing them with language-model reasoning.
+This roadmap turns the BioMCP manifesto into an executable research programme. BioNuclei is the validated scientific substrate; BioMCP is the interoperability layer that lets humans and agents invoke deterministic scientific operations without replacing them with language-model reasoning.
 
 ## Current state — Stage 1 in implementation
 
-The repository now contains an executable BioImagingMCP MCP server (`src/bionuclei/mcp_server.py`), an HTTP adapter (`webapp/app.py`), a browser console (`docs/use.html`) and CI smoke tests for the MCP/web surface.
+The repository now contains an executable BioMCP MCP server (`src/bionuclei/mcp_server.py`), an HTTP adapter (`webapp/app.py`), a browser console (`docs/use.html`) and CI smoke tests for the MCP/web surface.
 
 The implemented public tool surface currently includes:
 
@@ -33,7 +33,7 @@ The remaining research-only capabilities—authoritative dataset acquisition, re
 
 **Exit condition:** scientific operations used by future tools are independently reproducible and auditable.
 
-## Stage 1 — BioImagingMCP tool contracts
+## Stage 1 — BioMCP tool contracts
 
 **Purpose:** turn existing BioNuclei capabilities into explicit machine-readable operations.
 
@@ -71,7 +71,7 @@ Skills must state prerequisites and interpretation boundaries. They guide tool u
 
 ## Stage 4 — Agent integration
 
-**Purpose:** allow an AI agent to use BioImagingMCP safely.
+**Purpose:** allow an AI agent to use BioMCP safely.
 
 The agent should inspect tools, plan a task, request only valid operations, pass structured arguments, observe tool outputs, recover from explicit failures, maintain provenance and produce evidence-linked explanations.
 
@@ -114,4 +114,4 @@ No stage is considered complete merely because a demo works. Each stage should s
 
 ## Identity
 
-The repository was renamed from **BioNuclei-DomainRobust** to **BioNuclei-OpenLab** in December 2026. GitHub redirects the old repository links. The website moved to `burhanabdullah.github.io/BioNuclei-OpenLab/`, and the old website address no longer works. A broader BioImagingMCP identity should only be adopted when the implementation, deployment and validation are substantive enough to justify it.
+The repository was renamed from **BioNuclei-DomainRobust** to **BioNuclei-OpenLab** in December 2026. GitHub redirects the old repository links. The website moved to `burhanabdullah.github.io/BioNuclei-OpenLab/`, and the old website address no longer works. A broader BioMCP identity should only be adopted when the implementation, deployment and validation are substantive enough to justify it.

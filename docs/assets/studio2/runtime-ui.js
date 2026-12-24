@@ -1,6 +1,6 @@
 // Studio 2.0: the runtime and assistant panel. It connects to the local runtime, lists the
-// BioImagingMCP tools the runtime exposes, proposes a workflow, waits for your approval, runs it
-// on this computer through BioImagingMCP, and loads the result into the existing viewer and table.
+// BioMCP tools the runtime exposes, proposes a workflow, waits for your approval, runs it
+// on this computer through BioMCP, and loads the result into the existing viewer and table.
 // AI-assisted mode asks the runtime's assistant for a plan in plain words, shows it, and runs
 // it only after approval. The assistant uses built-in rules, or a local Ollama model when the
 // runtime was started with --assistant-model. Its summary quotes only the run's own outputs.
@@ -44,7 +44,7 @@ export async function mountRuntimePanel(mount, { client = new RuntimeClient() } 
         <button class="ws-btn small" type="submit" id="rtPair">Connect</button>
       </form>
       <details class="st-meaning" id="rtInstall"><summary>Install and start the runtime</summary>
-        <p>You need Python 3.10 or newer and Git. The runtime is a small program on your computer. It runs BioImagingMCP and the BioNuclei engine there. Your images go to it over this computer only.</p>
+        <p>You need Python 3.10 or newer and Git. The runtime is a small program on your computer. It runs BioMCP and the BioNuclei engine there. Your images go to it over this computer only.</p>
         <pre class="rt-cmd">python -m pip install "bionuclei[runtime] @ git+https://github.com/BurhanAbdullah/BioNuclei-OpenLab"
 bionuclei-runtime fetch-model
 bionuclei-runtime</pre>
@@ -81,15 +81,15 @@ bionuclei-runtime</pre>
       <p class="ws-muted"><small>The assistant only proposes steps from the tools listed below. Nothing runs until you approve. Its summary uses only numbers from the run's own files.</small></p>
     </div>
     <div id="rtToolsWrap" hidden>
-      <h3>BioImagingMCP tools on this computer</h3>
+      <h3>BioMCP tools on this computer</h3>
       <ul class="rt-tools" id="rtTools"></ul>
     </div>
     <div id="rtFlow" hidden>
       <h3>Workflow</h3>
       <div class="st-row"><label>Channel <select id="rtChannel"></select></label></div>
       <ol class="rt-plan" id="rtPlan">
-        <li><b>Inspect the image</b> <span class="rt-perm" data-perm="read">read</span> <small>BioImagingMCP inspect_image</small></li>
-        <li><b>Segment nuclei with the trained model</b> <span class="rt-perm" data-perm="compute">needs approval</span> <small>BioImagingMCP predict_image, on this computer's CPU or GPU</small></li>
+        <li><b>Inspect the image</b> <span class="rt-perm" data-perm="read">read</span> <small>BioMCP inspect_image</small></li>
+        <li><b>Segment nuclei with the trained model</b> <span class="rt-perm" data-perm="compute">needs approval</span> <small>BioMCP predict_image, on this computer's CPU or GPU</small></li>
         <li><b>Measure the objects in Studio</b> <span class="rt-perm" data-perm="local">this page</span> <small>same engine and table as manual segmentation</small></li>
       </ol>
       <button class="ws-btn small" type="button" id="rtReview">Review and run</button>
@@ -126,9 +126,9 @@ bionuclei-runtime</pre>
       const listed = await client.tools();
       st.tools = listed.tools || [];
       setState(b.connected ? 'ok' : 'down', b.connected
-        ? `Connected to runtime ${st.status.version} · ${b.name || 'BioImagingMCP'} · trained model ${st.status.model?.present ? 'ready' : 'not downloaded'} · runs on ${hwText(st.status.hardware)}`
+        ? `Connected to runtime ${st.status.version} · ${b.name || 'BioMCP'} · trained model ${st.status.model?.present ? 'ready' : 'not downloaded'} · runs on ${hwText(st.status.hardware)}`
         + (isOld(st.status.version) ? '. A newer runtime is available: run the install command again to update it.' : '')
-        : `Connected, but BioImagingMCP is not running: ${b.error || 'starting'}`);
+        : `Connected, but BioMCP is not running: ${b.error || 'starting'}`);
       $('#rtPairForm').hidden = true; $('#rtUnpair').hidden = false;
       $('#rtPlanner').textContent = st.status.assistant?.planner === 'rules' || !st.status.assistant ? 'built-in rules' : `local model ${st.status.assistant.planner}`;
       renderTools(); syncMode(); syncChannels();
@@ -204,7 +204,7 @@ bionuclei-runtime</pre>
   $('#rtDecline').addEventListener('click', () => { $('#rtApproveBox').hidden = true; });
   $('#rtCancel').addEventListener('click', async () => {
     if (st.job) await client.cancel(st.job).catch(() => {});
-    $('#rtProgress').textContent = 'Cancelling. The runtime restarts BioImagingMCP to stop the step.';
+    $('#rtProgress').textContent = 'Cancelling. The runtime restarts BioMCP to stop the step.';
   });
 
   const step = (i, state) => { const li = $('#rtPlan').children[i]; if (li) li.dataset.state = state; };
@@ -265,7 +265,7 @@ bionuclei-runtime</pre>
   async function loadMask(seg, c, at) {
     if (!samePlane(at)) throw new RuntimeError('The image or plane changed while the model ran, so its outlines were not drawn. Go back to that plane and run it again.');
     const mask = await readTiff(await client.file(seg.job_id, 'segmentation_mask.tif'), { UTIF: window.UTIF, name: 'segmentation_mask.tif' });
-    return studio.loadLabels(getPlane(mask, { c: 0, z: 0, t: 0 }), { method: 'trained BioNuclei model through the local runtime (BioImagingMCP predict_image)', channel: c, runtime_job: seg.job_id, provenance: seg.provenance }, 'the trained BioNuclei model (local runtime)');
+    return studio.loadLabels(getPlane(mask, { c: 0, z: 0, t: 0 }), { method: 'trained BioNuclei model through the local runtime (BioMCP predict_image)', channel: c, runtime_job: seg.job_id, provenance: seg.provenance }, 'the trained BioNuclei model (local runtime)');
   }
 
   // ---------- AI-assisted mode ----------
@@ -294,7 +294,7 @@ bionuclei-runtime</pre>
   mount.querySelectorAll('.rt-example').forEach(b => b.addEventListener('click', () => { $('#rtAskText').value = b.textContent; $('#rtAskText').focus(); }));
   $('#rtAssistCancel').addEventListener('click', async () => {
     if (st.job) await client.cancel(st.job).catch(() => {});
-    aProgress('Cancelling. The runtime restarts BioImagingMCP to stop the step.');
+    aProgress('Cancelling. The runtime restarts BioMCP to stop the step.');
   });
 
   // A label image for scoring. It goes to the runtime on this computer, like the image.
@@ -312,7 +312,7 @@ bionuclei-runtime</pre>
 
   function renderPlan(plan) {
     const box = $('#rtAssistPlan');
-    box.innerHTML = `${plan.steps.length ? `<ol class="rt-plan" id="rtAssistSteps">${plan.steps.map(s => `<li data-state="waiting"><b>${esc(s.title)}</b> <span class="rt-perm" data-perm="${esc(s.permission)}">${s.needs_approval ? 'needs approval' : esc(s.permission)}</span> <small>BioImagingMCP ${esc(s.tool)} · ${esc(s.reason)}</small></li>`).join('')}</ol>` : ''}
+    box.innerHTML = `${plan.steps.length ? `<ol class="rt-plan" id="rtAssistSteps">${plan.steps.map(s => `<li data-state="waiting"><b>${esc(s.title)}</b> <span class="rt-perm" data-perm="${esc(s.permission)}">${s.needs_approval ? 'needs approval' : esc(s.permission)}</span> <small>BioMCP ${esc(s.tool)} · ${esc(s.reason)}</small></li>`).join('')}</ol>` : ''}
       ${plan.notes.length ? `<ul class="rt-notes">${plan.notes.map(n => `<li>${esc(n)}</li>`).join('')}</ul>` : ''}
       ${plan.steps.length ? `<p class="ws-muted"><small>For channel ${plan.channel + 1}, Z ${plan.at.z + 1}, time ${plan.at.t + 1} of ${esc(studio.stack.source?.name || 'this image')}.</small></p>` : ''}
       <p class="ws-muted"><small>Planned by ${esc(plan.planner === 'rules' ? 'the built-in rules' : plan.planner)}.</small></p>`;

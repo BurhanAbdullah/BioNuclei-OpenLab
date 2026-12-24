@@ -43,11 +43,11 @@ Date: 13 December 2026. Commit inspected: `d5f1ac4` (main), plus the fix in this
   - `read_provenance` and `load_result_summary` returned the content of any JSON object file the server could read. Cloud credential files are often JSON objects.
   - `predict_image` and `evaluate_image` wrote output into any directory.
   - `inspect_image` returned the full server path.
-  - `docs/BIOMCP_DEPLOYMENT.md` told readers to run it with `BIOIMAGINGMCP_MCP_HOST=0.0.0.0`.
+  - `docs/BIOMCP_DEPLOYMENT.md` told readers to run it with `BIOMCP_MCP_HOST=0.0.0.0`.
 - **Exploitability.** Anyone who can reach the port can send MCP tool calls. No public deployment of this server exists (`render.yaml` deploys only the two FastAPI services), so the risk applied to anyone who followed the deployment doc.
 - **Impact.** Disclosure of JSON secrets on the host, and files written anywhere the process could write.
 - **Fix.**
-  - Every path argument must resolve inside `BIOIMAGINGMCP_ALLOWED_ROOTS`, or the start folder when that is unset. Resolution happens before the check, so `..`, `~` and symbolic links cannot escape.
+  - Every path argument must resolve inside `BIOIMAGINGMCP_ALLOWED_ROOTS` (the old name `BIOMCP_ALLOWED_ROOTS` still works), or the start folder when that is unset. A server started at the disk root, as some clients do, allows nothing until the setting is given. Resolution happens before the check, so `..`, `~` and symbolic links cannot escape.
   - The two JSON readers open only `provenance.json` and `results.json`.
   - `inspect_image` returns the file name only.
   - The HTTP server defaults to `127.0.0.1`. It refuses to start on any other address without `BIOIMAGINGMCP_MCP_TOKEN`, a secret of at least 32 characters. When a token is set, every request must send it as a bearer token, compared in constant time.

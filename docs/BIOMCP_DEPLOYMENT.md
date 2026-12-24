@@ -1,5 +1,7 @@
 # BioImagingMCP Deployment
 
+Settings use the `BIOIMAGINGMCP_` prefix. The names used before December 2026 (`BIOMCP_ALLOWED_ROOTS`, `BIOMCP_MCP_HOST`, `BIOMCP_MCP_PORT`, `BIOMCP_MCP_TOKEN`) still work; when both are set, the new name wins.
+
 BioImagingMCP has two supported execution modes.
 
 ## Local agent mode

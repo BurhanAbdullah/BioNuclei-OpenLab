@@ -27,7 +27,7 @@ Every compute-heavy step, measured on CPU. A number appears here only after it w
 | Single molecules on a real recording | 300 frames of 640 x 424, 166,718 spots | 106.5 s | not measured | 1 Node process | Linux, 2 cores, 8 GB, `scripts/validate_molecules_real.py` | 17 Dec 2026 |
 | Real-data checks: tracking and spots | 20 frames of 700 x 1100, and 20 crops of 608 x 608 at 20 settings | 204 s in all | not measured | 1 Node process at a time | Linux, 2 cores, 8 GB, `scripts/validate_real_data.py` | 21 Dec 2026 |
 | Studio nucleus tracking, in the page | Synthetic time-lapse, 320 × 240, 24 frames, 14 to 18 nuclei | 3.8 s | not measured | 1 worker (Chrome) | Linux, 2-core test machine | 16 Dec 2026 |
-| BioImagingMCP workflow, segmentation step | BBBC039 sample, 696 × 520, trained model | 3.6 s | not measured | CPU, default threads | same | 16 Dec 2026 |
+| BioMCP workflow, segmentation step | BBBC039 sample, 696 × 520, trained model | 3.6 s | not measured | CPU, default threads | same | 16 Dec 2026 |
 
 ## Steps to reproduce the install measurement
 

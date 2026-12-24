@@ -1,4 +1,4 @@
-name: BioImagingMCP and web validation
+name: BioMCP and web validation
 
 on:
   push:
@@ -40,8 +40,8 @@ jobs:
           python - <<'PY'
           from bionuclei.mcp_server import build_server
           server = build_server()
-          assert server.name == "BioImagingMCP-BioNuclei"
-          print("BioImagingMCP server construction: PASS")
+          assert server.name == "BioMCP-BioNuclei"
+          print("BioMCP server construction: PASS")
           PY
       - name: Run MCP-focused tests
         run: pytest -q tests/test_mcp_server.py
@@ -65,7 +65,7 @@ jobs:
           required = {"/health", "/tools", "/inspect", "/predict", "/evaluate", "/metrics", "/provenance"}
           missing = required - routes
           assert not missing, missing
-          print("BioImagingMCP Web API routes: PASS")
+          print("BioMCP Web API routes: PASS")
           PY
       - name: Run full tests
         run: pytest -q
@@ -87,4 +87,4 @@ jobs:
           grep -q 'old developer console has been retired' docs/use.html
           grep -q 'href="bionuclei-lab.html"' docs/use.html
           test -s docs/bionuclei-lab.html
-          echo "Public BioImagingMCP console redirect: PASS"
+          echo "Public BioMCP console redirect: PASS"
