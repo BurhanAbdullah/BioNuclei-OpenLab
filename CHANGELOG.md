@@ -4,6 +4,11 @@ Notable changes to the website, Image Studio and the Lab. Science results are re
 
 ## Unreleased
 
+### Analysis server: backups only from encrypted storage (24 December 2026)
+
+- With `BIONUCLEI_ALLOW_UNENCRYPTED_STORAGE=1` (meant for local testing), `/admin/backup` still served an archive, in plaintext, although it promises an encrypted one. It now answers 503 unless storage is encrypted. This was the gap behind November's #186.
+- The two research scripts that load their own checkpoints now say `weights_only=True` explicitly, like the rest of the code.
+
 ### Analysis server: uploads counted as they arrive (24 December 2026)
 
 - An upload sent without `Content-Length` (chunked) passed the size check, and its file part was written to disk with no limit until the handler ran. Bodies are now counted as they arrive and stopped at the limit with 413, before the form is parsed.
