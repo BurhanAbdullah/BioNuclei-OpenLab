@@ -3,12 +3,12 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from biomcp.registry import get_server, installable_servers, load_registry
+from bioimagingmcp.registry import get_server, installable_servers, load_registry
 
 
 def test_registry_is_valid_and_has_bionuclei() -> None:
     registry = load_registry()
-    assert registry["product"] == "BioMCP"
+    assert registry["product"] == "BioImagingMCP"
     names = {entry["name"] for entry in registry["servers"]}
     assert "bionuclei" in names
 
@@ -27,6 +27,6 @@ def test_planned_server_cannot_be_used_as_an_installable_pack() -> None:
 
 
 def test_registry_is_machine_readable() -> None:
-    payload = json.loads(Path("biomcp/registry.json").read_text(encoding="utf-8"))
+    payload = json.loads(Path("src/bioimagingmcp/registry.json").read_text(encoding="utf-8"))
     assert isinstance(payload["servers"], list)
     assert all(isinstance(entry["name"], str) for entry in payload["servers"])

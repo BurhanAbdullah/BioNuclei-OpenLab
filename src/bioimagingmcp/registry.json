@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "product": "BioMCP",
+  "product": "BioImagingMCP",
   "servers": [
     {
       "name": "bionuclei",
@@ -10,7 +10,7 @@
       "transport": ["stdio", "streamable-http"],
       "status": "validated",
       "installable": true,
-      "scientific_boundary": "BioMCP routes requests; BioNuclei performs the scientific computation.",
+      "scientific_boundary": "BioImagingMCP routes requests; BioNuclei performs the scientific computation.",
       "tools": [
         "inspect_image",
         "predict_image",

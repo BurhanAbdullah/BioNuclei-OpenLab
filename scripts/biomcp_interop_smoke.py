@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Exercise the real BioMCP client against the installed BioNuclei MCP server."""
+"""Exercise the real BioImagingMCP client against the installed BioNuclei MCP server."""
 from __future__ import annotations
 
 import json
@@ -9,11 +9,11 @@ from pathlib import Path
 
 import numpy as np
 import tifffile
-from biomcp.mcp_client import call_tool, discover_tools
+from bioimagingmcp.mcp_client import call_tool, discover_tools
 
 
 def main() -> None:
-    # The server only reads inside the folder it starts in (BIOMCP_ALLOWED_ROOTS default,
+    # The server only reads inside the folder it starts in (BIOIMAGINGMCP_ALLOWED_ROOTS default,
     # docs/SECURITY_BASELINE.md SEC-001), so the test files live under the working directory.
     with tempfile.TemporaryDirectory(prefix="bionuclei-biomcp-", dir=Path.cwd()) as tmp:
         root = Path(tmp)
@@ -40,9 +40,9 @@ def main() -> None:
         if str(root) in json.dumps(measured):
             raise AssertionError("inspect_image must not reveal the full server path")
         if measured.get("shape") != [512, 512] or measured.get("dtype") != "uint16":
-            raise AssertionError(f"Image shape/dtype changed across BioMCP: {measured}")
+            raise AssertionError(f"Image shape/dtype changed across BioImagingMCP: {measured}")
         if float(measured.get("min", -1)) != 0.0 or float(measured.get("max", -1)) != 65535.0:
-            raise AssertionError(f"Full uint16 dynamic range did not survive BioMCP: {measured}")
+            raise AssertionError(f"Full uint16 dynamic range did not survive BioImagingMCP: {measured}")
 
         # The same call on a file outside the allowed folder must be refused.
         with tempfile.TemporaryDirectory(prefix="bionuclei-outside-") as outside:
@@ -82,7 +82,7 @@ def main() -> None:
 
         print(json.dumps({
             "status": "PASS",
-            "client": "BioMCP",
+            "client": "BioImagingMCP",
             "server": "BioNuclei",
             "transport": inspected["provenance"]["transport"],
             "discovered_tools": sorted(names),

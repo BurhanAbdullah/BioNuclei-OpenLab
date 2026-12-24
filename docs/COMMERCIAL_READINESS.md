@@ -11,7 +11,7 @@ Audit date: 6 December 2026. Audited commit: `a06fa44` on main, plus the open se
 | Hosted analysis | FastAPI community service on Render: guest sessions, upload, queued job, results, deletion | `webapp/community.py`, `tests/test_community*.py` |
 | Image Studio | In-browser import (TIFF, ImageJ, OME-TIFF), preprocessing, foci, morphology, chromatin, 3-D view and recording. Images stay in the browser unless the user opts in to server segmentation | `STATUS.md`, 69 Node tests, 43 reference tests, browser tests |
 | Encrypted storage module | AES-GCM store with per-file nonce and path-bound associated data for retained research copies and backups | `src/bionuclei/storage.py`, `docs/STORAGE_AND_BACKUP.md` |
-| BioMCP | MCP wrapper around stable functions | `biomcp/`, `docs/BIOMCP_DEPLOYMENT.md` |
+| BioImagingMCP | MCP wrapper around stable functions | `biomcp/`, `docs/BIOMCP_DEPLOYMENT.md` |
 | Tests | 299 passed and 1 skipped at the top of the merged stack, no GPU needed | `STATUS.md` |
 
 ## Validated on synthetic data only

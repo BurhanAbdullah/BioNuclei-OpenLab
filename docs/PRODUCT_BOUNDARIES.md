@@ -19,7 +19,7 @@ BioNuclei-DomainRobust contains five related but explicitly separate product/res
 
 **Scientific boundary:** BioNuclei is the measurement engine. Scientific numbers must come from executable code and retained evidence, not from an LLM or the ecosystem products below.
 
-## 2. BioMCP
+## 2. BioImagingMCP
 
 **Role:** an interoperability layer for exposing validated BioNuclei/scientific operations to agents through typed tools and structured resources.
 
@@ -67,4 +67,4 @@ BioNuclei-DomainRobust contains five related but explicitly separate product/res
 
 The public website and documentation should always use the five names as distinct headings/products. Shared branding is acceptable; merged claims are not.
 
-A statement such as “BioNuclei implements X” must refer to the BioNuclei code and retained evidence. A statement such as “BioMCP enables X” must refer to the MCP interface. Planned BioFM/BioWF/BioSkills capabilities must be labeled as planned until their implementation and validation gates are actually complete.
+A statement such as “BioNuclei implements X” must refer to the BioNuclei code and retained evidence. A statement such as “BioImagingMCP enables X” must refer to the MCP interface. Planned BioFM/BioWF/BioSkills capabilities must be labeled as planned until their implementation and validation gates are actually complete.

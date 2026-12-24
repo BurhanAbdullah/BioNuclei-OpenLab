@@ -50,7 +50,7 @@
 <a class="ws-skip" href="#studioMain">Skip to workspace</a>
 <header class="ws-bar st-appbar">
   <a class="ws-brand" href="index.html"><img src="assets/logo-mark.svg" alt="" width="24" height="24"><span>BioNuclei <b>Studio 2.0</b></span></a>
-  <nav class="st-verswitch" aria-label="Studio version"><a href="bionuclei-studio.html" title="Studio 1.x: the manual workstation">1.x</a><a href="bionuclei-studio2.html" aria-current="page" title="Studio 2.0: with an assistant and BioMCP (Experimental)">2.0 <small>BioMCP</small></a></nav>
+  <nav class="st-verswitch" aria-label="Studio version"><a href="bionuclei-studio.html" title="Studio 1.x: the manual workstation">1.x</a><a href="bionuclei-studio2.html" aria-current="page" title="Studio 2.0: with an assistant and BioImagingMCP (Experimental)">2.0 <small>BioImagingMCP</small></a></nav>
   <nav class="ws-nav" aria-label="Primary">
     <a href="bionuclei-lab.html">Lab</a>
     <a href="bionuclei-studio.html">Image Studio</a>
@@ -112,7 +112,7 @@
         <li data-step="batch"><a href="#batchCard" title="Measure many files with the same settings"><svg class="st-ic"><use href="#i-batch"/></svg><span>Batch</span></a></li>
         <li data-step="export"><a href="#exportCard" title="Images, tables, figures, provenance"><svg class="st-ic"><use href="#i-export"/></svg><span>Export</span></a></li>
         <li data-step="assistant"><a href="#assistantCard" title="Ask in words, approve the plan, read a summary"><svg class="st-ic"><use href="#i-assistant"/></svg><span>Assistant</span></a></li>
-        <li data-step="runtime"><a href="#runtimeCard" title="Local runtime, BioMCP tools and approved runs"><svg class="st-ic"><use href="#i-device"/></svg><span>Runtime</span></a></li>
+        <li data-step="runtime"><a href="#runtimeCard" title="Local runtime, BioImagingMCP tools and approved runs"><svg class="st-ic"><use href="#i-device"/></svg><span>Runtime</span></a></li>
       </ul>
     </nav>
     <p class="st-rail-note">Images stay in this browser. Only the trained model sends one plane to our server, and only after you agree.</p>
@@ -150,7 +150,7 @@
     <section class="ws-card" id="runtimeCard" aria-labelledby="rtTitle">
       <p class="ws-label">Studio 2.0 · Local runtime</p>
       <h2 id="rtTitle">Trained model on your computer</h2>
-      <p class="st-status-line"><span class="ws-badge is-plane st-exp">Experimental</span> <span class="ws-muted">Optional. A small program runs BioMCP and the trained model here, so nothing is uploaded.</span></p>
+      <p class="st-status-line"><span class="ws-badge is-plane st-exp">Experimental</span> <span class="ws-muted">Optional. A small program runs BioImagingMCP and the trained model here, so nothing is uploaded.</span></p>
       <div id="runtimeMount"><p class="ws-muted">Loading the runtime panel.</p></div>
     </section>
 
@@ -450,7 +450,7 @@
 <script src="assets/bionuclei-config.js"></script>
 <script src="assets/vendor/UTIF-3.1.0.js?v=77017a6c82"></script>
 <script type="module" src="assets/studio2/assistant-ui.js?v=fdc914b438"></script>
-<script type="module" src="assets/studio2/runtime-ui.js?v=76ecdda83c"></script>
+<script type="module" src="assets/studio2/runtime-ui.js?v=69d5627d9c"></script>
 <script type="module" src="assets/studio/app.js?v=c7dd7c5d50"></script>
 </body>
 </html>

@@ -1,4 +1,4 @@
-"""MCP client for the BioMCP server, which runs as a separate process.
+"""MCP client for the BioImagingMCP server, which runs as a separate process.
 
 One supervisor task owns the server process and its MCP session. Tool calls from
 other tasks use that session one at a time. Cancelling a call, or a call running
@@ -33,7 +33,7 @@ class _ServerLost(RuntimeError):
     pass
 
 
-class BioMCPClient:
+class BioImagingMCPClient:
     def __init__(self, allowed_roots: list[Path], cwd: Path, command: list[str] | None = None, errlog=None):
         self.allowed_roots = [Path(p).resolve() for p in allowed_roots]
         self.cwd = Path(cwd)
@@ -50,8 +50,11 @@ class BioMCPClient:
         self.last_error: str | None = None
 
     def _params(self) -> StdioServerParameters:
-        env = {k: v for k, v in os.environ.items() if not k.startswith(("BIOMCP_MCP_TOKEN", "AWS_", "GITHUB_", "SUPABASE"))}
-        env["BIOMCP_ALLOWED_ROOTS"] = os.pathsep.join(str(p) for p in self.allowed_roots)
+        dropped = ("BIOMCP_MCP_TOKEN", "BIOIMAGINGMCP_MCP_TOKEN", "BIOMCP_ALLOWED_ROOTS", "BIOIMAGINGMCP_ALLOWED_ROOTS",
+                   "AWS_", "GITHUB_", "SUPABASE")
+        env = {k: v for k, v in os.environ.items() if not k.startswith(dropped)}
+        # Only the runtime's own folders, whatever the user's shell sets.
+        env["BIOIMAGINGMCP_ALLOWED_ROOTS"] = os.pathsep.join(str(p) for p in self.allowed_roots)
         src = Path(__file__).resolve().parents[2]
         env["PYTHONPATH"] = os.pathsep.join(filter(None, [str(src), env.get("PYTHONPATH", "")]))
         return StdioServerParameters(command=self.command[0], args=self.command[1:], env=env, cwd=str(self.cwd))
@@ -73,7 +76,7 @@ class BioMCPClient:
                         task_status.started()
                     await self._restart.wait()
             except Exception as exc:  # the server failed to start or crashed
-                logging.getLogger("bionuclei.runtime").warning("BioMCP server failed", exc_info=True)
+                logging.getLogger("bionuclei.runtime").warning("BioImagingMCP server failed", exc_info=True)
                 self.last_error = f"it failed to start or stopped ({type(exc).__name__}); see the runtime's log"
                 if not started:
                     started = True
@@ -114,16 +117,16 @@ class BioMCPClient:
                 return await self._call_once(name, arguments, timeout=timeout, cancel=cancel)
             except _ServerLost:
                 if attempt == retries:
-                    raise ToolCallError("the BioMCP server stopped during the step. Try again.") from None
+                    raise ToolCallError("the BioImagingMCP server stopped during the step. Try again.") from None
         raise AssertionError("unreachable")
 
     async def _call_once(self, name, arguments, *, timeout, cancel):
         if not await self.wait_ready(30):
-            raise ToolCallError(f"BioMCP server is not running ({self.last_error or 'starting'})")
+            raise ToolCallError(f"BioImagingMCP server is not running ({self.last_error or 'starting'})")
         async with self._lock:
             session = self.session
             if session is None:
-                raise ToolCallError("BioMCP server is not running")
+                raise ToolCallError("BioImagingMCP server is not running")
             outcome: dict = {}
 
             async def run(scope: anyio.CancelScope) -> None:
@@ -149,8 +152,8 @@ class BioMCPClient:
             if outcome.get("cancelled") or deadline.cancelled_caught:
                 self.restart()  # stop the computation inside the server process
                 if outcome.get("cancelled"):
-                    raise CallCancelled("cancelled; the BioMCP server was restarted so the step stopped")
-                raise ToolCallError(f"timed out after {timeout:.0f} s; the BioMCP server was restarted")
+                    raise CallCancelled("cancelled; the BioImagingMCP server was restarted so the step stopped")
+                raise ToolCallError(f"timed out after {timeout:.0f} s; the BioImagingMCP server was restarted")
             if "lost" in outcome:
                 raise _ServerLost(str(outcome["lost"]))
             res = outcome.get("result")

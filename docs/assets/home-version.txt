@@ -1,1 +1,1 @@
-Homepage redesign uses supplied BioMCP logo assets and dedicated page navigation.
+Homepage redesign uses supplied BioImagingMCP logo assets and dedicated page navigation.

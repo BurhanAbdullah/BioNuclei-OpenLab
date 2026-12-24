@@ -1,6 +1,6 @@
 # Deploy BioNuclei for public use
 
-This deploys the **BioNuclei Web API** used by the public website. It does not deploy BioMCP, BioFM, BioWF or BioSkills.
+This deploys the **BioNuclei Web API** used by the public website. It does not deploy BioImagingMCP, BioFM, BioWF or BioSkills.
 
 ## One-click Render deployment
 

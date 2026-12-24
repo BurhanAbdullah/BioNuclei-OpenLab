@@ -18,4 +18,4 @@ def test_mcp_server_builds_when_sdk_is_installed() -> None:
 
     server = build_server()
     assert server is not None
-    assert server.name == "BioMCP-BioNuclei"
+    assert server.name == "BioImagingMCP-BioNuclei"

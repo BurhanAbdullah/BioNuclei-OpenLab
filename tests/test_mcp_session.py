@@ -59,7 +59,7 @@ def image(tmp_path):
 def test_server_reports_a_version_and_six_tools(tmp_path):
     s = Session(str(tmp_path))
     try:
-        assert s.info["serverInfo"]["name"] == "BioMCP-BioNuclei" and s.info["serverInfo"]["version"]
+        assert s.info["serverInfo"]["name"] == "BioImagingMCP-BioNuclei" and s.info["serverInfo"]["version"]
         tools = {t["name"]: t for t in s.call("tools/list", {})["tools"]}
         assert set(tools) == {"inspect_image", "predict_image", "evaluate_image", "compute_instance_metrics", "read_provenance", "load_result_summary"}
         assert tools["predict_image"]["inputSchema"]["required"] == ["input_path", "output_dir"], "the checkpoint defaults to the released model"
@@ -72,7 +72,7 @@ def test_the_client_is_told_why_a_path_was_refused(image):
     s = Session(None)
     try:
         r = s.tool("inspect_image", input_path=str(image))
-        assert r["isError"] and "outside the allowed folders" in r["content"][0]["text"] and "BIOMCP_ALLOWED_ROOTS" in r["content"][0]["text"]
+        assert r["isError"] and "outside the allowed folders" in r["content"][0]["text"] and "BIOIMAGINGMCP_ALLOWED_ROOTS" in r["content"][0]["text"]
     finally:
         s.close()
 

@@ -9,7 +9,7 @@ Not legal advice. Every option below needs review by a lawyer before it is acted
 | Studio code that runs in the browser | No, not technically | Every browser downloads it. Minifying it makes it smaller, not secret |
 | Published code and checkpoints | Already licensed MIT | Every version published under MIT stays MIT for whoever has a copy. A later licence change cannot take that back |
 | Code and models that run only on the server | Yes | Users see results, not the code or weights |
-| The names "BioNuclei" and "BioMCP" and the logo | Yes, through trademark | Separate from the code licence. Registration is a cost and a legal step |
+| The names "BioNuclei" and "BioImagingMCP" and the logo | Yes, through trademark | Separate from the code licence. Registration is a cost and a legal step |
 | Retained evidence and scientific priority | Yes, through publication and timestamps | A preprint and a Zenodo DOI date the work |
 | Results that come from the official server | Yes, through signatures | Signed bundles (`docs/SIGNED_RESULTS.md`) let anyone tell official results from altered ones |
 

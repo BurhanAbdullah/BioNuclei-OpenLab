@@ -32,7 +32,7 @@ RUNTIME_CARD = '''
     <section class="ws-card" id="runtimeCard" aria-labelledby="rtTitle">
       <p class="ws-label">Studio 2.0 · Local runtime</p>
       <h2 id="rtTitle">Trained model on your computer</h2>
-      <p class="st-status-line"><span class="ws-badge is-plane st-exp">Experimental</span> <span class="ws-muted">Optional. A small program runs BioMCP and the trained model here, so nothing is uploaded.</span></p>
+      <p class="st-status-line"><span class="ws-badge is-plane st-exp">Experimental</span> <span class="ws-muted">Optional. A small program runs BioImagingMCP and the trained model here, so nothing is uploaded.</span></p>
       <div id="runtimeMount"><p class="ws-muted">Loading the runtime panel.</p></div>
     </section>
 '''
@@ -62,7 +62,7 @@ def build(text: str) -> str:
     end = text.index("</li>", start) + len("</li>")
     text = text[:start] + ('<li data-step="assistant"><a href="#assistantCard" title="Ask in words, approve the plan, read a summary">'
                            '<svg class="st-ic"><use href="#i-assistant"/></svg><span>Assistant</span></a></li>\n        '
-                           '<li data-step="runtime"><a href="#runtimeCard" title="Local runtime, BioMCP tools and approved runs">'
+                           '<li data-step="runtime"><a href="#runtimeCard" title="Local runtime, BioImagingMCP tools and approved runs">'
                            '<svg class="st-ic"><use href="#i-device"/></svg><span>Runtime</span></a></li>') + text[end:]
     swap('    <div id="studioWork" hidden>', ASSISTANT_CARD.lstrip("\n") + RUNTIME_CARD.lstrip("\n") + '\n    <div id="studioWork" hidden>')
     swap('<script type="module" src="assets/studio/app.js',

@@ -19,7 +19,7 @@ Starting point for the Image Studio work (preprocessing, foci and puncta, morpho
 
 **Accounts and storage.** Guest tokens and optional Supabase accounts (`webapp/auth.py`). Uploads are deleted after processing and results expire after one hour. Local mode (`scripts/run_local.py`) keeps encrypted results on the user's own machine.
 
-**Model evidence.** Released checkpoint `checkpoint-bbbc039-v1`. BBBC039 held-out test: Dice 0.970, AJI 0.873 (`decoder_comparison.yml`). Research workflows E3 to E7 and BioMCP live in `.github/workflows` (35 workflows).
+**Model evidence.** Released checkpoint `checkpoint-bbbc039-v1`. BBBC039 held-out test: Dice 0.970, AJI 0.873 (`decoder_comparison.yml`). Research workflows E3 to E7 and BioImagingMCP live in `.github/workflows` (35 workflows).
 
 ## Gap analysis against the brief
 

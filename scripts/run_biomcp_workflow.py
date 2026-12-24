@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run the whole Studio 2.0 workflow against the real runtime, BioMCP server and trained model.
+"""Run the whole Studio 2.0 workflow against the real runtime, BioImagingMCP server and trained model.
 
     bionuclei-runtime fetch-model
     python scripts/run_biomcp_workflow.py
@@ -100,7 +100,7 @@ def main() -> int:
                 except OSError:
                     pass
                 time.sleep(0.3)
-            step("Runtime starts and BioMCP server connects", state["biomcp"]["connected"], runtime=state["version"], server=state["biomcp"].get("name"))
+            step("Runtime starts and BioImagingMCP server connects", state["biomcp"]["connected"], runtime=state["version"], server=state["biomcp"].get("name"))
             step("Tools are closed before pairing", rt.call("GET", "/v1/tools")[0] == 401)
             step("Another website is refused", rt.call("GET", "/v1/status", origin="https://example.org")[0] == 403)
             status, got = rt.call("POST", "/v1/pair", {"code": code})
@@ -159,7 +159,7 @@ def main() -> int:
 
     ok = all(s["passed"] for s in steps)
     args.output.write_text(json.dumps({
-        "what": "Studio 2.0 workflow through bionuclei-runtime and the BioMCP-BioNuclei server, on one real image",
+        "what": "Studio 2.0 workflow through bionuclei-runtime and the BioImagingMCP-BioNuclei server, on one real image",
         "status": "Experimental", "limits": "One public BBBC039 image. It shows that the steps connect, not how accurate the model is.",
         "date": datetime.now(timezone.utc).strftime("%Y-%m-%d"), "platform": f"{platform.system()} {platform.machine()}, Python {platform.python_version()}, CPU only",
         "image": str(SAMPLE.relative_to(ROOT)), "passed": ok, "steps": steps}, indent=2) + "\n", encoding="utf-8")

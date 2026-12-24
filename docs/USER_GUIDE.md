@@ -2,7 +2,7 @@
 
 BioNuclei is the executable scientific product in this repository: it loads a compatible checkpoint, segments fluorescence images, measures detected instances, and records structured provenance.
 
-BioMCP is a separate optional interoperability layer. BioFM, BioWF and BioSkills are separate research/product directions and are not required to use BioNuclei.
+BioImagingMCP is a separate optional interoperability layer. BioFM, BioWF and BioSkills are separate research/product directions and are not required to use BioNuclei.
 
 ## 1. Use BioNuclei in the browser
 
@@ -108,9 +108,9 @@ This is a server-side deployment error. Configure the service with a validated c
 ### Prediction and ground truth shapes differ
 The image and ground-truth mask must describe the same field of view and have identical spatial dimensions.
 
-## 9. Optional BioMCP use
+## 9. Optional BioImagingMCP use
 
-BioMCP is separate from BioNuclei itself. Install it only when an agent/client needs the typed interoperability layer:
+BioImagingMCP is separate from BioNuclei itself. Install it only when an agent/client needs the typed interoperability layer:
 
 ```bash
 python -m pip install -e '.[mcp]'

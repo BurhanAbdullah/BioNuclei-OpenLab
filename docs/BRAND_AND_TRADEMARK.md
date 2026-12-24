@@ -6,7 +6,7 @@ Draft. Trademark registration has not been done and is a maintainer decision (D7
 
 - **BioNuclei** is the segmentation and measurement software and its evidence. Write it as one word with capital B and N.
 - **BioNuclei Image Studio** is the in-browser workspace. **BioNuclei Lab** is the page that sends images to the server.
-- **BioMCP**, **BioFM**, **BioWF** and **BioSkills** are separate tracks (`docs/PRODUCT_BOUNDARIES.md`). Never present them as features of BioNuclei.
+- **BioImagingMCP**, **BioFM**, **BioWF** and **BioSkills** are separate tracks (`docs/PRODUCT_BOUNDARIES.md`). Never present them as features of BioNuclei.
 
 ## What others may do
 

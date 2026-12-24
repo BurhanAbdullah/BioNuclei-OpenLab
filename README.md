@@ -10,7 +10,7 @@
 |---|---|---|---|
 | **Studio 1.x** | Open TIFF stacks, outline or paint nuclei, measure, export | Your browser | Tested. Foci, chromatin, organelles and tracking are Experimental |
 | **Studio 2.0** | The same, plus an assistant: ask in words, approve the plan, read a summary | Your browser | Tested. It uses the same analysis tools, with the same statuses |
-| **Local runtime** | Runs the trained model and six BioMCP tools for Studio 2.0 | Your computer | Experimental |
+| **Local runtime** | Runs the trained model and six BioImagingMCP tools for Studio 2.0 | Your computer | Experimental |
 | **Lab** | Trained model, measurements and a report for one image | Our server, after you agree | Tested |
 | **Command line** | `bionuclei predict` and `evaluate` | Your computer | Tested |
 
@@ -319,9 +319,9 @@ The final evaluation protocol must prevent target/test leakage and test-set tuni
 
 Unexpected results, failed experiments and implementation problems are documented and investigated rather than hidden.
 
-## BioMCP relationship
+## BioImagingMCP relationship
 
-[BioMCP](https://github.com/BurhanAbdullah/BioMCP) connects scientific programs to assistants and scripts through the Model Context Protocol. BioNuclei ships its own MCP server, `bionuclei-mcp`, with six tools: `inspect_image`, `predict_image`, `evaluate_image`, `compute_instance_metrics`, `load_result_summary` and `read_provenance`.
+[BioImagingMCP](https://github.com/BurhanAbdullah/BioImagingMCP) connects scientific programs to assistants and scripts through the Model Context Protocol. BioNuclei ships its own MCP server, `bionuclei-mcp`, with six tools: `inspect_image`, `predict_image`, `evaluate_image`, `compute_instance_metrics`, `load_result_summary` and `read_provenance`.
 
 ```text
 Studio 2.0  ->  bionuclei-runtime  ->  bionuclei-mcp  ->  BioNuclei engine
@@ -335,7 +335,7 @@ Status of each part:
 | Component | Intended role | Status |
 |---|---|---|
 | **BioNuclei** | Robust bioimaging research and validation | Active research |
-| **BioMCP** | Agent-to-tool interoperability | Experimental, in its own repository |
+| **BioImagingMCP** | Agent-to-tool interoperability | Experimental, in its own repository |
 | **BioFM** | Domain-aware bioimaging foundation models | Future research direction |
 | **BioWF** | Reproducible workflow composition/execution | Future research direction |
 | **BioSkills** | Reusable validated scientific procedures | Future research direction |
@@ -356,7 +356,7 @@ Status of each part:
 - [`docs/RELEASE_CHECKLIST.md`](docs/RELEASE_CHECKLIST.md)
 - [`docs/NOVELTY_AUDIT_2026-08-15.md`](docs/NOVELTY_AUDIT_2026-08-15.md)
 
-### BioMCP direction
+### BioImagingMCP direction
 
 - [`docs/BIOMCP_MANIFESTO.md`](docs/BIOMCP_MANIFESTO.md)
 - [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)

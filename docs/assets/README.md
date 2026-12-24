@@ -1,3 +1,3 @@
-# BioMCP visual assets
+# BioImagingMCP visual assets
 
-The homepage uses the BioMCP mark and wordmark supplied with the website design package.
+The homepage uses the BioImagingMCP mark and wordmark supplied with the website design package.

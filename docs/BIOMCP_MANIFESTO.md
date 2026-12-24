@@ -1,8 +1,8 @@
-# BioMCP Research Manifesto
+# BioImagingMCP Research Manifesto
 
 ## One sentence
 
-**BioMCP is an open, auditable interoperability layer that lets AI agents use bioimaging science without turning the language model into the scientific measurement engine.**
+**BioImagingMCP is an open, auditable interoperability layer that lets AI agents use bioimaging science without turning the language model into the scientific measurement engine.**
 
 > **AI orchestrates. Scientific software measures.**
 
@@ -14,14 +14,14 @@ An agent should not need to replace those tools to make them easier to use. It s
 
 ## The proposition
 
-BioMCP proposes a common scientific interface between an AI agent and the bioimaging software ecosystem.
+BioImagingMCP proposes a common scientific interface between an AI agent and the bioimaging software ecosystem.
 
 ```text
 Human scientific question
           ↓
      AI agent / LLM
           ↓
-        BioMCP
+        BioImagingMCP
           ↓
   Existing scientific tools
           ↓
@@ -36,7 +36,7 @@ Human scientific question
 
 **BioFM** — model and representation research for biological imagery.
 
-**BioMCP** — typed tool interoperability for agents.
+**BioImagingMCP** — typed tool interoperability for agents.
 
 **BioWF** — reproducible workflow composition.
 
@@ -66,7 +66,7 @@ Tool errors, invalid inputs, missing provenance, failed validation and scientifi
 
 ### 6. Existing science is an asset
 
-BioMCP should connect mature open scientific software where possible rather than rebuild every capability inside one platform.
+BioImagingMCP should connect mature open scientific software where possible rather than rebuild every capability inside one platform.
 
 ### 7. Evidence precedes claims
 
@@ -74,9 +74,9 @@ A successful demo is not a scientific validation. The project requires reproduci
 
 ## BioNuclei's role
 
-BioNuclei-DomainRobust is the initial research substrate. Its domain-robust nuclear segmentation study provides real scientific operations that can be formalized as BioMCP tools: data acquisition/verification, image preparation, segmentation, quantitative evaluation, domain-shift diagnosis and provenance capture.
+BioNuclei-DomainRobust is the initial research substrate. Its domain-robust nuclear segmentation study provides real scientific operations that can be formalized as BioImagingMCP tools: data acquisition/verification, image preparation, segmentation, quantitative evaluation, domain-shift diagnosis and provenance capture.
 
-This gives BioMCP a concrete testbed rather than a purely conceptual interface.
+This gives BioImagingMCP a concrete testbed rather than a purely conceptual interface.
 
 ## What success would look like
 
@@ -96,7 +96,7 @@ The central research question is therefore not “Can an LLM talk about microsco
 
 ## Non-goals
 
-BioMCP is not intended to:
+BioImagingMCP is not intended to:
 
 - replace domain scientists;
 - make unsupported autonomous scientific claims;
@@ -107,4 +107,4 @@ BioMCP is not intended to:
 
 ## Independence
 
-BioMCP is an independent research initiative. It is not affiliated with Harvard University or any other institution. Comparable ideas may exist across scientific-agent research; BioMCP defines its own architecture, implementation and validation programme.
+BioImagingMCP is an independent research initiative. It is not affiliated with Harvard University or any other institution. Comparable ideas may exist across scientific-agent research; BioImagingMCP defines its own architecture, implementation and validation programme.

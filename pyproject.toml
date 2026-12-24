@@ -76,7 +76,7 @@ bionuclei = "bionuclei.cli:main"
 bionuclei-mcp = "bionuclei.mcp_server:main"
 bionuclei-mcp-http = "bionuclei.mcp_server:main_http"
 bionuclei-runtime = "bionuclei.runtime.cli:main"
-biomcp = "biomcp.cli:main"
+bioimagingmcp = "bioimagingmcp.cli:main"
 bionuclei-community = "webapp.community_app:main"
 
 [project.urls]
@@ -98,6 +98,7 @@ where = ["src"]
 
 [tool.setuptools.package-data]
 bionuclei = ["model_registry.json"]
+bioimagingmcp = ["registry.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

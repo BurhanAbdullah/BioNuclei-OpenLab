@@ -1,8 +1,8 @@
-# BioMCP — About the Project
+# BioImagingMCP — About the Project
 
 ## Vision
 
-**BioMCP is an independent research direction for agentic AI in bioimaging.** It explores how AI agents can reliably interact with existing bioimage-analysis software, models, datasets and workflows through explicit, typed interfaces while preserving scientific provenance.
+**BioImagingMCP is an independent research direction for agentic AI in bioimaging.** It explores how AI agents can reliably interact with existing bioimage-analysis software, models, datasets and workflows through explicit, typed interfaces while preserving scientific provenance.
 
 > **AI orchestrates. Scientific software measures.**
 
@@ -14,13 +14,13 @@ The goal is not to replace established scientific applications with a language m
 
 Domain-aware vision and multimodal foundation-model research for biological imagery. BioFM represents the model layer: perception, representation learning and multimodal scientific reasoning.
 
-### BioMCP
+### BioImagingMCP
 
-The interoperability layer. BioMCP is intended to expose deterministic scientific capabilities as structured tools that an agent can discover and invoke with explicit inputs, outputs, constraints and provenance.
+The interoperability layer. BioImagingMCP is intended to expose deterministic scientific capabilities as structured tools that an agent can discover and invoke with explicit inputs, outputs, constraints and provenance.
 
 ### BioWF
 
-The workflow layer. BioWF is intended to compose BioMCP operations into reproducible scientific workflows with explicit dependencies, parameters, intermediate artifacts and validation steps.
+The workflow layer. BioWF is intended to compose BioImagingMCP operations into reproducible scientific workflows with explicit dependencies, parameters, intermediate artifacts and validation steps.
 
 ### BioSkills
 
@@ -36,7 +36,7 @@ The scientific-procedure layer. BioSkills is intended to encode reusable analysi
           planning • selection • explanation
                      │
                      ▼
-                   BioMCP
+                   BioImagingMCP
        typed tools • schemas • provenance
                      │
         ┌────────────┼────────────┐
@@ -61,7 +61,7 @@ The LLM may propose a plan or select a tool, but a claim such as a Dice score, o
 
 The current repository, **BioNuclei-DomainRobust**, is the first concrete scientific environment for developing and testing these principles.
 
-Its domain-robust segmentation study asks whether a model trained on a controlled fluorescence domain can generalize to heterogeneous human fluorescence microscopy without leakage or arbitrary architectural changes. The study provides real datasets, reproducibility constraints, segmentation models, quantitative metrics, provenance and failure analysis that can later be exposed through BioMCP tools.
+Its domain-robust segmentation study asks whether a model trained on a controlled fluorescence domain can generalize to heterogeneous human fluorescence microscopy without leakage or arbitrary architectural changes. The study provides real datasets, reproducibility constraints, segmentation models, quantitative metrics, provenance and failure analysis that can later be exposed through BioImagingMCP tools.
 
 The relationship is therefore:
 
@@ -76,7 +76,7 @@ BioNuclei-DomainRobust
         └── reproducible experiments
                  │
                  ▼
-              BioMCP
+              BioImagingMCP
                  │
        agent-accessible interfaces
                  │
@@ -86,7 +86,7 @@ BioNuclei-DomainRobust
       broader bioimaging ecosystem
 ```
 
-The repository name is retained for continuity. **BioNuclei is the research/validation component; BioMCP is the longer-term ecosystem identity.**
+The repository name is retained for continuity. **BioNuclei is the research/validation component; BioImagingMCP is the longer-term ecosystem identity.**
 
 ## Research philosophy
 
@@ -96,13 +96,13 @@ The repository name is retained for continuity. **BioNuclei is the research/vali
 4. **Human review remains authoritative.** Agent output is an interface to evidence, not a replacement for scientific judgment.
 5. **Failure is evidence.** Failed runs and limitations remain visible.
 6. **No benchmark theater.** Held-out evaluation, independent validation and pre-specified protocols matter more than attractive demos.
-7. **Open interoperability.** BioMCP should connect existing scientific tools rather than force researchers into a closed stack.
+7. **Open interoperability.** BioImagingMCP should connect existing scientific tools rather than force researchers into a closed stack.
 
 ## What is implemented vs proposed
 
 **Implemented research substrate:** BioNuclei code, experiment configurations, reproducibility workflows, dataset acquisition/verification, segmentation and evaluation infrastructure, tests and provenance-oriented release gates.
 
-**Under development / proposed:** the general BioMCP tool contracts, BioWF workflow engine, BioSkills library, BioFM model layer, agent reliability benchmarks and a broader ecosystem of tool servers.
+**Under development / proposed:** the general BioImagingMCP tool contracts, BioWF workflow engine, BioSkills library, BioFM model layer, agent reliability benchmarks and a broader ecosystem of tool servers.
 
 The project will not describe proposed components as completed capabilities until executable implementations and corresponding validation evidence exist.
 
@@ -118,7 +118,7 @@ Software validation, dataset validation and scientific validation are separate g
 
 ## Independence
 
-BioMCP is an independent research initiative. It is not affiliated with Harvard University or any other institution. Similar high-level ideas in agentic scientific infrastructure may exist elsewhere; BioMCP defines its own architecture, interfaces, experiments and validation standards.
+BioImagingMCP is an independent research initiative. It is not affiliated with Harvard University or any other institution. Similar high-level ideas in agentic scientific infrastructure may exist elsewhere; BioImagingMCP defines its own architecture, interfaces, experiments and validation standards.
 
 ## Documentation
 

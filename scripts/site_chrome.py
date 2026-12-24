@@ -32,7 +32,7 @@ MENUS = [
         ("bionuclei-use.html", "How to use", "From image to report"),
     ]),
     ("Ecosystem", [
-        ("biomcp.html", "BioMCP", "Imaging Workbench and agent tools"),
+        ("biomcp.html", "BioImagingMCP", "Imaging Workbench and agent tools"),
         ("biofm.html", "BioFM", "Foundation model plans"),
         ("biowf.html", "BioWF", "Reproducible workflows"),
         ("bioskills.html", "BioSkills", "Packaged analysis skills"),

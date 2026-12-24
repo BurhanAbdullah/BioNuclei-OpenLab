@@ -1,7 +1,7 @@
 """The local bridge: a small HTTP API on 127.0.0.1 that Studio 2.0 calls.
 
 Endpoints (all JSON, all under /v1):
-  GET  /status                   name, version, whether BioMCP is up, model present. No secrets.
+  GET  /status                   name, version, whether BioImagingMCP is up, model present. No secrets.
   POST /pair      {code}         exchange the pairing code shown in the terminal for a session token
   POST /unpair                   end this session
   GET  /tools                    the tools the browser may call, with argument schemas
@@ -36,7 +36,7 @@ from fastapi.responses import JSONResponse, Response
 from pydantic import BaseModel, ConfigDict, ValidationError
 
 from . import DEFAULT_PORT, RUNTIME_VERSION
-from .mcp_client import BioMCPClient, CallCancelled, ToolCallError
+from .mcp_client import BioImagingMCPClient, CallCancelled, ToolCallError
 from .security import PUBLIC_ORIGIN, Pairing, allowed_hosts, origin_allowed
 from .store import EncryptedStore
 from .assistant import ExplainRequest, PlanRequest, make_plan, summarise
@@ -120,7 +120,7 @@ def create_app(cfg: RuntimeConfig) -> FastAPI:
     store = EncryptedStore(cfg.workspace)
     pairing = Pairing(on_new_code=cfg.on_code)
     roots = [store.scratch] + ([cfg.checkpoint.parent] if cfg.checkpoint else [])
-    client = BioMCPClient(roots, cwd=store.scratch, command=cfg.mcp_command,
+    client = BioImagingMCPClient(roots, cwd=store.scratch, command=cfg.mcp_command,
                           errlog=_private_append(store.root / "biomcp-server.log"))
     jobs: dict[str, Job] = {}
     hosts = allowed_hosts(cfg.port)
@@ -276,7 +276,7 @@ def create_app(cfg: RuntimeConfig) -> FastAPI:
             job.state = "succeeded"
         except CallCancelled as exc:
             job.state, job.error = "cancelled", _scrub_paths(str(exc), call_dir)
-        except ToolCallError as exc:  # messages written for the user, by the runtime or the BioMCP tool
+        except ToolCallError as exc:  # messages written for the user, by the runtime or the BioImagingMCP tool
             job.state, job.error = "failed", _scrub_paths(str(exc), call_dir)[:500]
         except FileNotFoundError:
             log.warning("job %s: missing file", job.id, exc_info=True)

@@ -1,6 +1,6 @@
-"""BioMCP server exposing deterministic BioNuclei operations.
+"""BioImagingMCP server exposing deterministic BioNuclei operations.
 
-BioMCP is the interoperability layer; BioNuclei remains the scientific
+BioImagingMCP is the interoperability layer; BioNuclei remains the scientific
 measurement engine. The MCP server only validates inputs, invokes the existing
 scientific functions, and exposes read-only research resources.
 """
@@ -31,14 +31,14 @@ from .data import decode_instance_mask
 from .inference import evaluate, predict
 from .metrics import aji_score, boundary_f1, dice_coefficient, iou_score
 
-SERVER_NAME = "BioMCP-BioNuclei"
+SERVER_NAME = "BioImagingMCP-BioNuclei"
 
 # ---- security boundary -------------------------------------------------------------
-# Tools may only read and write inside the folders listed in BIOMCP_ALLOWED_ROOTS
+# Tools may only read and write inside the folders listed in BIOIMAGINGMCP_ALLOWED_ROOTS
 # (separated by os.pathsep). Without it, only the folder the server was started in is
 # allowed. Paths are resolved first, so "..", "~" and symbolic links cannot escape.
 # Over HTTP the server listens on 127.0.0.1 unless told otherwise, and any other address
-# needs a bearer token of at least 32 characters in BIOMCP_MCP_TOKEN.
+# needs a bearer token of at least 32 characters in BIOIMAGINGMCP_MCP_TOKEN.
 MIN_TOKEN_LENGTH = 32
 
 
@@ -46,10 +46,26 @@ class PathNotAllowed(PermissionError):
     """A tool was asked to touch a path outside the allowed folders."""
 
 
+def setting(name: str, default: str = "", env: Any = None) -> str:
+    """Read BIOIMAGINGMCP_<name>, or the name used before the rename, BIOMCP_<name>."""
+    env = os.environ if env is None else env
+    for key in (f"BIOIMAGINGMCP_{name}", f"BIOMCP_{name}"):
+        if env.get(key):
+            return env[key]
+    return default
+
+
 def allowed_roots() -> list[Path]:
-    raw = os.getenv("BIOMCP_ALLOWED_ROOTS", "")
+    raw = setting("ALLOWED_ROOTS")
     roots = [Path(item).expanduser().resolve() for item in raw.split(os.pathsep) if item.strip()]
-    return roots or [Path.cwd().resolve()]
+    if roots:
+        return roots
+    cwd = Path.cwd().resolve()
+    # Some MCP clients start servers in "/" (or a drive root). Allowing the folder the
+    # server started in would then allow the whole disk, so allow nothing instead.
+    if cwd == Path(cwd.anchor):
+        return []
+    return [cwd]
 
 
 def confined(value: str, *, must_exist: bool = True, kind: str = "file") -> Path:
@@ -58,8 +74,8 @@ def confined(value: str, *, must_exist: bool = True, kind: str = "file") -> Path
     roots = allowed_roots()
     if not any(path == root or path.is_relative_to(root) for root in roots):
         raise PathNotAllowed(
-            f"{kind} path is outside the allowed folders. Set BIOMCP_ALLOWED_ROOTS to the "
-            "folders this server may use."
+            f"{kind} path is outside the allowed folders. Set BIOIMAGINGMCP_ALLOWED_ROOTS to the "
+            "folders this server may use (for example: bioimagingmcp install --allow FOLDER)."
         )
     if must_exist and kind == "file" and not path.is_file():
         raise FileNotFoundError(f"{kind} not found inside the allowed folders")
@@ -95,23 +111,23 @@ def require_bearer(app: Any, token: str) -> Any:
 def http_settings(env: dict[str, str] | None = None) -> dict[str, Any]:
     """Validate the HTTP launch settings. Raises SystemExit with a clear message if unsafe."""
     env = dict(os.environ if env is None else env)
-    host = env.get("BIOMCP_MCP_HOST", "127.0.0.1")
-    token = env.get("BIOMCP_MCP_TOKEN", "")
+    host = setting("MCP_HOST", "127.0.0.1", env)
+    token = setting("MCP_TOKEN", "", env)
     if token and len(token) < MIN_TOKEN_LENGTH:
-        raise SystemExit(f"BIOMCP_MCP_TOKEN must be at least {MIN_TOKEN_LENGTH} characters.")
+        raise SystemExit(f"BIOIMAGINGMCP_MCP_TOKEN must be at least {MIN_TOKEN_LENGTH} characters.")
     if not _is_loopback(host) and not token:
         raise SystemExit(
-            f"Refusing to listen on {host} without authentication. Set BIOMCP_MCP_TOKEN to a random "
-            f"secret of at least {MIN_TOKEN_LENGTH} characters, or keep BIOMCP_MCP_HOST=127.0.0.1."
+            f"Refusing to listen on {host} without authentication. Set BIOIMAGINGMCP_MCP_TOKEN to a random "
+            f"secret of at least {MIN_TOKEN_LENGTH} characters, or keep BIOIMAGINGMCP_MCP_HOST=127.0.0.1."
         )
-    return {"host": host, "port": int(env.get("BIOMCP_MCP_PORT", "8001")),
-            "path": env.get("BIOMCP_STREAMABLE_HTTP_PATH", "/mcp"), "token": token or None}
+    return {"host": host, "port": int(setting("MCP_PORT", "8001", env)),
+            "path": setting("STREAMABLE_HTTP_PATH", "/mcp", env), "token": token or None}
 
 
 def _require_sdk() -> Any:
     if MCPServer is None:
         raise RuntimeError(
-            "BioMCP requires the optional MCP SDK. Install with: "
+            "BioImagingMCP requires the optional MCP SDK. Install with: "
             "python -m pip install -e '.[mcp]'"
         ) from _IMPORT_ERROR
     return MCPServer
