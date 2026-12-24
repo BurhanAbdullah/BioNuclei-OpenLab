@@ -175,6 +175,79 @@ class BodySizeLimitMiddleware(BaseHTTPMiddleware):
         return await call_next(request)
 
 
+class _BodyRefused(Exception):
+    def __init__(self, status: int, detail: str) -> None:
+        super().__init__(detail)
+        self.status, self.detail = status, detail
+
+
+class BodyStreamGuardMiddleware:
+    """Count the body as it arrives and stop it at the limit or the deadline.
+
+    BodySizeLimitMiddleware only sees the size a client declares. A body sent without Content-Length
+    (chunked) would otherwise be parsed, and its file part written to disk, without a limit; and a body
+    sent very slowly would hold an upload slot as long as the client liked. This guard answers 413 as soon
+    as more than max_bytes arrive, and 408 when the body is not complete within deadline_s. FastAPI turns
+    errors raised while it parses a form into a 400, so the guard replaces whatever the app answers.
+    """
+
+    def __init__(self, app, max_bytes: int, deadline_s: float) -> None:
+        self.app = app
+        self.max_bytes = max_bytes
+        self.deadline_s = deadline_s
+
+    async def __call__(self, scope, receive, send):
+        """Pass the request on with a receive that counts bytes and keeps the deadline."""
+        if scope.get("type") != "http" or scope.get("method") not in {"POST", "PUT", "PATCH"}:
+            return await self.app(scope, receive, send)
+        import asyncio
+
+        loop = asyncio.get_running_loop()
+        end = loop.time() + self.deadline_s
+        state = {"seen": 0, "refused": None, "started": False, "done": False}
+
+        async def guarded_receive():
+            if state["refused"] is not None:
+                raise state["refused"]
+            if state["done"]:
+                return await receive()
+            left = end - loop.time()
+            try:
+                if left <= 0:
+                    raise asyncio.TimeoutError
+                message = await asyncio.wait_for(receive(), left)
+            except asyncio.TimeoutError:
+                state["refused"] = _BodyRefused(408, f"The upload did not arrive within {int(self.deadline_s)} s. Check the connection and try again.")
+                raise state["refused"] from None
+            if message.get("type") == "http.request":
+                state["seen"] += len(message.get("body", b""))
+                if state["seen"] > self.max_bytes:
+                    state["refused"] = _BodyRefused(413, f"The upload is larger than this server accepts ({self.max_bytes // 2**20} MiB).")
+                    raise state["refused"]
+                if not message.get("more_body", False):
+                    state["done"] = True
+            return message
+
+        async def guarded_send(message):
+            if state["refused"] is not None:
+                return  # the app's own answer (often a 400 from form parsing) is replaced below
+            if message.get("type") == "http.response.start":
+                state["started"] = True
+            await send(message)
+
+        try:
+            await self.app(scope, guarded_receive, guarded_send)
+        except _BodyRefused:
+            pass
+        except Exception:
+            if state["refused"] is None:
+                raise
+        refused = state["refused"]
+        if refused is not None and not state["started"]:
+            response = JSONResponse({"detail": refused.detail}, status_code=refused.status, headers={"Connection": "close"})
+            await response(scope, receive, send)
+
+
 class UploadGateMiddleware:
     """Refuse uploads before their body is read when the server cannot take them.
 
@@ -223,3 +296,6 @@ def harden(app, max_body_bytes: int, upload_paths: tuple[str, ...] = (), server_
     app.add_middleware(SecurityHeadersMiddleware)
     app.add_middleware(BodySizeLimitMiddleware, max_bytes=max_body_bytes)
     app.add_middleware(RateLimitMiddleware)
+    # Outermost: counts the bytes that actually arrive, which also covers bodies without Content-Length.
+    app.add_middleware(BodyStreamGuardMiddleware, max_bytes=max_body_bytes,
+                       deadline_s=float(_env_int("BIONUCLEI_UPLOAD_DEADLINE_SECONDS", 120)))

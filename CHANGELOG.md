@@ -4,6 +4,12 @@ Notable changes to the website, Image Studio and the Lab. Science results are re
 
 ## Unreleased
 
+### Analysis server: uploads counted as they arrive (24 December 2026)
+
+- An upload sent without `Content-Length` (chunked) passed the size check, and its file part was written to disk with no limit until the handler ran. Bodies are now counted as they arrive and stopped at the limit with 413, before the form is parsed.
+- A body that does not arrive within 120 s gets 408, so a few very slow uploads cannot hold every upload slot.
+- Found while reviewing the open November pull requests #130 and #131, which aimed at the same two gaps in code that has since changed.
+
 ### Segmentation: warnings and better local defaults, from the live tests (23 December 2026)
 
 - Every method was run on the live Studio 2.0 in a real browser: 44 combinations on the sample image in 10.9 s, no errors. Yen and Minimum found 1 object there, and scikit-image gives the same thresholds (the image has a long bright tail). Studio now warns when a threshold leaves under 1% or over 60% of the image as foreground, and suggests methods other than the one in use.
