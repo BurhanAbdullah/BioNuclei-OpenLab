@@ -2,7 +2,11 @@
 
 Usage: python scripts/stress_channels.py SEED CASES [OUT.json]. Needs Node. Writes a JSON record.
 """
-import json, subprocess, sys, time, itertools, random
+import json
+import subprocess
+import sys
+import time
+import random
 from pathlib import Path
 import numpy as np
 from scipy import ndimage as ndi
