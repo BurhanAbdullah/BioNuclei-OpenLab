@@ -7,7 +7,7 @@ import { groupChannelFiles, mergeField, renameChannels, standardFour, dyeOfName,
 import { adjustPlane } from './transmitted.js?v=050c153774';
 import { mountTour } from './tour.js?v=682f8f082e';
 import { mountLayers } from './layers.js?v=ac3b2478cc';
-import { mountPalette } from './palette.js?v=8277e6888b';
+import { mountPalette } from './palette.js?v=7771d3f5e8';
 import { mountLayout } from './layout.js?v=8edaafd093';
 import { mountShell } from './shell.js?v=ed5c1ab650';
 import { mountBench } from './bench.js?v=a9fe62def5';

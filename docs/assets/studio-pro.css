@@ -168,7 +168,7 @@ body.st-fullscreen #viewerCard .st-canvas-wrap{height:auto}
   body.studio .ws-nav{display:none} /* the version switch beside it already names this page */
   .st-chip span{display:none}
   #chipModel[data-state="unchecked"]{display:none}
-  #barUpdates{display:none} /* still in the command palette (Ctrl+K) */
+  #barUpdates,#barLayout{display:none} /* still in the command palette (Ctrl+K) */
 }
 /* Small screens: one column, a compact horizontal tool strip. */
 @media (max-width:980px){
@@ -181,7 +181,7 @@ body.st-fullscreen #viewerCard .st-canvas-wrap{height:auto}
   body.studio .st-tools li.is-planned{display:none}
   body.studio .st-tools li.is-current>a::before{display:none}
   body.studio #viewerCard .st-canvas-wrap{max-height:62vh}
-  .st-chip,#keysOpen,#barHelp,#barUpdates{display:none}
+  .st-chip,#keysOpen,#barHelp,#barUpdates,#barLayout{display:none}
 }
 @media (max-width:640px){
   body.studio .ws-main{padding:8px}
