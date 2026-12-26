@@ -19,7 +19,7 @@ from skimage.io import imread
 from skimage.measure import regionprops
 
 from .data import decode_instance_mask
-from .decode import PRODUCT_DECODER, decode_instances
+from .decode import PRODUCT_DECODER, decode_instances, seeded_instances
 from .metrics import boundary_f1, dice_coefficient, iou_score
 from .models import BoundaryUNet
 from .spatial_calibration import SpatialCalibration, read_spatial_calibration
@@ -85,6 +85,8 @@ def _load_model(checkpoint: Path, device: str = "cpu") -> torch.nn.Module:
         base_channels=int(model_cfg.get("base_channels", 32)),
     )
     model.load_state_dict(state["model"], assign=True)
+    # Optional per-checkpoint decoding settings; the released model has none.
+    model.decoder_settings = state.get("decoder")
     del state
     if target.type != "cpu":
         model.to(target)
@@ -323,6 +325,22 @@ def _predict_classes(
     return assembled[:original_height, :original_width].copy()
 
 
+def _tta_instances(model, x, settings, tile_size=256, overlap=128) -> np.ndarray:
+    """Average softmax over 8 flips/rotations, weight the boundary class, decode."""
+    total = 0
+    for k in range(4):
+        for flip in (False, True):
+            y = torch.rot90(x, k, (-2, -1))
+            y = y.flip(-1) if flip else y
+            with torch.no_grad():
+                prob = _predict_logits(model, y, tile_size=tile_size, overlap=overlap).softmax(1)
+            prob = prob.flip(-1) if flip else prob
+            total = total + torch.rot90(prob, -k, (-2, -1))
+    prob = (total[0] / 8).cpu().numpy()
+    prob[2] *= float(settings["boundary_weight"])
+    return seeded_instances(prob.argmax(0), float(settings["seed_h"]))
+
+
 def _instances_from_classes(classes: np.ndarray, decoder: str = PRODUCT_DECODER) -> np.ndarray:
     return decode_instances(classes, decoder)
 
@@ -347,7 +365,8 @@ def predict(input_path: Path, checkpoint: Path, output: Path, device: str = "cpu
             # about 6x faster than the previous 128 px overlap (stride 32).
             tile_size, overlap = (160, 64) if device == "cpu" else (256, 128)
             with torch.no_grad():
-                instances = _instances_from_classes(
+                settings = getattr(model, "decoder_settings", None)
+                instances = _tta_instances(model, x, settings, tile_size, overlap) if settings else _instances_from_classes(
                     _predict_classes(model, x, tile_size=tile_size, overlap=overlap)
                 )
         finally:
