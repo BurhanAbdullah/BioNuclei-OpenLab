@@ -6,7 +6,7 @@ import { label, cleanMask } from './labels.js?v=069e3be880';
 import { splitTouching, dropSmall } from './morphology.js?v=ad3f06b0dc';
 import { getPlane, makeStack, SOFTWARE } from './stack.js?v=d332d25910';
 import { runTask } from './offload.js?v=c3cc537840';
-import { writeTiff, toCsv } from './export.js?v=6a55956349';
+import { writeTiff, toCsv } from './export.js?v=4455f3011c';
 
 const fmt = v => v == null || !Number.isFinite(v) ? 'n/a' : String(+v.toPrecision(3));
 const options = (sel, s) => { const old = sel.value; sel.replaceChildren(...s.channels.map((ch, i) => new Option(`${i + 1}. ${ch.name || `Channel ${i + 1}`}`, i))); if (old !== '' && +old < s.sizeC) sel.value = old; };

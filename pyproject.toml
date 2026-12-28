@@ -46,6 +46,8 @@ test = [
   "pytest>=7.4",
   "httpx2>=2.5",
   "pypdf>=5.0",
+  "ome-types>=0.5",
+  "xmlschema>=3.0",  # ome-types needs it (or lxml) to validate against the OME schema
 ]
 dev = [
   "pytest>=7.4",

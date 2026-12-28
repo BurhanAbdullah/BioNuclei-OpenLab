@@ -17,7 +17,7 @@ import { runTask } from './offload.js?v=c3cc537840';
 import { crop, cropZT, splitChannel, mergeChannels, reinterpretPages, project, backgroundPreview, BACKGROUND_METHODS, estimateSeconds } from './ops.js?v=f2ec1e681d';
 import { renderComposite, histogram, autoRange, windowFromBC, bcFromWindow } from './display.js?v=62d025bec9';
 import { renderFigure } from './figure.js?v=e120c97f7a';
-import { writeTiff, provenanceJson } from './export.js?v=6a55956349';
+import { writeTiff, writeOmeTiff, provenanceJson } from './export.js?v=4455f3011c';
 
 const $ = id => document.getElementById(id);
 const state = { original: null, current: null, versions: [], redo: [], compare: false, compareDisplay: null, display: [], z: 0, t: 0, zoom: null, cropping: false, sel: null, bgPreview: false, tlPreview: false, previewCache: null, listeners: [] };
@@ -725,6 +725,7 @@ function wire() {
   $('compareBtn').addEventListener('click', () => { setCompare(!state.compare); state.zoom = null; draw(); });
 
   $('expTiff').addEventListener('click', () => download(`${baseName()}${suffix()}.tif`, writeTiff(state.current), 'image/tiff'));
+  $('expOme').addEventListener('click', () => busy('Preparing OME-TIFF…', async () => { download(`${baseName()}${suffix()}.ome.tif`, writeOmeTiff(state.current, { name: `${baseName()}${suffix()}` }), 'image/tiff'); return true; }));
   $('expChannel').addEventListener('click', () => busy('Preparing channel export…', async () => {
     const vis = state.display.map((d, c) => d.visible ? c : -1).filter(c => c >= 0);
     if (!vis.length) throw new StudioError('Turn on at least one channel to export.');
@@ -757,39 +758,39 @@ wire();
 setStep('open');
 document.documentElement.dataset.studio = SOFTWARE;
 // Morphology mounts first so that its objects can feed the foci panel.
-import('./morph-ui.js?v=d750240af7').then(m => m.mount(studio, $('morphMount'))).catch(e => {
+import('./morph-ui.js?v=a821f0e004').then(m => m.mount(studio, $('morphMount'))).catch(e => {
   $('morphMount').innerHTML = '<p class="st-note">The morphology module could not be loaded. Reload the page to try again.</p>';
   console.error(e);
-}).finally(() => import('./foci-ui.js?v=30c216146d').then(m => m.mount(studio, $('fociMount'))).catch(e => {
+}).finally(() => import('./foci-ui.js?v=7b19f20a89').then(m => m.mount(studio, $('fociMount'))).catch(e => {
   $('fociMount').innerHTML = '<p class="st-note">The foci module could not be loaded. Reload the page to try again.</p>';
   console.error(e);
 }));
-import('./chromatin-ui.js?v=b2c2eea4ac').then(m => m.mount(studio, $('chromatinMount'))).catch(e => {
+import('./chromatin-ui.js?v=e260a038e8').then(m => m.mount(studio, $('chromatinMount'))).catch(e => {
   $('chromatinMount').innerHTML = '<p class="st-note">The chromatin module could not be loaded. Reload the page to try again.</p>';
   console.error(e);
 });
-import('./organelle-ui.js?v=71f36e3078').then(m => m.mount(studio, $('organelleMount'))).catch(e => {
+import('./organelle-ui.js?v=bd26381f10').then(m => m.mount(studio, $('organelleMount'))).catch(e => {
   $('organelleMount').innerHTML = '<p class="st-note">The organelle module could not be loaded. Reload the page to try again.</p>';
   console.error(e);
 });
-import('./molecule-ui.js?v=92fe151aef').then(m => m.mount(studio, $('moleculeMount'))).catch(e => {
+import('./molecule-ui.js?v=82a3c4b856').then(m => m.mount(studio, $('moleculeMount'))).catch(e => {
   $('moleculeMount').innerHTML = '<p class="st-note">The single-molecule module could not be loaded. Reload the page to try again.</p>';
   console.error(e);
 });
-import('./regions-ui.js?v=03af12cb8c').then(m => m.mount(studio, $('regionMount'), $('qualityMount'))).catch(e => {
+import('./regions-ui.js?v=adff39c72c').then(m => m.mount(studio, $('regionMount'), $('qualityMount'))).catch(e => {
   $('regionMount').innerHTML = '<p class="st-note">The region module could not be loaded. Reload the page to try again.</p>';
   console.error(e);
 });
-import('./batch-ui.js?v=c40d44e1e4').then(m => m.mount(studio, $('batchMount'))).catch(e => {
+import('./batch-ui.js?v=b3596e4399').then(m => m.mount(studio, $('batchMount'))).catch(e => {
   $('batchMount').innerHTML = '<p class="st-note">The batch module could not be loaded. Reload the page to try again.</p>';
   console.error(e);
 });
-import('./extra-ui.js?v=58f208505f').then(m => { m.mountAlign(studio); m.mountColoc(studio, $('colocMount')); m.mountTeach(studio, $('teachMount')); }).catch(console.error);
-import('./track-ui.js?v=9cac011d18').then(m => m.mount(studio, $('trackMount'))).catch(e => {
+import('./extra-ui.js?v=e580f76b12').then(m => { m.mountAlign(studio); m.mountColoc(studio, $('colocMount')); m.mountTeach(studio, $('teachMount')); }).catch(console.error);
+import('./track-ui.js?v=945e5db42e').then(m => m.mount(studio, $('trackMount'))).catch(e => {
   $('trackMount').innerHTML = '<p class="st-note">The tracking module could not be loaded. Reload the page to try again.</p>';
   console.error(e);
 });
-import('./pheno-ui.js?v=39d26c4c9f').then(m => m.mountPhenotype(studio, $('phenoMount'), $('spatialMount'))).catch(e => {
+import('./pheno-ui.js?v=c7fd35b7a7').then(m => m.mountPhenotype(studio, $('phenoMount'), $('spatialMount'))).catch(e => {
   for (const id of ['phenoMount', 'spatialMount']) $(id).innerHTML = '<p class="st-note">This module could not be loaded. Reload the page to try again.</p>';
   console.error(e);
 });

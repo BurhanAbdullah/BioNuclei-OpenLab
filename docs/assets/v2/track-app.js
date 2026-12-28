@@ -2,7 +2,7 @@
 import { readTiff } from '../studio/tiff.js?v=bbf7f2ae5c';
 import { getPlane, makeStack, SOFTWARE } from '../studio/stack.js?v=d332d25910';
 import { autoRange } from '../studio/display.js?v=62d025bec9';
-import { writeTiff, toCsv } from '../studio/export.js?v=6a55956349';
+import { writeTiff, toCsv } from '../studio/export.js?v=4455f3011c';
 import { runTask } from '../studio/offload.js?v=c3cc537840';
 import { frameObjects, trackNuclei, summariseTracks, ctcTable, trackedLabels, TRACK_LIMITS } from '../studio/nuclei-track.js?v=138d5031ea';
 import { syntheticMovie } from '../studio/synthetic-movie.js?v=2d4ec1b600';

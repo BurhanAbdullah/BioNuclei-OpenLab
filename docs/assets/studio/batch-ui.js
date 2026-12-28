@@ -4,7 +4,7 @@ import { analyseFile, compareGroups, groupOf } from './batch.js?v=020fff19a5';
 import { readImage, IMAGE_NAME } from './formats.js?v=20f6b35f5d';
 import { SOFTWARE, derive } from './stack.js?v=d332d25910';
 import { groupChannelFiles, commonChannels, mergeField } from './channels.js?v=089ddd369c';
-import { toCsv } from './export.js?v=6a55956349';
+import { toCsv } from './export.js?v=4455f3011c';
 import { buildDesign, parseSheet, summarise, compare as compareReplicates, superPlot, DEFAULT_PATTERN } from './replicates.js?v=80807dd2b7';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

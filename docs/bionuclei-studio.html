@@ -397,9 +397,10 @@
       <section class="ws-card" aria-labelledby="expTitle" id="exportCard">
         <p class="ws-label">Step 16 · Export</p>
         <h2 id="expTitle">Export</h2>
-        <p class="ws-muted">Exports are new files. The original file is never changed.</p>
+        <p class="ws-muted">Exports are new files. The original file is never changed. TIFF opens as a hyperstack in ImageJ and Fiji; OME-TIFF also carries channel names and the time step for Bio-Formats readers.</p>
         <div class="st-row">
           <button class="ws-btn small" type="button" id="expTiff">Current image as TIFF</button>
+          <button class="ws-btn ghost small" type="button" id="expOme" title="OME-TIFF keeps channel names, pixel size, Z step and time step for Fiji, QuPath, napari and OMERO">Current image as OME-TIFF</button>
           <button class="ws-btn ghost small" type="button" id="expChannel">Visible channels as TIFF</button>
           <button class="ws-btn ghost small" type="button" id="expSplit">Each channel as its own TIFF</button>
           <button class="ws-btn ghost small" type="button" id="expPng">Composite view as PNG</button>
@@ -456,6 +457,6 @@
 <script src="assets/studio/boot.js?v=f1e6a9a0a7"></script>
 <script src="assets/bionuclei-config.js"></script>
 <script src="assets/vendor/UTIF-3.1.0.js?v=77017a6c82"></script>
-<script type="module" src="assets/studio/app.js?v=ab113a02a6"></script>
+<script type="module" src="assets/studio/app.js?v=b4ae463274"></script>
 </body>
 </html>
