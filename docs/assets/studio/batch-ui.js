@@ -1,9 +1,9 @@
 // Batch panel: choose files, use the settings of Segmentation and Foci, get one table for all.
 
 import { analyseFile, compareGroups, groupOf } from './batch.js?v=020fff19a5';
-import { readImage, IMAGE_NAME } from './formats.js?v=74726b8185';
+import { readImage, IMAGE_NAME } from './formats.js?v=20f6b35f5d';
 import { SOFTWARE, derive } from './stack.js?v=d332d25910';
-import { groupChannelFiles, commonChannels, mergeField } from './channels.js?v=19c855dbd8';
+import { groupChannelFiles, commonChannels, mergeField } from './channels.js?v=089ddd369c';
 import { toCsv } from './export.js?v=4455f3011c';
 import { buildDesign, parseSheet, summarise, compare as compareReplicates, superPlot, DEFAULT_PATTERN } from './replicates.js?v=80807dd2b7';
 
@@ -14,7 +14,7 @@ const safe = r => Object.fromEntries(Object.entries(r).map(([k, v]) => [k, typeo
 export function mount(studio, root) {
   const st = { res: null, stop: null };
   root.innerHTML = `
-    <div class="st-row"><label>Files (TIFF) <input id="baFiles" type="file" multiple accept=".tif,.tiff,.ome.tif,.nd2,.czi,image/tiff"></label><label title="A folder of condition/replicate/image folders, such as control/rep1/field01.tif">Or a folder <input id="baFolder" type="file" webkitdirectory multiple></label><span class="ws-muted" id="baCount"></span></div>
+    <div class="st-row"><label>Files (TIFF) <input id="baFiles" type="file" multiple accept=".tif,.tiff,.ome.tif,.nd2,.czi,.lif,image/tiff"></label><label title="A folder of condition/replicate/image folders, such as control/rep1/field01.tif">Or a folder <input id="baFolder" type="file" webkitdirectory multiple></label><span class="ws-muted" id="baCount"></span></div>
     <div class="st-row"><label>Nuclear channel <input id="baNuc" type="number" min="1" max="20" value="1"></label><label>Z-stacks <select id="baZ"><option value="max">Maximum over Z</option><option value="middle">Middle plane</option></select></label></div>
     <h3>Pipeline</h3><p class="ws-muted">Runs from top to bottom on every file. Settings come from each tool's own panel.</p>
     <ol class="ba-steps">

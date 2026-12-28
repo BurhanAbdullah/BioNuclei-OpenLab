@@ -57,6 +57,7 @@ The Studio's organelle modules (`organelle-core.js`, `lysosome.js`, `mitochondri
 | BBBC039 (training and evaluation) | Not yet recorded here. Check the terms on the Broad Bioimage Benchmark Collection page before redistributing any image |
 | Other evaluation datasets in `docs/DATASETS.md` | Not yet recorded here |
 | BBBC038, fluorescence subset prepared by StarDist (E11, training and test; test split also scores the segmentation methods, `results/browser/segmentation_methods.json`) | CC0 1.0. Cite Caicedo et al. 2019, doi 10.1038/s41592-019-0612-7. Checked 16 Dec 2026 on https://bbbc.broadinstitute.org/BBBC038. Not redistributed here, only the trained weights are |
+| Four LAS X files from the tests/artifacts folder of nimne/readlif, commit 9bfd7e5e (LIF reader test only) | GPL-3.0 project. Read by `tests/test_lif_reader.py` and `tests/browser/test_studio_lif.py` when `BIONUCLEI_LIF_SAMPLES` points to them; not stored or redistributed here. SHA-256 recorded in the test. |
 | Animal_145_Slice_1_Right.nd2 from mapmanager/MapManagerCore-Data (ND2 reader test only) | GPL-3.0. Read by `tests/test_nd2_real_file.py` when `BIONUCLEI_ND2_SAMPLE` points to it; not stored or redistributed here. SHA-256 cc9ed4dd603022631ba26209b46ad743d50aaa902604f72a3dc732bb1bbb27fb. Checked 23 Dec 2026 |
 | BBBC050, 3-D mouse embryo nuclei (E8 onward, training) | CC BY 3.0 Unported, licensor Akira Funahashi, commercial use allowed. Cite Tokuoka et al. 2020, npj Syst Biol Appl 6:32. Checked 16 Dec 2026 on https://bbbc.broadinstitute.org/BBBC050 |
 | Cellpose 3, 'nuclei' model (E14 comparison only, never shipped or vendored) | Code and weights BSD-3-Clause (Stringer, Pachitariu et al., HHMI). The Cellpose training data includes non-commercial sets, which does not affect using it as a yardstick. Installed only in the E14 GitHub job. Checked 22 Dec 2026 |
@@ -86,5 +87,7 @@ Cellpose, StarDist, InstanSeg and Trackastra are planned as optional comparisons
 |---|---|---|
 | pylibCZIrw (Zeiss) 7.0.0 | LGPL-3.0 | Writes the synthetic CZI files in `tests/data/czi` (`scripts/make_czi_fixtures.py`). Only its output, random pixels, is kept. |
 | ome-types 0.7.0, with xmlschema and xsdata | MIT | Test-only (`test` extra; xmlschema is listed there too, because ome-types needs it to validate). `tests/test_ome_tiff_export.py` checks Studio's OME-TIFF metadata against the OME 2016-06 schema bundled with ome-types. The test is skipped when it is not installed. |
+
+| liffile 2026.12.12 | BSD-3-Clause | Optional reference reader that `tests/test_lif_reader.py` compares Studio's LIF reader with, when installed. Studio's reader was written from the file structure, not from liffile's or readlif's code. |
 | nd2 0.12.1 | BSD-3-Clause | Reference reader that `tests/test_browser_formats.py` compares Studio's ND2 reader with. Studio's reader follows its chunk and CLX-lite layout. |
 

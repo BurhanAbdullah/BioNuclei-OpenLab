@@ -8,6 +8,11 @@ Notable changes to the website, Image Studio and the Lab. Science results are re
 
 - Export: **Current image as OME-TIFF** keeps channel names, pixel size and unit, Z step and time step for Bio-Formats readers (Fiji, QuPath, napari, OMERO). Uncompressed, one resolution, up to 4 GiB. Checked with tifffile and the OME 2016-06 schema; not yet opened by hand in those programs.
 
+### Studio opens Leica LIF (28 December 2026)
+
+- LAS X and LAS AF files (version 2): XY, Z, time, XZ scans, line scans and wavelength sweeps; pixel size, Z step and time step. Choose any series in the file under Image details; a saved session remembers its series. Every pixel and calibration value matches liffile on 8 series in 4 real LAS X files. Mosaics and version 1 files are refused with the reason. Open, drag and drop, Batch and the Lab's "Analyse in Studio" take LIF.
+- The Open panel now lists every format and the 512 MiB limit; it still said 200 MiB.
+
 ### Classify nuclei by example (28 December 2026)
 
 - Phenotype panel: mark at least 3 nuclei of each class and Studio sorts every other nucleus with a random forest on their measurements (position left out). Reports trees' agreement, out-of-bag error and the measurements used most; the JSON record keeps the examples and the seed. Experimental.
@@ -155,7 +160,6 @@ Notable changes to the website, Image Studio and the Lab. Science results are re
 - **Colocalisation** (Tested): Pearson, Manders, Costes, Li, and a shuffled control. **Kymograph** along any line in a time-lapse.
 - **Batch** (Experimental): many files with one set of settings, and a comparison of two groups with files as samples.
 
-
 ### TIFF reading, found by 15,400 random tests (16 December 2026)
 
 Fixed in Image Studio and the Lab previews:
@@ -181,7 +185,6 @@ Added:
 - **Object** and **Project** tabs beside the image, a small map while zoomed in, and an image-only view (I).
 - **Presets** for Segmentation and Foci, and your own, kept in this browser. Starting points, not validated settings.
 - Ctrl and the mouse wheel zoom at the pointer, and zooming keeps the middle in place.
-
 
 ### Studio: assistant without installing, tracking, layers, layout (16 December 2026)
 

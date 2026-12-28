@@ -18,7 +18,7 @@ Written 24 December 2026. This compares BioNuclei Image Studio (Studio 1.x at `b
 | TIFF, ImageJ hyperstack, OME-TIFF read | Y, Tested | – | – | Y, Bio-Formats [F1] | – | – | Y [Z1] | – | Y, Bio-Formats [Q3] | – | P, TIFF stacks [P2] |
 | Nikon ND2 read | P: modern v3, lossless; JPEG 2000, lossy, tiled refused. Checked on one real file | – | – | Y, Bio-Formats [F1] | – | – | Y [Z1] | – | Y, Bio-Formats [Q3] | – | – |
 | Zeiss CZI read | P: uncompressed and zstd, tiles assembled, one scene; JPEG/JPEG XR refused | – | – | Y, Bio-Formats [F1] | – | Y, native [I1] | Y, native [Z1] | – | Y, Bio-Formats [Q3] | – | – |
-| Leica LIF, Olympus OIB/OIR, Imaris IMS | N (save as OME-TIFF in Fiji) | – | – | Y, Bio-Formats [F1] | – | – | Y, LIF and IMS [Z1] | – | Y, Bio-Formats [Q3] | – | – |
+| Leica LIF, Olympus OIB/OIR, Imaris IMS | P: LIF version 2, Tested on 4 real LAS X files; OIB/OIR and IMS no (save as OME-TIFF in Fiji) | – | – | Y, Bio-Formats [F1] | – | – | Y, LIF and IMS [Z1] | – | Y, Bio-Formats [Q3] | – | – |
 | OME-Zarr | N | P, Zarr arrays [N1] | – | – | – | – | – | – | Y, read and write since 0.6 [Q3] | – | – |
 | Very large data (beyond memory, pyramids) | N: 512 MiB per file, 400 Mpx in all, BigTIFF refused | P, large 2-D split into tiles [N4] | Y, "very large data sets" [S1] | Y, BigStitcher to terabytes [F4] | – | – | Y [Z1] | – | Y, whole-slide images [Q1] | – | – |
 | Channel files of one field merged by dye name | Y (no status stated; 8 browser tests, 58,456 random checks) | – | – | – | – | – | – | – | – | – | – |
