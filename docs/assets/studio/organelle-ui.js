@@ -11,7 +11,7 @@ import { analyseER, analyseGolgi, ER_DEFINITIONS, GOLGI_DEFINITIONS } from './er
 import { analyseCytoskeleton, CYTO_PRESETS, CYTO_DEFINITIONS } from './cytoskeleton.js?v=bcd90d1bf5';
 import { getPlane, SOFTWARE, plural } from './stack.js?v=d332d25910';
 import { readTiff } from './tiff.js?v=bbf7f2ae5c';
-import { toCsv } from './export.js?v=6a55956349';
+import { toCsv } from './export.js?v=4455f3011c';
 
 const html = String.raw;
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);

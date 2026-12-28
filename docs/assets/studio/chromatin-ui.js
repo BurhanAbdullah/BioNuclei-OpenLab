@@ -4,7 +4,7 @@
 import { DOMAIN_METHODS, CHROMATIN_DEFINITIONS, analyseChromatin } from './chromatin.js?v=b2970ac0be';
 import { describe, mean, welchT, mannWhitney, hedgesG } from './stats.js?v=da3c4c30c6';
 import { getPlane, SOFTWARE, plural } from './stack.js?v=d332d25910';
-import { toCsv } from './export.js?v=6a55956349';
+import { toCsv } from './export.js?v=4455f3011c';
 
 const html = String.raw;
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);

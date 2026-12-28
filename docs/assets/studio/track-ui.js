@@ -8,7 +8,7 @@ import { lineChart, lineageSvg, colourOf } from './charts.js?v=a0ae32c14e';
 import { getPlane, makeStack, SOFTWARE } from './stack.js?v=d332d25910';
 import { planesAsTime } from './ops.js?v=f2ec1e681d';
 import { joinTracks, splitTrack, setParent, clearParent, deleteTrack } from './track-edit.js?v=ea28868a23';
-import { writeTiff, toCsv } from './export.js?v=6a55956349';
+import { writeTiff, toCsv } from './export.js?v=4455f3011c';
 import { readTiff } from './tiff.js?v=bbf7f2ae5c';
 import { readyFrames, LIVE_LIMITS } from './live.js?v=01038e9630';
 

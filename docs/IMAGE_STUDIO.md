@@ -117,6 +117,8 @@ Background subtraction returns 32-bit float data so negative values are not clip
 
 ## Image exports
 
+**Current image as OME-TIFF** (Tested) saves the image with OME-XML metadata: plane order XYCZT, pixel type, pixel size and unit, Z step, time step in seconds, and channel names, each written only when Studio knows it. It notes the processing steps by name; the full record stays in the provenance JSON. The file is uncompressed, a single resolution and at most 4 GiB (no BigTIFF). Checked with tifffile and against the OME 2016-06 schema; Studio reads its own files back. Not yet checked in Fiji, QuPath or OMERO by hand.
+
 The current image as an ImageJ TIFF, the visible channels as one TIFF, each channel as its own TIFF, the composite view as PNG, and a figure PNG. The figure PNG scales every image pixel to a clean block at 1x, 2x or 4x with no smoothing and adds a white scale bar of 1, 2 or 5 x 10^k µm, picked from the pixel size. Files without a pixel size get no scale bar and the page says so. PNG files are renderings for figures, not data for measurement.
 
 ## Morphology

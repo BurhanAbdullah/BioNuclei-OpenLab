@@ -6,7 +6,7 @@ import { FOCI_METHODS, detect, measureSpot, assign, perNucleus, summarize } from
 import { label, otsu, cleanMask } from './labels.js?v=069e3be880';
 import { readTiff } from './tiff.js?v=bbf7f2ae5c';
 import { getPlane, SOFTWARE, StudioError } from './stack.js?v=d332d25910';
-import { toCsv } from './export.js?v=6a55956349';
+import { toCsv } from './export.js?v=4455f3011c';
 
 const SPOT_COLUMNS = ['id', 'source', 'x', 'y', 'z', 'x_um', 'y_um', 'z_um', 'peak_x', 'peak_y', 'peak_z', 'nucleus_id', 'assignment', 'radial_position', 'volume_voxels', 'volume_um3', 'scale_diameter_px', 'area_px', 'area_um2', 'equivalent_diameter_px', 'equivalent_diameter_um', 'mean_intensity', 'max_intensity', 'integrated_intensity', 'integrated_intensity_bg_corrected', 'local_background', 'signal_to_noise', 'eccentricity', 'response'];
 const NUCLEUS_COLUMNS = ['nucleus_id', 'centroid_x', 'centroid_y', 'nucleus_area_px', 'nucleus_area_um2', 'spot_count', 'spots_per_100_px2', 'spots_per_um2', 'mean_spot_intensity', 'total_spot_integrated_intensity_bg_corrected', 'mean_spot_radial_position'];

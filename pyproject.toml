@@ -46,6 +46,7 @@ test = [
   "pytest>=7.4",
   "httpx2>=2.5",
   "pypdf>=5.0",
+  "ome-types>=0.5",
 ]
 dev = [
   "pytest>=7.4",

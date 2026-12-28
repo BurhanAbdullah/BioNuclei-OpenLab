@@ -4,6 +4,10 @@ Notable changes to the website, Image Studio and the Lab. Science results are re
 
 ## Unreleased
 
+### Studio saves OME-TIFF (28 December 2026)
+
+- Export: **Current image as OME-TIFF** keeps channel names, pixel size and unit, Z step and time step for Bio-Formats readers (Fiji, QuPath, napari, OMERO). Uncompressed, one resolution, up to 4 GiB. Checked with tifffile and the OME 2016-06 schema; not yet opened by hand in those programs.
+
 ### Classify nuclei by example (28 December 2026)
 
 - Phenotype panel: mark at least 3 nuclei of each class and Studio sorts every other nucleus with a random forest on their measurements (position left out). Reports trees' agreement, out-of-bag error and the measurements used most; the JSON record keeps the examples and the seed. Experimental.
