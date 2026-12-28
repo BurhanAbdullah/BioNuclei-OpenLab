@@ -4,7 +4,7 @@
 
 import { derive, StudioError, sha256 } from './stack.js?v=80ede77285';
 import { record } from './history.js?v=a03a6fac09';
-import { mergeChannels } from './ops.js?v=278433bc63';
+import { mergeChannels } from './ops.js?v=ad64fd9ce3';
 
 // Colours as ImageJ shows them by default. Order is the usual emission order; transmitted light last.
 export const BANDS = {
@@ -65,7 +65,10 @@ export function detectDye(fileName) {
 }
 
 // Group file names into fields. Returns { fields: [{ key, members: [{ index, name, dye }] }], singles: [index],
-// problems: [text] }. Members are in wavelength order. A field with two files of one dye is not merged.
+// incomplete: [{ index, key, dye }], problems: [text] }. Members are in wavelength order. A field with two
+// files of one dye is not merged. When other fields have several channel files, a field with only one
+// (field03_FITC.tif alone) is incomplete, not an image of its own: measured alone, its one channel
+// would be taken for the nuclear stain.
 export function groupChannelFiles(names) {
   const byKey = new Map(), singles = [], problems = [];
   names.forEach((name, index) => {
@@ -74,15 +77,20 @@ export function groupChannelFiles(names) {
     if (!byKey.has(d.stem)) byKey.set(d.stem, []);
     byKey.get(d.stem).push({ index, name, dye: d.dye });
   });
-  const fields = [];
+  const fields = [], lone = [];
   for (const [key, members] of byKey) {
     const seen = new Map();
     const dup = members.find(m => { const had = seen.has(m.dye.name); seen.set(m.dye.name, true); return had; });
     if (dup) { problems.push(`${key}: two files are named ${dup.dye.name}; they were not combined.`); members.forEach(m => singles.push(m.index)); continue; }
-    if (members.length === 1) { singles.push(members[0].index); continue; }
+    if (members.length === 1) { lone.push({ index: members[0].index, key, dye: members[0].dye }); continue; }
     members.sort((a, b) => a.dye.order - b.dye.order || a.name.localeCompare(b.name));
     fields.push({ key, members });
   }
+  const incomplete = [];
+  if (fields.length) {
+    const common = commonChannels(fields).join(', ');
+    for (const l of lone) { incomplete.push(l); problems.push(`${l.key} has only ${l.dye.name}, but most fields have ${common}.`); }
+  } else lone.forEach(l => singles.push(l.index));
   singles.sort((a, b) => a - b);
   // Fields must hold the same channels, in the same order, or channel numbers would mean different dyes.
   if (fields.length > 1) {
@@ -93,7 +101,7 @@ export function groupChannelFiles(names) {
       for (const f of fields) if (sig(f) !== common) problems.push(`${f.key} has ${sig(f)}, but most fields have ${common}.`);
     }
   }
-  return { fields, singles, problems };
+  return { fields, singles, incomplete, problems };
 }
 
 // The channel set most fields share, so a batch can refuse fields that differ.

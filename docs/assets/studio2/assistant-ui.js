@@ -5,6 +5,7 @@
 
 import { EXAMPLES, STEPS, planRequest, agentPlan, agentCheck, summarise, imageFacts } from './assistant-rules.js';
 import { getPlane, SOFTWARE } from '../studio/stack.js';
+import { planesAsTime } from '../studio/ops.js';
 
 const MODES = {
   manual: ['Manual', 'you choose and run each step'],
@@ -43,6 +44,7 @@ export async function mountAssistant(mount) {
         <button class="ws-btn small" type="submit" id="asPlanBtn">Plan</button></div>
     </form>
     <div id="asPlan" hidden></div>
+    <div class="st-row" id="asOffer" hidden></div>
     <div class="st-row" id="asActions" hidden>
       <button class="ws-btn small st-primary" type="button" id="asRun">Approve and run</button>
       <button class="ws-btn ghost small" type="button" id="asDecline">Not now</button></div>
@@ -57,7 +59,32 @@ export async function mountAssistant(mount) {
   const current = () => ({ nuclei: studio.nucleiTool?.result, foci: studio.fociTool?.result, chromatin: studio.chromatinTool?.result, track: studio.trackTool?.result, molecules: studio.moleculeTool?.result });
   const context = () => { const s = studio.stack; return { channels: s.channels.map(c => c.name || ''), sizeT: s.sizeT, width: s.width, height: s.height, dtype: s.dtype, pixelSize: s.calibration?.x || null, synthetic: !!s.source?.synthetic, nuclei: studio.nucleiTool?.result ? { count: studio.nucleiTool.result.count } : null, results: Object.values(current()).some(Boolean) }; };
 
-  function drop() { st.plan = null; $('#asPlan').hidden = true; $('#asActions').hidden = true; }
+  function drop() { st.plan = null; $('#asPlan').hidden = true; $('#asActions').hidden = true; $('#asOffer').hidden = true; }
+
+  // A request that cannot run on this image (tracking a single image, say): say why at once, keep no
+  // plan, and offer the fix as a button. Pressing a button is the person's approval to try again.
+  function offer(text, plan) {
+    say(plan.notes[0] || 'There is nothing to run for that on this image.');
+    const s = studio.stack, wantsTime = /track|molecul|diffus|over time|movie|frames?/i.test(text) && s && s.sizeT < 2;
+    const buttons = [];
+    if (wantsTime && s.sizeZ > 1) buttons.push([`Use the ${s.sizeZ} Z planes as time points, then try again`, async () => {
+      if (await studio.apply('Using the Z planes as time points…', () => planesAsTime(studio.stack), { stay: true })) again(text);
+    }]);
+    if (wantsTime) {
+      const mol = /molecul|single|diffus|spt/i.test(text);
+      buttons.push([`Try it on the ${mol ? 'simulated single-molecule movie' : 'synthetic time-lapse'}`, async () => {
+        await tool(studio, mol ? 'moleculeTool' : 'trackTool');
+        document.getElementById(mol ? 'molDemo' : 'trkDemo').click();
+        again(text);
+      }]);
+    }
+    const box = $('#asOffer'); box.replaceChildren(...buttons.map(([label, fn]) => {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'ws-btn ghost small'; b.textContent = label;
+      b.addEventListener('click', () => { box.hidden = true; fn(); }); return b;
+    }));
+    box.hidden = !buttons.length;
+  }
+  function again(text) { $('#asText').value = text; setTimeout(() => $('#asForm').requestSubmit(), 0); }
   function sync() {
     $('#asSample').hidden = !!studio.stack;
     if (!studio.stack) say('Open an image first.'); else if ($('#asProgress').textContent === 'Open an image first.') say('');
@@ -106,8 +133,8 @@ export async function mountAssistant(mount) {
     st.plan = { ...plan, text, mode: mode(), at: here() }; $('#asSummary').hidden = true;
     const compute = plan.steps.some(s => s.compute), upload = plan.steps.some(s => s.args.model === 'bionuclei-unet');
     drawPlan(plan);
-    $('#asPlan').hidden = false; $('#asActions').hidden = true; say('');
-    if (!plan.steps.length) return;
+    $('#asPlan').hidden = false; $('#asActions').hidden = true; $('#asOffer').hidden = true; say('');
+    if (!plan.steps.length) { st.plan = null; offer(text, plan); return; }
     if (agentic) { run(); return; } // Start approved the request
     // Reading results that are already on the page needs no approval. Anything that computes or downloads does.
     if (!compute && !plan.steps.some(s => s.id === 'save')) { run(); return; }

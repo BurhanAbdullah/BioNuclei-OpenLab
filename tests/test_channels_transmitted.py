@@ -88,6 +88,27 @@ def test_two_files_of_one_dye_are_not_merged(node):
     assert g["fields"] == [] and g["singles"] == [0, 1, 2] and "two files are named DAPI" in g["problems"][0]
 
 
+@pytest.mark.parametrize("chans", [["DAPI", "FITC"], ["DAPI", "DIC"], ["DAPI", "FITC", "TRITC", "Cy5"]])
+@pytest.mark.parametrize("lost", [0, 1])
+def test_a_field_left_with_one_file_is_incomplete_not_an_image(node, chans, lost):
+    # Found by the random stress test: with two-channel sets, losing one file left a lone file that was
+    # treated as an image of its own, so its one channel (FITC, say) would be outlined as nuclei.
+    names = [f"rep1/field{f:02d}_{c}.tif" for f in (1, 2, 3) for c in chans]
+    keep = [n for n in names if n.startswith("rep1/field02_")][lost]
+    names = [n for n in names if not n.startswith("rep1/field02_") or n == keep]  # field02 keeps one file
+    g = node.ask(op="group", names=names)
+    assert [f["key"] for f in g["fields"]] == ["rep1/field01", "rep1/field03"]
+    assert g["singles"] == [] and [i["key"] for i in g["incomplete"]] == ["rep1/field02"]
+    assert g["incomplete"][0]["index"] == names.index(keep)
+    assert g["problems"] == [f"rep1/field02 has only {chans[lost]}, but most fields have {', '.join(chans)}."]
+
+
+def test_lone_dye_files_with_no_fields_stay_ordinary_images(node):
+    # A folder where each file already holds all its channels, named by its main stain.
+    g = node.ask(op="group", names=["a_DAPI.tif", "b_DAPI.tif", "c_DAPI.tif"])
+    assert g["fields"] == [] and g["incomplete"] == [] and g["singles"] == [0, 1, 2] and g["problems"] == []
+
+
 def test_a_field_missing_a_channel_is_reported(node):
     names = [f"f{f}_{d}.tif" for f in (1, 2, 3) for d in ("DAPI", "FITC", "Cy5")][:-1]
     g = node.ask(op="group", names=names)

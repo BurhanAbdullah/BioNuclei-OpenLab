@@ -4,6 +4,22 @@ Notable changes to the website, Image Studio and the Lab. Science results are re
 
 ## Unreleased
 
+### Studio: tools in four groups, and a Layout button (24 December 2026)
+
+- The tool bar is grouped as the lab asked: **Processing** (Open, Inspect, Preprocess), **Analysis** (Regions, Segmentation, Foci, Chromatin, Organelles, Phenotype, Spatial, Batch, Assistant, Runtime), **Tracking** (Tracking, Molecules) and **Visualisation** (Channels, 3-D, Export, 2-D viewer). Links and ids are unchanged; step numbers follow the new order.
+- **Layout** in the top bar: tool panel left or right of the image, panel width, comfortable or compact, tool bar with or without names, and which tools show. Kept in this browser (layout only, never image data); **save as a file** to give a whole lab the same setup, and load it on another computer. Reset goes back to the standard layout. Analyses are not affected.
+
+### Fixes from the lab's report (24 December 2026)
+
+- **Lab:** the page only previewed a file, and the analysis page asked for it again; files over the server's 25 MB limit failed with no explanation. The Lab now says when a file is too large for the server and offers **Analyse in Studio on this device**, which opens Studio in a new tab and passes the file across in memory (no upload, nothing stored). Manual mode, which opens a separate ImageJ.JS site that never receives the file, now also offers Studio. The app's upload check assumed 64 MB when the server had not answered; it now assumes the server's 25 MB.
+- **Assistant:** asked to track a single image, it showed nothing. It now says that tracking needs a time-lapse and offers the fix: the synthetic movie, or, for a time-lapse saved as a Z-stack, using the Z planes as time points. The confusing "the plan was cleared" message no longer follows.
+- **Tracking and Molecules:** a time-lapse saved as a Z-stack (common for TIFFs without metadata) showed "one time point". One button now uses the Z planes as time points, keeping channel names; recorded, undoable and replayed with a session.
+
+### Studio: a field missing channel files is no longer measured as an image (24 December 2026)
+
+- Found by 58,456 random checks (`results/browser/channels_stress.json`, `scripts/stress_channels.py`). With two-channel sets, a field left with one file (field03_FITC.tif alone) was treated as an image of its own, so Batch would have outlined FITC as if it were the nuclear stain. Such a field is now listed as having channels missing and is not measured. A folder in which every file stands alone is unchanged.
+- `docs/REQUEST_CHECKLIST.md`: every request from 16 to 24 December, with its state and evidence.
+
 ### Studio: four channels from separate files, channel names, bright-field and DIC (24 December 2026)
 
 - Choose or drop a field's channel files together (`field01_DAPI.tif`, `_FITC`, `_TRITC`, `_Cy5`, `_DIC`) and they open as one image, named by dye, in wavelength order, with the usual colours. Before, Studio opened only the first file, so a field saved one file per channel showed only DAPI.

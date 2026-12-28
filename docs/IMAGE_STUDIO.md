@@ -625,3 +625,8 @@ The image filters are checked against scipy and scikit-image in `tests/test_stud
 ## Privacy
 
 Image Studio reads files with the browser File API and keeps pixels in memory in the tab. Closing the tab discards them. Nothing is sent to a server. Results leave the device only when you download them.
+
+## Layout
+
+The **Layout** button in the top bar arranges the workstation: the tool panel on the right or left of the image, its width (320 to 720 px), comfortable or compact spacing, a tool bar with names or icons only, and which tools are shown (Open is always shown). The tools are grouped as Processing, Analysis, Tracking and Visualisation. Choices are kept in this browser and contain no image data. **Save layout as a file** writes `bionuclei-layout.json`; **Load a layout file** applies one, so a lab can share a setup. Values in a loaded file are checked, and a file that is not a layout changes nothing.
+
