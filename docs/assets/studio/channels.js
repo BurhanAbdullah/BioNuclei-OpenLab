@@ -45,7 +45,7 @@ function tokenDye(token) {
 // (the key that groups a field's files), or null when there is no dye or more than one.
 export function detectDye(fileName) {
   const slash = fileName.lastIndexOf('/');
-  const dir = fileName.slice(0, slash + 1), base = fileName.slice(slash + 1).replace(/\.(ome\.)?tiff?$|\.(nd2|czi)$/i, '');
+  const dir = fileName.slice(0, slash + 1), base = fileName.slice(slash + 1).replace(/\.(ome\.)?tiff?$|\.(nd2|czi|lif)$/i, '');
   const hits = [];
   for (const m of base.matchAll(/[A-Za-z0-9]+/g)) {
     let dye = tokenDye(m[0]), end = m.index + m[0].length;

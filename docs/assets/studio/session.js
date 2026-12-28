@@ -8,7 +8,7 @@
 
 import { SOFTWARE, StudioError, pixelId } from './stack.js?v=d332d25910';
 import { crop, cropZT, splitChannel, reinterpretPages, planesAsTime, project, subtractBackground, align } from './ops.js?v=f2ec1e681d';
-import { renameChannels } from './channels.js?v=19c855dbd8';
+import { renameChannels } from './channels.js?v=089ddd369c';
 
 export const SESSION_FORMAT = 'bionuclei-studio-session/1';
 const MAX_SESSION_BYTES = 5 * 1024 * 1024;
@@ -50,7 +50,9 @@ export function buildSession({ original, current, display = [], z = 0, t = 0 }) 
     format: SESSION_FORMAT,
     software: SOFTWARE,
     saved_at: new Date().toISOString(),
-    source: { name: original.source?.name, sha256: original.source?.sha256, bytes: original.source?.bytes },
+    source: { name: original.source?.name, sha256: original.source?.sha256, bytes: original.source?.bytes,
+      // Files with several series (LIF) or scenes (CZI) share one SHA-256; record which one was open.
+      ...(original.source?.seriesIndex != null ? { series: original.source.seriesIndex, series_name: original.source.seriesName } : {}) },
     image: { width: current.width, height: current.height, sizeZ: current.sizeZ, sizeC: current.sizeC, sizeT: current.sizeT, dtype: current.dtype },
     // Steps after the starting image. An image opened from several channel files starts with its merge.
     history: current.history.slice(startsWith(current.history, original.history) ? original.history.length : 0),
@@ -80,6 +82,9 @@ export function parseSession(text) {
 export async function replaySession(original, session, { run = defaultRun, onStep = () => {} } = {}) {
   if (original.source?.sha256 !== session.source.sha256) {
     throw new StudioError(`This image is not the one the session was saved from. Open "${session.source.name}" (SHA-256 ${session.source.sha256.slice(0, 12)}…).`);
+  }
+  if (session.source.series != null && session.source.series !== (original.source?.seriesIndex ?? 0)) {
+    throw new StudioError(`The session was saved from series ${session.source.series + 1}${session.source.series_name ? ` ("${session.source.series_name}")` : ''} of this file, but another series is open.`, 'Choose that series under Image details, then reopen the session.');
   }
   const versions = [original];
   let stack = original;
