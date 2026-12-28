@@ -702,7 +702,7 @@ def main():
 
     # Shift kept cue times to the trimmed timeline.
     def shifted(x):
-        out, acc = 0.0, 0.0
+        acc = 0.0
         for a, b in keep:
             if x >= b:
                 acc += b - a
