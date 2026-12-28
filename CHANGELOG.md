@@ -4,6 +4,9 @@ Notable changes to the website, Image Studio and the Lab. Science results are re
 
 ## Unreleased
 
+### Classify nuclei by example (28 December 2026)
+
+- Phenotype panel: mark at least 3 nuclei of each class and Studio sorts every other nucleus with a random forest on their measurements (position left out). Reports trees' agreement, out-of-bag error and the measurements used most; the JSON record keeps the examples and the seed. Experimental.
 ### Studio: correct nuclear tracks by hand (28 December 2026)
 
 - In Tracking, **Correct tracks by hand**: split a track at the frame shown, join two tracks, mark a division (a daughter's parent) or clear one, delete a track, and undo. Corrections only reassign points; none is moved or added. Track numbers stay as they were, so a number you read keeps its meaning; a split takes the next free number.
