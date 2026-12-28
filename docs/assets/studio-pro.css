@@ -526,3 +526,6 @@ body.studio.ly-compact #studioMain .st-row{margin:4px 0;gap:6px}
 .ly-dialog legend{font-weight:600;padding:0 4px}
 .ly-toolgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 12px;width:100%}
 .ly-width{display:flex;align-items:center;gap:8px}
+
+/* Phenotype: nuclei marked as examples for the classifier */
+.ph-plot circle.is-example{stroke:currentColor;stroke-width:1.4}

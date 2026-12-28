@@ -336,6 +336,24 @@ Sorts the outlined nuclei into four classes with two thresholds, called gates. C
 - The class names are yours. A gate does not show that a nucleus is positive, dividing or sick. Set gates from controls and keep them the same for every image.
 - **Classes CSV** is the measurement table with a class column. **Gates (JSON)** records the axes, the gates, the rule and the counts.
 
+### Classify by example
+
+Status: **Experimental**. Tested on synthetic measurements and in the browser on the BBBC039 sample; no annotated real data yet.
+
+Instead of two gates, mark a few nuclei of each class and let Studio sort the rest.
+
+1. Open **Classify by example** in the Phenotype panel and pick a class.
+2. Select a nucleus on the image or its point on the plot and press **Add the selected nucleus**. Marked nuclei show a ring on the plot.
+3. Mark at least 3 nuclei of each class you use, in at least two classes.
+4. Press **Learn and sort every nucleus**.
+
+- Studio trains a random forest (60 trees, fixed seed, so the same examples give the same result) on every per-nucleus measurement except position, identifiers and bounding boxes. Missing values are replaced by the column median.
+- Marked nuclei always keep the class you gave them.
+- The panel reports how many nuclei had less than 60% of the trees agreeing, the out-of-bag error on the examples, and the measurements used most. With a handful of examples the out-of-bag error is a rough guide, not a validation.
+- **Use the gates** and **Use the examples** switch between the two rules. Outlining the nuclei again clears the examples, because the nucleus numbers change.
+- **Gates (JSON)** records which rule was used and, for examples, the method, the seed, the examples and the measurement weights.
+- Check the result on the image. The classifier learns whatever separates your examples, including differences you did not mean, such as a dim corner of the field.
+
 ## Spatial
 
 Status: **Experimental**. Validated on synthetic data only.

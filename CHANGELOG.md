@@ -4,6 +4,10 @@ Notable changes to the website, Image Studio and the Lab. Science results are re
 
 ## Unreleased
 
+### Classify nuclei by example (28 December 2026)
+
+- Phenotype panel: mark at least 3 nuclei of each class and Studio sorts every other nucleus with a random forest on their measurements (position left out). Reports trees' agreement, out-of-bag error and the measurements used most; the JSON record keeps the examples and the seed. Experimental.
+
 ### Studio opens Nikon ND2 and Zeiss CZI (24 December 2026)
 
 - **ND2** (modern format): uncompressed and lossless, time and Z, channel names, pixel size and Z step. Every pixel matches the nd2 Python package on a real 29-plane file (97 MB, read in about 4 s).
