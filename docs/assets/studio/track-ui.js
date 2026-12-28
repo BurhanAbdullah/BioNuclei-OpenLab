@@ -2,13 +2,13 @@
 // classical method, then nuclei are linked by position. The live section follows a folder that acquisition
 // software writes into, frame by frame. It never connects to the microscope.
 
-import { frameObjects, trackNuclei, summariseTracks, ctcTable, trackedLabels, TRACK_LIMITS } from './nuclei-track.js?v=c1b016de22';
+import { frameObjects, trackNuclei, summariseTracks, ctcTable, trackedLabels, TRACK_LIMITS } from './nuclei-track.js?v=eb0516853b';
 import { syntheticMovie } from './synthetic-movie.js?v=2d4ec1b600';
 import { lineChart, lineageSvg, colourOf } from './charts.js?v=fe6f932f94';
-import { getPlane, makeStack, SOFTWARE } from './stack.js?v=80ede77285';
-import { planesAsTime } from './ops.js?v=ad64fd9ce3';
-import { writeTiff, toCsv } from './export.js?v=489f05db26';
-import { readTiff } from './tiff.js?v=4f5f8abe2b';
+import { getPlane, makeStack, SOFTWARE } from './stack.js?v=d332d25910';
+import { planesAsTime } from './ops.js?v=f2ec1e681d';
+import { writeTiff, toCsv } from './export.js?v=6a55956349';
+import { readTiff } from './tiff.js?v=bbf7f2ae5c';
 import { readyFrames, LIVE_LIMITS } from './live.js?v=01038e9630';
 
 const UM = { 'µm': 1, 'μm': 1, um: 1, micron: 1, microns: 1, nm: 1e-3, mm: 1e3 };

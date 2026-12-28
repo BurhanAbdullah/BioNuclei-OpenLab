@@ -4,6 +4,12 @@ Notable changes to the website, Image Studio and the Lab. Science results are re
 
 ## Unreleased
 
+### Studio opens Nikon ND2 and Zeiss CZI (24 December 2026)
+
+- **ND2** (modern format): uncompressed and lossless, time and Z, channel names, pixel size and Z step. Every pixel matches the nd2 Python package on a real 29-plane file (97 MB, read in about 4 s).
+- **CZI**: uncompressed and zstd, tiled images put together, one scene at a time, names and pixel size. Every pixel matches on files written by Zeiss's own library, including both zstd variants, 8-bit, 16-bit and 32-bit float.
+- Unsupported variants are refused with the reason. The format is recognised from the file's first bytes. Open, drag and drop, Batch and the Lab's "Analyse in Studio" all take ND2 and CZI. The browser file limit is now 512 MiB (pixel limits unchanged).
+
 ### Studio: tools in four groups, and a Layout button (24 December 2026)
 
 - The tool bar is grouped as the lab asked: **Processing** (Open, Inspect, Preprocess), **Analysis** (Regions, Segmentation, Foci, Chromatin, Organelles, Phenotype, Spatial, Batch, Assistant, Runtime), **Tracking** (Tracking, Molecules) and **Visualisation** (Channels, 3-D, Export, 2-D viewer). Links and ids are unchanged; step numbers follow the new order.

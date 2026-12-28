@@ -1,10 +1,10 @@
 // 3-D view, animation and recording panel for Image Studio.
 
-import { VolumeRenderer, RENDER_MODES } from './viewer3d.js?v=723e263f72';
-import { downsampleFactors, channelTexture, boxExtent, orthoSlice, defaultCamera, cameraMatrices, lerpCamera, niceLength, VOLUME_LIMITS } from './volume.js?v=7b6f2785dd';
+import { VolumeRenderer, RENDER_MODES } from './viewer3d.js?v=85b42e22d9';
+import { downsampleFactors, channelTexture, boxExtent, orthoSlice, defaultCamera, cameraMatrices, lerpCamera, niceLength, VOLUME_LIMITS } from './volume.js?v=b48d4c2eb8';
 import { hexToRgb, mapValue } from './display.js?v=62d025bec9';
 import { encodeGif } from './gif.js?v=73ec4b2162';
-import { SOFTWARE, plural } from './stack.js?v=80ede77285';
+import { SOFTWARE, plural } from './stack.js?v=d332d25910';
 
 const html = String.raw;
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -507,7 +507,7 @@ export function mount(studio, root) {
   async function convert(kind) {
     const s = studio.stack; if (!s) return;
     const n = s.planes.length, C = s.sizeC, say = t => { const m = q('.v3-convmsg'); if (m) m.textContent = t; };
-    const { reinterpretPages } = await import('./ops.js?v=ad64fd9ce3');
+    const { reinterpretPages } = await import('./ops.js?v=f2ec1e681d');
     let sizes;
     if (kind === 't2z') sizes = { sizeC: C, sizeZ: s.sizeT * s.sizeZ, sizeT: 1 };
     else if (kind === 'c2z') sizes = { sizeC: 1, sizeZ: C * s.sizeZ, sizeT: 1 };

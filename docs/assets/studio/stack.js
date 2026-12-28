@@ -8,7 +8,7 @@ export const plural = (n, one, many = `${one}s`) => `${Number(n).toLocaleString(
 export const SOFTWARE = 'BioNuclei Image Studio 0.1.0';
 
 export const LIMITS = {
-  maxFileBytes: 200 * 1024 * 1024,
+  maxFileBytes: 512 * 1024 * 1024, // the pixel limits below still apply; a 16-bit image at the total limit needs about 800 MB of memory
   maxPlanePixels: 50_000_000,
   maxTotalPixels: 400_000_000,
 };

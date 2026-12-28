@@ -7,6 +7,7 @@ BioNuclei's own code is MIT (`LICENSE`). This file lists what BioNuclei ships or
 | Component | Version | Licence | File | Used by |
 |---|---|---|---|---|
 | UTIF.js (Photopea) | 3.1.0, with changes marked "BioNuclei change" in the file | MIT | `docs/assets/vendor/UTIF-3.1.0.js`, licence `UTIF-LICENSE.txt` | Image Studio, Lab previews |
+| fzstd | 0.1.1 | MIT | `docs/assets/vendor/fzstd-0.1.1.mjs` (the package's ES module, unchanged; SHA-256 1a901fc5…), licence `fzstd-0.1.1.LICENSE.txt` | zstd-compressed CZI in Image Studio |
 | pako (inflate) | 1.0.11 | MIT | `docs/assets/vendor/pako_inflate-1.0.11.min.js`, licence `pako-LICENSE.txt` | Compressed TIFF decoding |
 | supabase-js | 2.120.0 | MIT | `docs/assets/vendor/supabase-js-2.120.0.js`, licence `supabase-js-LICENSE.txt`. Taken from the npm package, whose SHA-512 matched the registry | Account sign-in on the analysis page |
 | Red Hat Text | variable, latin, from @fontsource-variable/red-hat-text 5.3.1 | SIL Open Font License 1.1 | `docs/assets/fonts/LICENSE-red-hat-text.txt` | Site text |
@@ -78,3 +79,11 @@ Datasets are downloaded by scripts and are not stored in this repository.
 ## Optional tools named in the plans (not installed by default)
 
 Cellpose, StarDist, InstanSeg and Trackastra are planned as optional comparisons. Their licences must be checked and added here before any of them is used.
+
+## Used only to test the CZI and ND2 readers (not shipped)
+
+| Package | Licence | Use |
+|---|---|---|
+| pylibCZIrw (Zeiss) 7.0.0 | LGPL-3.0 | Writes the synthetic CZI files in `tests/data/czi` (`scripts/make_czi_fixtures.py`). Only its output, random pixels, is kept. |
+| nd2 0.12.1 | BSD-3-Clause | Reference reader that `tests/test_browser_formats.py` compares Studio's ND2 reader with. Studio's reader follows its chunk and CLX-lite layout. |
+

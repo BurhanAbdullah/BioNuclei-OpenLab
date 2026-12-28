@@ -215,7 +215,7 @@ def test_batch_measures_one_row_per_field_from_channel_files(server, browser, tm
         p.wait_for_selector("#baSpots", state="visible")
         p.set_input_files("#baFolder", str(root))
         say = p.inner_text("#baCount")
-        assert "23 TIFF files chosen" in say and "6 fields saved one file per channel (DAPI, FITC, TRITC, Cy5)" in say
+        assert "23 image files chosen" in say and "6 fields saved one file per channel (DAPI, FITC, TRITC, Cy5)" in say
         p.check("#baSpots")
         p.fill("#baSpot", "2")
         p.click("#baRun")

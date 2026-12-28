@@ -12,9 +12,9 @@
 // On integer images skimage uses one bin per integer value, so thresholds there can differ by a fraction
 // of a bin. Nothing here touches the page.
 
-import { gaussianFilter, localMaxima, robustNoise } from './foci.js?v=03caeac824';
+import { gaussianFilter, localMaxima, robustNoise } from './foci.js?v=0464e292fc';
 import { label, regions, watershed, cleanMask } from './labels.js?v=069e3be880';
-import { distanceTransform, relabel, dropSmall, removeBorder, maxLabel } from './morphology.js?v=7299faa9c0';
+import { distanceTransform, relabel, dropSmall, removeBorder, maxLabel } from './morphology.js?v=ad3f06b0dc';
 
 // ---------- histogram, as numpy.histogram(image, bins=256, range=(min, max)) ----------
 export function histogram(plane, nbins = 256) {

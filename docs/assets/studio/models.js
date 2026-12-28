@@ -5,9 +5,9 @@
 // model runs on the server, so using it uploads one plane. That never happens
 // without the user's explicit opt-in for that run.
 
-import { writeTiff } from './export.js?v=489f05db26';
-import { readTiff } from './tiff.js?v=4f5f8abe2b';
-import { makeStack, StudioError } from './stack.js?v=80ede77285';
+import { writeTiff } from './export.js?v=6a55956349';
+import { readTiff } from './tiff.js?v=bbf7f2ae5c';
+import { makeStack, StudioError } from './stack.js?v=d332d25910';
 
 export const MODELS = [
   {

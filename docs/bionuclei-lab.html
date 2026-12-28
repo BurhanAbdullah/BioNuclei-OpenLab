@@ -21,7 +21,7 @@
     <section class="ws-card lab-preview" aria-labelledby="fileTitle">
       <div class="lab-preview-head">
         <div><p class="ws-label">Local preview</p><h2 id="fileTitle">No image selected</h2><p id="fileMeta" class="ws-muted">Supported inputs: Nikon ND2 and TIFF/TIF</p></div>
-        <label class="ws-btn primary"><input id="file" type="file" accept=".nd2,.tif,.tiff" hidden>Open image</label>
+        <label class="ws-btn primary"><input id="file" type="file" accept=".nd2,.czi,.tif,.tiff" hidden>Open image</label>
       </div>
       <div id="stage" class="lab-stage" data-lab-drop tabindex="0" aria-label="Image preview. Drop a TIFF or ND2 file here.">
         <div id="empty" class="lab-empty"><svg aria-hidden="true" viewBox="0 0 48 48" width="40" height="40"><circle cx="24" cy="24" r="21" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".4"/><path d="M24 31V17m0 0-6 6m6-6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Drop an ND2 or TIFF file</b><span>or use Open image. Decoded in this tab only.</span></div>
@@ -62,7 +62,7 @@
   </section>
 </main>
 
-<script src="assets/file-sniff.js?v=fe2ba923a3"></script><script>(function(){'use strict';const $=id=>document.getElementById(id);let localUrl=null;
+<script src="assets/file-sniff.js?v=517081446e"></script><script>(function(){'use strict';const $=id=>document.getElementById(id);let localUrl=null;
 function setState(s,d){$('state').textContent=s;$('state2').textContent=s;$('detail').textContent=d}
 function mib(n){return (n/1048576).toFixed(2)+' MiB'}
 function loadUtif(){return window.UTIF?Promise.resolve():new Promise((res,rej)=>{const s=document.createElement('script');s.src='assets/vendor/UTIF-3.1.0.js';s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
@@ -86,5 +86,5 @@ stage.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventD
 $('manualBtn').addEventListener('click',()=>{const m=$('manual'),host=m.querySelector('[data-frame-host]');if(!host.firstChild){const fr=document.createElement('iframe');fr.src='https://ij.imjoy.io/';fr.title='ImageJ.JS manual workspace';fr.loading='lazy';host.appendChild(fr)}m.hidden=false;m.scrollIntoView({behavior:'smooth',block:'start'})});
 document.querySelector('[data-close-manual]').addEventListener('click',()=>{$('manual').hidden=true});
 if(location.hash==='#manual')$('manualBtn').click();window.addEventListener('beforeunload',reset)})();</script>
-<script src="assets/lab-handoff.js?v=30900e3f8d"></script>
+<script src="assets/lab-handoff.js?v=6b935975e6"></script>
 </body></html>

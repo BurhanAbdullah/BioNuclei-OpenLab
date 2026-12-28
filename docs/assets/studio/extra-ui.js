@@ -3,10 +3,10 @@
 
 import { colocalise, shuffled } from './coloc.js?v=a4120d0e2a';
 import { label, cleanMask } from './labels.js?v=069e3be880';
-import { splitTouching, dropSmall } from './morphology.js?v=7299faa9c0';
-import { getPlane, makeStack, SOFTWARE } from './stack.js?v=80ede77285';
-import { runTask } from './offload.js?v=e646af7655';
-import { writeTiff, toCsv } from './export.js?v=489f05db26';
+import { splitTouching, dropSmall } from './morphology.js?v=ad3f06b0dc';
+import { getPlane, makeStack, SOFTWARE } from './stack.js?v=d332d25910';
+import { runTask } from './offload.js?v=c3cc537840';
+import { writeTiff, toCsv } from './export.js?v=6a55956349';
 
 const fmt = v => v == null || !Number.isFinite(v) ? 'n/a' : String(+v.toPrecision(3));
 const options = (sel, s) => { const old = sel.value; sel.replaceChildren(...s.channels.map((ch, i) => new Option(`${i + 1}. ${ch.name || `Channel ${i + 1}`}`, i))); if (old !== '' && +old < s.sizeC) sel.value = old; };

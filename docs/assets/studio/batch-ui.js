@@ -1,10 +1,10 @@
 // Batch panel: choose files, use the settings of Segmentation and Foci, get one table for all.
 
-import { analyseFile, compareGroups, groupOf } from './batch.js?v=7379c06cbc';
-import { readTiff } from './tiff.js?v=4f5f8abe2b';
-import { SOFTWARE, derive } from './stack.js?v=80ede77285';
-import { groupChannelFiles, commonChannels, mergeField } from './channels.js?v=8985ea37dd';
-import { toCsv } from './export.js?v=489f05db26';
+import { analyseFile, compareGroups, groupOf } from './batch.js?v=020fff19a5';
+import { readImage, IMAGE_NAME } from './formats.js?v=74726b8185';
+import { SOFTWARE, derive } from './stack.js?v=d332d25910';
+import { groupChannelFiles, commonChannels, mergeField } from './channels.js?v=19c855dbd8';
+import { toCsv } from './export.js?v=6a55956349';
 import { buildDesign, parseSheet, summarise, compare as compareReplicates, superPlot, DEFAULT_PATTERN } from './replicates.js?v=80807dd2b7';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -14,7 +14,7 @@ const safe = r => Object.fromEntries(Object.entries(r).map(([k, v]) => [k, typeo
 export function mount(studio, root) {
   const st = { res: null, stop: null };
   root.innerHTML = `
-    <div class="st-row"><label>Files (TIFF) <input id="baFiles" type="file" multiple accept=".tif,.tiff,image/tiff"></label><label title="A folder of condition/replicate/image folders, such as control/rep1/field01.tif">Or a folder <input id="baFolder" type="file" webkitdirectory multiple></label><span class="ws-muted" id="baCount"></span></div>
+    <div class="st-row"><label>Files (TIFF) <input id="baFiles" type="file" multiple accept=".tif,.tiff,.ome.tif,.nd2,.czi,image/tiff"></label><label title="A folder of condition/replicate/image folders, such as control/rep1/field01.tif">Or a folder <input id="baFolder" type="file" webkitdirectory multiple></label><span class="ws-muted" id="baCount"></span></div>
     <div class="st-row"><label>Nuclear channel <input id="baNuc" type="number" min="1" max="20" value="1"></label><label>Z-stacks <select id="baZ"><option value="max">Maximum over Z</option><option value="middle">Middle plane</option></select></label></div>
     <h3>Pipeline</h3><p class="ws-muted">Runs from top to bottom on every file. Settings come from each tool's own panel.</p>
     <ol class="ba-steps">
@@ -84,9 +84,9 @@ export function mount(studio, root) {
     return { items, fields: g.fields.length, incomplete: g.incomplete.length, channels: common, problems: g.problems.filter(x => /two files/.test(x)) };
   }
   async function readItem(it) {
-    if (!it.members) return readTiff(await it.files[0].arrayBuffer(), { UTIF: window.UTIF, name: it.name });
+    if (!it.members) return readImage(await it.files[0].arrayBuffer(), { UTIF: window.UTIF, name: it.name });
     const stacks = [];
-    for (const f of it.files) stacks.push(await readTiff(await f.arrayBuffer(), { UTIF: window.UTIF, name: f.webkitRelativePath || f.name }));
+    for (const f of it.files) stacks.push(await readImage(await f.arrayBuffer(), { UTIF: window.UTIF, name: f.webkitRelativePath || f.name }));
     const merged = await mergeField(stacks, it.members);
     return derive(merged, { source: { ...merged.source, name: it.name } });
   }
@@ -129,7 +129,7 @@ export function mount(studio, root) {
     q('#baTable').innerHTML = `<thead><tr>${cols.map(c => `<th scope="col">${c[1]}</th>`).join('')}</tr></thead><tbody>${r.summaries.slice(0, 500).map(s => `<tr>${cols.map(([k]) => `<td>${k === 'file' ? esc(s.file) : fmt(s[k])}</td>`).join('')}</tr>`).join('')}</tbody>`;
     q('#baErrors').innerHTML = r.errors.length ? `<p class="st-note">${r.errors.length} file${r.errors.length === 1 ? ' was' : 's were'} not measured:</p><ul class="rt-notes">${r.errors.map(e => `<li>${esc(e.file)}: ${esc(e.error)}</li>`).join('')}</ul>` : '';
   }
-  function chosenFiles() { const tif = f => /\.tiff?$/i.test(f.name); return [...q('#baFolder').files].filter(tif).concat([...q('#baFiles').files].filter(tif)); }
+  function chosenFiles() { const tif = f => IMAGE_NAME.test(f.name); return [...q('#baFolder').files].filter(tif).concat([...q('#baFiles').files].filter(tif)); }
   async function byReplicate() {
     const r = st.res; if (!r) return;
     const source = q('#baDesign').value;
@@ -180,7 +180,7 @@ export function mount(studio, root) {
   const count = () => {
     const f = chosenFiles(); if (!f.length) { q('#baCount').textContent = ''; return; }
     const c = chosenItems();
-    q('#baCount').textContent = `${f.length} TIFF file${f.length === 1 ? '' : 's'} chosen.${c.fields ? ` ${c.fields} field${c.fields === 1 ? '' : 's'} saved one file per channel (${c.channels}), each measured as one image.` : ''}${c.incomplete ? ` ${c.incomplete} field${c.incomplete === 1 ? ' has' : 's have'} channels missing and will not be measured.` : ''}${c.problems.length ? ` ${c.problems.length} not combined: two files of one dye.` : ''}`;
+    q('#baCount').textContent = `${f.length} image file${f.length === 1 ? '' : 's'} chosen.${c.fields ? ` ${c.fields} field${c.fields === 1 ? '' : 's'} saved one file per channel (${c.channels}), each measured as one image.` : ''}${c.incomplete ? ` ${c.incomplete} field${c.incomplete === 1 ? ' has' : 's have'} channels missing and will not be measured.` : ''}${c.problems.length ? ` ${c.problems.length} not combined: two files of one dye.` : ''}`;
   };
   q('#baFiles').addEventListener('change', count); q('#baFolder').addEventListener('change', count); q('#baStop').addEventListener('click', () => st.stop?.abort()); q('#baCompare').addEventListener('click', compare);
   document.addEventListener('input', say); document.addEventListener('change', say); studio.onChange(() => setTimeout(say)); say();

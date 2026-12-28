@@ -7,7 +7,7 @@
   const FALLBACK_LIMIT = 25 * 1024 * 1024; // the server's default; replaced by what /health reports
   let limit = FALLBACK_LIMIT, chosen = null;
   const mib = n => (n / 1048576).toFixed(n < 10 * 1048576 ? 1 : 0) + ' MB';
-  const isTiff = f => /\.(ome\.)?tiff?$/i.test(f.name);
+  const isTiff = f => /\.(ome\.)?tiff?$|\.nd2$|\.czi$/i.test(f.name); // what Studio reads
 
   const api = (window.BIONUCLEI_API_URL || window.BIONUCLEI_API || 'https://bionuclei-community-analyzer.onrender.com').replace(/\/$/, '');
   fetch(api + '/health', { cache: 'no-store' }).then(r => r.json()).then(h => {
@@ -33,10 +33,10 @@
     $('labStudio').disabled = !tiff;
     if (big) {
       msg.textContent = `This file is ${mib(chosen.size)}. The analysis server accepts files up to ${mib(limit)}, so automated mode will refuse it.` +
-        (tiff ? ' Analyse it in Studio on this device instead.' : ' Studio reads TIFF and OME-TIFF; save this file as TIFF to analyse it on this device.');
+        (tiff ? ' Analyse it in Studio on this device instead.' : ' Studio reads TIFF, OME-TIFF, ND2 and CZI; save this file as OME-TIFF to analyse it on this device.');
       $('aiLink').classList.remove('primary');
     } else {
-      msg.textContent = tiff ? 'Or analyse it on this device, with no upload:' : 'Studio reads TIFF and OME-TIFF. ND2 files go to the analysis server (automated mode).';
+      msg.textContent = tiff ? 'Or analyse it on this device, with no upload:' : 'Studio reads TIFF, OME-TIFF, ND2 and CZI. Other formats: save as OME-TIFF in Fiji.';
       $('aiLink').classList.add('primary');
     }
     el.hidden = false;
@@ -55,7 +55,11 @@
     $('labHandoffMsg').textContent = `Opening ${file.name} in Studio in a new tab…`;
   }
 
-  function pick(f) { if (f) { chosen = f; update(); } }
+  function pick(f) {
+    if (!f) return; chosen = f; update();
+    // A CZI file is refused by the server check above, but Studio reads it: say so instead of "not usable".
+    if (/\.czi$/i.test(f.name)) setTimeout(() => { const b = document.querySelector('#empty b'); if (b) b.textContent = 'Zeiss CZI: opens in Studio on this device'; }, 300);
+  }
   $('file').addEventListener('change', () => pick($('file').files && $('file').files[0]));
   $('stage').addEventListener('drop', e => pick(e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]));
   const manual = document.querySelector('.lab-mode:not(.primary) .ws-actions');

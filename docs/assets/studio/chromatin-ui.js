@@ -1,10 +1,10 @@
 // Chromatin panel: domain analysis per nucleus and comparisons between
 // experimental groups, with biological replicates as the unit of inference.
 
-import { DOMAIN_METHODS, CHROMATIN_DEFINITIONS, analyseChromatin } from './chromatin.js?v=11259e663b';
+import { DOMAIN_METHODS, CHROMATIN_DEFINITIONS, analyseChromatin } from './chromatin.js?v=b2970ac0be';
 import { describe, mean, welchT, mannWhitney, hedgesG } from './stats.js?v=da3c4c30c6';
-import { getPlane, SOFTWARE, plural } from './stack.js?v=80ede77285';
-import { toCsv } from './export.js?v=489f05db26';
+import { getPlane, SOFTWARE, plural } from './stack.js?v=d332d25910';
+import { toCsv } from './export.js?v=6a55956349';
 
 const html = String.raw;
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);

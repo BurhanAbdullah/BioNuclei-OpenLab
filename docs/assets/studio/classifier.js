@@ -2,7 +2,7 @@
 // Trainable Weka Segmentation). A random forest on smoothed, edge and texture features, all in this tab.
 // Status: Experimental. Compared with scikit-learn on synthetic images.
 
-import { gaussianFilter } from './foci.js?v=03caeac824';
+import { gaussianFilter } from './foci.js?v=0464e292fc';
 
 export const FEATURE_SIGMAS = [0.7, 1.6, 3.5];
 // Per pixel: the value, and at each scale the Gaussian, gradient size, Laplacian (difference of Gaussians),

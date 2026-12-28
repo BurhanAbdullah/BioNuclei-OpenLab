@@ -2,7 +2,7 @@
 // and output by pixel digest, its parameters and the software version, so a
 // result can be reproduced from the original file.
 
-import { SOFTWARE, pixelId, derive } from './stack.js?v=80ede77285';
+import { SOFTWARE, pixelId, derive } from './stack.js?v=d332d25910';
 
 export async function record(input, output, operation, parameters = {}, notes = '') {
   const [inputId, outputId] = await Promise.all([pixelId(input), pixelId(output)]);
