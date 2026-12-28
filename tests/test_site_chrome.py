@@ -59,7 +59,10 @@ def test_homepage_passes_the_deploy_time_website_check() -> None:
 
 def test_how_it_works_recordings_are_real_files_with_posters_and_captions() -> None:
     """Recordings exist, stay small, never autoplay, and each has a poster and a caption."""
-    pages = {"index.html": 3, "bionuclei.html": 4, "bionuclei-lab.html": 1, "studio2-guide.html": 5}
+    pages = {"index.html": 4, "bionuclei.html": 4, "bionuclei-lab.html": 1, "studio2-guide.html": 5}
+    # Short clips stay under 2 MB. The one full walkthrough (about six minutes of interface text) may
+    # be up to 10 MB, approved by the maintainer on 28 December 2026; it never preloads.
+    long_ok = {"assets/video/studio-walkthrough.mp4": 10_000_000}
     for page, expected in pages.items():
         html = (DOCS / page).read_text(encoding="utf-8")
         videos = re.findall(r"<video[^>]*>.*?</video>", html, re.S)
@@ -70,7 +73,9 @@ def test_how_it_works_recordings_are_real_files_with_posters_and_captions() -> N
             source = re.search(r'<source src="([^"]+)" type="video/mp4"', tag).group(1)
             described = re.search(r'aria-describedby="([^"]+)"', tag).group(1)
             assert (DOCS / poster).stat().st_size < 300_000, poster
-            assert (DOCS / source).stat().st_size < 2_000_000, source
+            assert (DOCS / source).stat().st_size < long_ok.get(source, 2_000_000), source
+            if source in long_ok:
+                assert 'preload="none"' in tag, source
             assert f'id="{described}"' in html, f"{page}: caption {described} missing"
 
 
