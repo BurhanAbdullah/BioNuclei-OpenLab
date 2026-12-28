@@ -85,6 +85,6 @@ Cellpose, StarDist, InstanSeg and Trackastra are planned as optional comparisons
 | Package | Licence | Use |
 |---|---|---|
 | pylibCZIrw (Zeiss) 7.0.0 | LGPL-3.0 | Writes the synthetic CZI files in `tests/data/czi` (`scripts/make_czi_fixtures.py`). Only its output, random pixels, is kept. |
-| ome-types 0.7.0, with xmlschema and xsdata | MIT | Test-only (`test` extra). `tests/test_ome_tiff_export.py` checks Studio's OME-TIFF metadata against the OME 2016-06 schema bundled with ome-types. The test is skipped when it is not installed. |
+| ome-types 0.7.0, with xmlschema and xsdata | MIT | Test-only (`test` extra; xmlschema is listed there too, because ome-types needs it to validate). `tests/test_ome_tiff_export.py` checks Studio's OME-TIFF metadata against the OME 2016-06 schema bundled with ome-types. The test is skipped when it is not installed. |
 | nd2 0.12.1 | BSD-3-Clause | Reference reader that `tests/test_browser_formats.py` compares Studio's ND2 reader with. Studio's reader follows its chunk and CLX-lite layout. |
 
