@@ -23,7 +23,7 @@ pytestmark = pytest.mark.skipif(shutil.which("node") is None, reason="needs Node
 
 def run(cli, path, *extra):
     out = subprocess.run(["node", "--import", "./tests/js/register.mjs", f"tests/js/{cli}", str(path), *map(str, extra)],
-                         cwd=ROOT, capture_output=True, text=True, timeout=300)
+                         cwd=ROOT, capture_output=True, text=True, encoding="utf-8", timeout=300)
     return json.loads(out.stdout.strip().splitlines()[-1])
 
 
