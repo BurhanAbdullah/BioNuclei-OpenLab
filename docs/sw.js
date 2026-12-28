@@ -5,7 +5,7 @@
 // also update one part on its own with "Check for updates" (assets/updates.js), using the same names.
 const PARTS = {
  "site": {
-  "version": "bac44d4f47d8",
+  "version": "b7eb1149f9f2",
   "files": [
    "app.html",
    "assets/app-start.js?v=af047bb773",
@@ -28,6 +28,7 @@ const PARTS = {
    "assets/showcase/sample_bbbc039.tif",
    "assets/site.css?v=ecf9179abe",
    "assets/updates.js?v=2d961f0cd5",
+   "assets/vendor/fzstd-0.1.1.mjs",
    "favicon.ico",
    "manifest.webmanifest",
    "offline.html"
@@ -328,6 +329,7 @@ const PRECACHE = [
   "assets/theme.js?v=6fa4932db6",
   "assets/updates.js?v=2d961f0cd5",
   "assets/vendor/UTIF-3.1.0.js?v=77017a6c82",
+  "assets/vendor/fzstd-0.1.1.mjs",
   "assets/vendor/pako_inflate-1.0.11.min.js?v=2ca27e9a8d",
   "assets/workstation.css?v=25c60900f5",
   "bionuclei-studio.html",

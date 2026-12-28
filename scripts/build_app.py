@@ -32,7 +32,7 @@ PARTS = {
 }
 EXTRA = ["manifest.webmanifest", "favicon.ico", "assets/logo-mark.svg", "assets/favicon-32.png",
          "assets/apple-touch-icon.png", "assets/icon-192.png", "assets/icon-512.png",
-         "assets/icon-maskable-512.png", "assets/showcase/sample_bbbc039.tif", "assets/models/nuclei-small-e11.json", "assets/models/nuclei-small-e11.bin"]
+         "assets/icon-maskable-512.png", "assets/showcase/sample_bbbc039.tif", "assets/vendor/fzstd-0.1.1.mjs", "assets/models/nuclei-small-e11.json", "assets/models/nuclei-small-e11.bin"]
 REF = re.compile(r'(?:href|src)="(assets/[^"#]+)"')
 CSS_URL = re.compile(r'url\(\s*["\']?([^"\')]+)["\']?\s*\)')
 
