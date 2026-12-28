@@ -3,7 +3,7 @@
 import { readTiff } from '../studio/tiff.js?v=bbf7f2ae5c';
 import { getPlane } from '../studio/stack.js?v=d332d25910';
 import { runTask } from '../studio/offload.js?v=c3cc537840';
-import { frameObjects } from '../studio/nuclei-track.js?v=eb0516853b';
+import { frameObjects } from '../studio/nuclei-track.js?v=138d5031ea';
 
 const btn = document.getElementById('tryRun'), msg = document.getElementById('tryMsg'), cv = document.getElementById('tryCanvas');
 btn.addEventListener('click', async () => {
