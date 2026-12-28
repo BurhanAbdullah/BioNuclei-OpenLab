@@ -84,7 +84,7 @@ export function trackNuclei(frames, { maxDistance = 20, maxGap = 1, divisionDist
 // Per-track measurements, the number of nuclei in each frame, and a summary.
 // spacing: size of a pixel (1 when not calibrated). frameInterval: seconds, or null for frames.
 export function summariseTracks(tracks, frames, { spacing = 1, frameInterval = null } = {}) {
-  const kids = new Map(); tracks.forEach(t => { if (t.parent) kids.set(t.parent, [...(kids.get(t.parent) || []), t.id]); });
+  const kids = new Map(), byId = new Map(tracks.map(t => [t.id, t])); tracks.forEach(t => { if (t.parent) kids.set(t.parent, [...(kids.get(t.parent) || []), t.id]); });
   const rows = tracks.map(t => {
     const m = trackMetrics(t.points, { spacing: [spacing, spacing, 1], frameInterval });
     const a0 = t.points[0].size;
@@ -93,7 +93,7 @@ export function summariseTracks(tracks, frames, { spacing = 1, frameInterval = n
       mean_area: m.mean_size == null ? null : +(m.mean_size * spacing * spacing).toFixed(4), area_change: a0 ? +(t.points.at(-1).size / a0 - 1).toFixed(4) : null, mean_intensity: m.mean_intensity, touches_edge: t.points.some(p => p.edge) };
   });
   const perFrame = frames.map((f, t) => ({ frame: t + 1, time: frameInterval ? +(t * frameInterval).toFixed(4) : t, nuclei: f.length, median_area: f.length ? +(median(f.map(o => o.size)) * spacing * spacing).toFixed(4) : null, mean_intensity: f.length ? +(f.reduce((s, o) => s + o.intensity, 0) / f.length).toFixed(3) : null,
-    divisions: [...kids.values()].filter(k => tracks[k[0] - 1].points[0].t === t).length }));
+    divisions: [...kids.values()].filter(k => byId.get(k[0]).points[0].t === t).length })); // by id: corrected tracks keep their ids, with gaps
   const speeds = rows.filter(r => r.n_points > 1).map(r => r.mean_speed), full = rows.filter(r => r.first_frame === 1 && r.last_frame === frames.length).length;
   return { rows, perFrame, summary: { frames: frames.length, tracks: tracks.length, tracked_from_first_to_last_frame: full, division_candidates: kids.size, nuclei_first_frame: frames[0].length, nuclei_last_frame: frames.at(-1).length, median_of_mean_speeds: speeds.length ? +median(speeds).toFixed(4) : null } };
 }

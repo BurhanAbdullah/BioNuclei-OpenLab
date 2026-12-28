@@ -4,6 +4,13 @@ Notable changes to the website, Image Studio and the Lab. Science results are re
 
 ## Unreleased
 
+### Studio: correct nuclear tracks by hand (28 December 2026)
+
+- In Tracking, **Correct tracks by hand**: split a track at the frame shown, join two tracks, mark a division (a daughter's parent) or clear one, delete a track, and undo. Corrections only reassign points; none is moved or added. Track numbers stay as they were, so a number you read keeps its meaning; a split takes the next free number.
+- Tables, the lineage, the tracked label image and the CTC export follow the corrections. The tracking record lists every correction (`corrections_by_hand`) and counts them in the summary.
+- Impossible edits are refused with the reason: tracks that overlap in time, a parent that has not ended, a third daughter, a gap of more than 2 frames, a loop in the lineage.
+- Fixed while building this: the lineage view and the per-frame division count assumed track numbers ran 1 to n without gaps.
+
 ### Studio opens Nikon ND2 and Zeiss CZI (24 December 2026)
 
 - **ND2** (modern format): uncompressed and lossless, time and Z, channel names, pixel size and Z step. Every pixel matches the nd2 Python package on a real 29-plane file (97 MB, read in about 4 s).

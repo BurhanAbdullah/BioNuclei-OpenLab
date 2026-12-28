@@ -2,11 +2,12 @@
 // classical method, then nuclei are linked by position. The live section follows a folder that acquisition
 // software writes into, frame by frame. It never connects to the microscope.
 
-import { frameObjects, trackNuclei, summariseTracks, ctcTable, trackedLabels, TRACK_LIMITS } from './nuclei-track.js?v=eb0516853b';
+import { frameObjects, trackNuclei, summariseTracks, ctcTable, trackedLabels, TRACK_LIMITS } from './nuclei-track.js?v=138d5031ea';
 import { syntheticMovie } from './synthetic-movie.js?v=2d4ec1b600';
-import { lineChart, lineageSvg, colourOf } from './charts.js?v=fe6f932f94';
+import { lineChart, lineageSvg, colourOf } from './charts.js?v=a0ae32c14e';
 import { getPlane, makeStack, SOFTWARE } from './stack.js?v=d332d25910';
 import { planesAsTime } from './ops.js?v=f2ec1e681d';
+import { joinTracks, splitTrack, setParent, clearParent, deleteTrack } from './track-edit.js?v=ea28868a23';
 import { writeTiff, toCsv } from './export.js?v=6a55956349';
 import { readTiff } from './tiff.js?v=bbf7f2ae5c';
 import { readyFrames, LIVE_LIMITS } from './live.js?v=01038e9630';
@@ -43,6 +44,16 @@ export function mount(studio, root) {
       <div class="trk-charts" id="trkCharts"></div>
       <h3>Lineage</h3><div class="trk-tree" id="trkTree" tabindex="0" role="region" aria-label="Lineage of every track"></div>
       <h3>Tracks</h3><div class="st-table-wrap" tabindex="0" role="region" aria-label="Track measurements"><table class="st-table" id="trkTable"></table></div>
+      <details id="trkEdit"><summary>Correct tracks by hand</summary>
+        <p class="ws-muted">Select a track in the table or the lineage. Corrections change only which points belong to which track; no point is moved or added. Each one is listed in the exported record.</p>
+        <p class="ws-fine" id="trkEditSel" role="status">No track selected.</p>
+        <div class="st-row"><button class="ws-btn ghost small" type="button" id="trkSplit">Split at the frame shown</button>
+          <label>Join with track <input id="trkJoinId" type="number" min="1" step="1"></label><button class="ws-btn ghost small" type="button" id="trkJoin">Join</button></div>
+        <div class="st-row"><label>Parent track <input id="trkParentId" type="number" min="1" step="1"></label><button class="ws-btn ghost small" type="button" id="trkSetParent">Mark as a division</button>
+          <button class="ws-btn ghost small" type="button" id="trkClearParent">Clear parent</button><button class="ws-btn ghost small" type="button" id="trkDelete">Delete track</button>
+          <button class="ws-btn ghost small" type="button" id="trkEditUndo">Undo last correction</button></div>
+        <p class="ws-fine" id="trkEditLog"></p>
+      </details>
       <div class="st-row"><button class="ws-btn small" type="button" data-save="tracks">Tracks CSV</button><button class="ws-btn ghost small" type="button" data-save="frames">Per frame CSV</button><button class="ws-btn ghost small" type="button" data-save="labels">Tracked labels TIFF</button><button class="ws-btn ghost small" type="button" data-save="ctc">Cell Tracking Challenge text</button><button class="ws-btn ghost small" type="button" data-save="json">Settings and tracks (JSON)</button></div>
       <ul class="rt-notes">${TRACK_LIMITS.map(t => `<li>${t}</li>`).join('')}</ul>
     </div>`;
@@ -70,7 +81,7 @@ export function mount(studio, root) {
       const owner = frames.map(() => new Map()); tracks.forEach(t => t.points.forEach(p => owner[p.t].set(p.label, t.id)));
       st.res = { stack: s, z, channel: c, labels, frames, tracks, owner, px, dt, parameters: { segmentation: { method: 'classical: Gaussian, Otsu, watershed', ...seg }, linking: link },
         ...summariseTracks(tracks, frames, { spacing: px || 1, frameInterval: dt }) };
-      st.sel = null; st.show = true; q('#trkShow').checked = true;
+      st.sel = null; st.show = true; q('#trkShow').checked = true; st.res.edits = []; st.undo = [];
       render(); studio.redraw();
       const u = st.res.summary;
       studio.message(`${u.tracks} tracks over ${u.frames} frames, ${u.division_candidates} division candidate${u.division_candidates === 1 ? '' : 's'}, in ${((performance.now() - t0) / 1000).toFixed(1)} s.`);
@@ -174,7 +185,34 @@ export function mount(studio, root) {
     q('#trkSummary').innerHTML = [['Tracks', u.tracks], ['Followed from first to last frame', u.tracked_from_first_to_last_frame], ['Division candidates', u.division_candidates], ['Nuclei, first and last frame', `${u.nuclei_first_frame}, ${u.nuclei_last_frame}`], [`Median speed (${l}/${t})`, fmt(u.median_of_mean_speeds) || 'n/a']].map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('');
     q('#trkCharts').innerHTML = lineChart({ title: 'Nuclei per frame', values: r.perFrame.map(p => p.nuclei), from0: true, xLabel: 'Frame' }) + lineChart({ title: `Median area (${l}²)`, values: r.perFrame.map(p => p.median_area), xLabel: 'Frame' });
     q('#trkTree').innerHTML = lineageSvg(r.tracks, r.perFrame.length);
-    table(); now();
+    table(); now(); editState();
+  }
+  function editState() {
+    const r = st.res, t = r?.tracks.find(x => x.id === st.sel);
+    q('#trkEditSel').textContent = t ? `Track ${t.id}: frames ${t.points[0].t + 1} to ${t.points.at(-1).t + 1}${t.parent ? `, daughter of track ${t.parent}` : ''}.` : 'No track selected.';
+    for (const id of ['#trkSplit', '#trkJoin', '#trkSetParent', '#trkDelete']) q(id).disabled = !t || !fresh();
+    q('#trkClearParent').disabled = !t || !t.parent || !fresh();
+    q('#trkEditUndo').disabled = !st.undo?.length;
+    q('#trkEditLog').textContent = r?.edits?.length ? `${r.edits.length} correction${r.edits.length === 1 ? '' : 's'} by hand: ${r.edits.map(e => e.op.replace('_', ' ')).join(', ')}.` : '';
+  }
+  function correct(fn) {
+    const r = st.res; if (!r || !fresh()) return;
+    try {
+      const out = fn(r.tracks);
+      st.undo = st.undo || []; st.undo.push({ tracks: r.tracks, edits: r.edits || [], sel: st.sel });
+      apply(out.tracks, [...(r.edits || []), out.edit]);
+      const res = out.edit.result;
+      st.sel = typeof res === 'number' ? res : Array.isArray(res) ? res[0] : res?.child ?? null;
+      render(); studio.redraw();
+      studio.message(`Track correction: ${out.edit.op.replace('_', ' ')}. Tables and exports now include it.`);
+    } catch (e) { studio.message(e.message + (e.hint ? ` ${e.hint}` : ''), 'error'); }
+  }
+  function apply(tracks, edits) {
+    const r = st.res;
+    r.tracks = tracks; r.edits = edits;
+    r.owner = r.frames.map(() => new Map()); tracks.forEach(t => t.points.forEach(p => r.owner[p.t].set(p.label, t.id)));
+    Object.assign(r, summariseTracks(tracks, r.frames, { spacing: r.px || 1, frameInterval: r.dt }));
+    r.summary.corrected_by_hand = edits.length;
   }
   function table() {
     const r = st.res, { l, t } = units(r), shown = r.rows.slice(0, 200);
@@ -182,7 +220,7 @@ export function mount(studio, root) {
     q('#trkTable').innerHTML = `<thead><tr>${cols.map(c => `<th scope="col">${c[1]}</th>`).join('')}</tr></thead><tbody>${shown.map(x => `<tr data-id="${x.track_id}"${x.track_id === st.sel ? ' class="is-selected"' : ''}>${cols.map(([k]) => `<td>${fmt(x[k])}</td>`).join('')}</tr>`).join('')}</tbody>${r.rows.length > 200 ? `<caption>First 200 of ${r.rows.length} shown. The CSV has all of them.</caption>` : ''}`;
   }
   function now() { root.querySelectorAll('.ch-now').forEach(e => e.setAttribute('transform', `translate(${+e.dataset.x0 + studio.t * +e.dataset.dx} 0)`)); }
-  function select(id) { st.sel = st.sel === id ? null : id; table(); q('#trkTree').querySelectorAll('[data-id]').forEach(g => g.classList.toggle('is-sel', +g.dataset.id === st.sel)); studio.redraw(); }
+  function select(id) { st.sel = st.sel === id ? null : id; table(); editState(); q('#trkTree').querySelectorAll('[data-id]').forEach(g => g.classList.toggle('is-sel', +g.dataset.id === st.sel)); studio.redraw(); }
 
   studio.overlays.push(ctx => {
     if (!st.show || !fresh() || st.res.z !== studio.z) return;
@@ -213,7 +251,7 @@ export function mount(studio, root) {
     ctc: r => ['res_track.txt', ctcTable(r.tracks), 'text/plain'],
     json: r => ['tracking.json', JSON.stringify({ software: SOFTWARE, kind: r.live ? 'nuclear tracking of a live folder' : 'offline nuclear tracking', status: 'Experimental', created: new Date().toISOString(),
       image: { name: r.stack.source?.name, sha256: r.stack.source?.sha256 || null, synthetic: !!r.stack.source?.synthetic, width: r.stack.width, height: r.stack.height, frames: r.labels.length, channel: r.channel + 1, z: r.z + 1, processing_steps: (r.stack.history || []).map(h => h.operation) },
-      parameters: r.parameters, units: { length: r.px ? 'µm' : 'px', time: r.dt ? 's' : 'frame' }, summary: r.summary, per_frame: r.perFrame,
+      parameters: r.parameters, corrections_by_hand: r.edits || [], units: { length: r.px ? 'µm' : 'px', time: r.dt ? 's' : 'frame' }, summary: r.summary, per_frame: r.perFrame,
       tracks: r.tracks.map(t => ({ id: t.id, parent: t.parent, points: t.points.map(p => ({ frame: p.t + 1, x_px: +p.x.toFixed(3), y_px: +p.y.toFixed(3), area_px: p.size })) })), limitations: TRACK_LIMITS }, null, 2) + '\n', 'application/json'],
   };
   root.addEventListener('click', e => {
@@ -224,6 +262,14 @@ export function mount(studio, root) {
     } else if (row) select(+row.dataset.id);
   });
   q('#trkRun').addEventListener('click', () => run());
+  const idIn = s => { const v = Math.round(+q(s).value); if (!(v >= 1)) throw new Error('Type the other track\'s number first.'); return v; };
+  const guard = f => () => { try { f(); } catch (e) { studio.message(e.message, 'error'); } };
+  q('#trkSplit').addEventListener('click', () => correct(t => splitTrack(t, st.sel, studio.t)));
+  q('#trkJoin').addEventListener('click', guard(() => { const other = idIn('#trkJoinId'); correct(t => joinTracks(t, st.sel, other)); }));
+  q('#trkSetParent').addEventListener('click', guard(() => { const parent = idIn('#trkParentId'); correct(t => setParent(t, st.sel, parent)); }));
+  q('#trkClearParent').addEventListener('click', () => correct(t => clearParent(t, st.sel)));
+  q('#trkDelete').addEventListener('click', () => correct(t => deleteTrack(t, st.sel)));
+  q('#trkEditUndo').addEventListener('click', () => { const u = st.undo?.pop(); if (!u) return; apply(u.tracks, u.edits); st.sel = u.sel; render(); studio.redraw(); studio.message('Last track correction undone.'); });
   q('#trkShow').addEventListener('change', e => { st.show = e.target.checked; studio.redraw(); });
   q('#trkNoneZBtn').addEventListener('click', () => studio.apply('Using the Z planes as time points…', () => planesAsTime(studio.stack), { stay: true }));
   q('#trkDemo').addEventListener('click', () => {
