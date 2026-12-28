@@ -121,10 +121,10 @@
     <section class="ws-card" id="openCard" aria-labelledby="openTitle">
       <p class="ws-label">Step 1 · Open</p>
       <h1 id="openTitle">Open a microscopy image</h1>
-      <p class="ws-muted">TIFF, multipage TIFF, ImageJ hyperstacks and OME-TIFF, 8, 16 or 32-bit, up to 200 MiB. Channels, Z planes and time points are read from the file metadata. Research software, not for clinical diagnosis.</p>
+      <p class="ws-muted">TIFF, multipage TIFF, ImageJ hyperstacks, OME-TIFF, Nikon ND2, Zeiss CZI and Leica LIF, 8, 16 or 32-bit, up to 512 MiB. Channels, Z planes and time points are read from the file metadata. Research software, not for clinical diagnosis.</p>
       <label class="ws-drop st-drop" id="studioDrop">
-        <input id="studioFile" type="file" multiple accept=".tif,.tiff,.ome.tif,.ome.tiff,.nd2,.czi,image/tiff">
-        <span class="st-drop-title">Drop a TIFF, ND2 or CZI here or <u>browse files</u></span>
+        <input id="studioFile" type="file" multiple accept=".tif,.tiff,.ome.tif,.ome.tiff,.nd2,.czi,.lif,image/tiff">
+        <span class="st-drop-title">Drop a TIFF, ND2, CZI or LIF here or <u>browse files</u></span>
         <span class="ws-muted">Saved one file per channel? Choose them together (field01_DAPI.tif, field01_FITC.tif, …) and they open as one image, named and ordered by dye. Files are read in this tab only.</span>
       </label>
       <div class="st-versions" role="group" aria-label="Choose your workspace">
@@ -196,6 +196,7 @@
           <h2 id="inspTitle">Image details</h2>
           <dl id="metaList" class="st-meta"></dl>
           <div id="metaNotes"></div>
+          <div class="st-row" id="seriesBox" hidden><label>Series in this file <select id="seriesPick"></select></label><span class="ws-fine" id="seriesSay"></span></div>
           <div id="qualityMount"></div>
           <details class="st-details" id="reinterpretBox" hidden>
             <summary>Reinterpret pages</summary>
@@ -474,6 +475,6 @@
 <script src="assets/vendor/UTIF-3.1.0.js?v=77017a6c82"></script>
 <script type="module" src="assets/studio2/assistant-ui.js?v=31010829bd"></script>
 <script type="module" src="assets/studio2/runtime-ui.js?v=76ecdda83c"></script>
-<script type="module" src="assets/studio/app.js?v=37990b45da"></script>
+<script type="module" src="assets/studio/app.js?v=ab113a02a6"></script>
 </body>
 </html>

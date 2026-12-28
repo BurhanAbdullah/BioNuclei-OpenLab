@@ -1,9 +1,9 @@
 // Image Studio page controller. Wires the interface to the tested engine
 // modules. All processing happens in this browser tab.
 
-import { readImage, IMAGE_NAME } from './formats.js?v=74726b8185';
+import { readImage, IMAGE_NAME } from './formats.js?v=20f6b35f5d';
 import { getPlane, planeStats, describe, StudioError, typeRange, SOFTWARE, plural, derive, DEFAULT_COLORS } from './stack.js?v=d332d25910';
-import { groupChannelFiles, mergeField, renameChannels, standardFour, dyeOfName, detectDye } from './channels.js?v=19c855dbd8';
+import { groupChannelFiles, mergeField, renameChannels, standardFour, dyeOfName, detectDye } from './channels.js?v=089ddd369c';
 import { adjustPlane } from './transmitted.js?v=b4de9652b8';
 import { mountTour } from './tour.js?v=682f8f082e';
 import { mountLayers } from './layers.js?v=ac3b2478cc';
@@ -12,7 +12,7 @@ import { mountLayout } from './layout.js?v=8edaafd093';
 import { mountShell } from './shell.js?v=ed5c1ab650';
 import { mountBench } from './bench.js?v=81657ae999';
 import { mountWorkstation } from './workstation.js?v=aa04ce41c3';
-import { buildSession, parseSession, replaySession } from './session.js?v=43df128809';
+import { buildSession, parseSession, replaySession } from './session.js?v=0eee7179ce';
 import { runTask } from './offload.js?v=c3cc537840';
 import { crop, cropZT, splitChannel, mergeChannels, reinterpretPages, project, backgroundPreview, BACKGROUND_METHODS, estimateSeconds } from './ops.js?v=f2ec1e681d';
 import { renderComposite, histogram, autoRange, windowFromBC, bcFromWindow } from './display.js?v=62d025bec9';
@@ -105,20 +105,30 @@ function setStep(step) {
 
 // ---------- opening ----------
 
-async function openBuffer(buffer, name) {
-  return readImage(buffer, { UTIF: window.UTIF, name }); // TIFF, OME-TIFF, ND2 or CZI, by the file's first bytes
+async function openBuffer(buffer, name, series = 0) {
+  return readImage(buffer, { UTIF: window.UTIF, name, series }); // TIFF, OME-TIFF, ND2, CZI or LIF, by the file's first bytes
 }
 
-async function openFile(file) {
-  const stack = await busy(`Reading ${file.name}…`, async () => openBuffer(await file.arrayBuffer(), file.name));
-  if (stack) setOriginal(stack);
+async function openFile(file, series = 0) {
+  const stack = await busy(`Reading ${file.name}…`, async () => openBuffer(await file.arrayBuffer(), file.name, series));
+  if (stack) { state.nextFile = file; setOriginal(stack); }
+}
+
+// A LIF file holds several series; the picker reopens the same file with another one.
+function showSeries(stack) {
+  const names = stack.source?.seriesNames || [], box = $('seriesBox'); if (!box) return;
+  box.hidden = names.length < 2 || !state.file;
+  if (box.hidden) return;
+  $('seriesPick').replaceChildren(...names.map((n, i) => new Option(`${i + 1}. ${n}`, i)));
+  $('seriesPick').value = String(stack.source.seriesIndex ?? 0);
+  $('seriesSay').textContent = `${names.length} series. Choosing another starts again from that series; save a session first to keep your steps.`;
 }
 
 // Several files at once: the channel files of one field (field01_DAPI.tif, field01_FITC.tif, ...),
 // merged into one image in wavelength order and named by dye.
 async function openFiles(list) {
   const files = [...list].filter(f => IMAGE_NAME.test(f.name));
-  if (!files.length) { message('Drop a TIFF, OME-TIFF, ND2 or CZI file.', 'warn'); return; }
+  if (!files.length) { message('Drop a TIFF, OME-TIFF, ND2, CZI or LIF file.', 'warn'); return; }
   if (files.length === 1) return openFile(files[0]);
   const result = await busy(`Reading ${files.length} files…`, async () => {
     const g = groupChannelFiles(files.map(f => f.name));
@@ -158,12 +168,14 @@ async function openSample() {
 
 function setOriginal(stack) {
   state.original = stack;
+  state.file = state.nextFile || null; state.nextFile = null; // only a single opened file can be reopened with another series
   state.tlPreview = false; state.bgPreview = false;
   for (const id of ['tlPreview', 'bgPreview']) { $(id).setAttribute('aria-pressed', 'false'); $(id).textContent = 'Preview on this plane'; }
   state.versions = []; state.redo = [];
   $('studioWork').hidden = false; // show first so the viewer has a width to fit to
   setCurrent(stack, true);
   setStep('inspect');
+  showSeries(stack);
   message(`Opened ${stack.source.name}: ${stack.width} × ${stack.height} px, ${plural(stack.sizeC, 'channel')}, ${plural(stack.sizeZ, 'Z plane')}, ${plural(stack.sizeT, 'time point')}.`);
 }
 
@@ -538,6 +550,7 @@ function suffix() {
 
 function wire() {
   $('studioFile').addEventListener('change', e => { const files = [...e.target.files]; e.target.value = ''; if (files.length) openFiles(files); });
+  $('seriesPick')?.addEventListener('change', e => { if (state.file) openFile(state.file, +e.target.value); });
   const drop = $('studioDrop');
   ['dragenter', 'dragover'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.add('is-over'); }));
   ['dragleave', 'drop'].forEach(t => drop.addEventListener(t, () => drop.classList.remove('is-over')));
@@ -767,7 +780,7 @@ import('./regions-ui.js?v=03af12cb8c').then(m => m.mount(studio, $('regionMount'
   $('regionMount').innerHTML = '<p class="st-note">The region module could not be loaded. Reload the page to try again.</p>';
   console.error(e);
 });
-import('./batch-ui.js?v=382d82f0f7').then(m => m.mount(studio, $('batchMount'))).catch(e => {
+import('./batch-ui.js?v=c40d44e1e4').then(m => m.mount(studio, $('batchMount'))).catch(e => {
   $('batchMount').innerHTML = '<p class="st-note">The batch module could not be loaded. Reload the page to try again.</p>';
   console.error(e);
 });
