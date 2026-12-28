@@ -4,9 +4,9 @@ import { getPlane, makeStack, SOFTWARE } from '../studio/stack.js?v=d332d25910';
 import { autoRange } from '../studio/display.js?v=62d025bec9';
 import { writeTiff, toCsv } from '../studio/export.js?v=6a55956349';
 import { runTask } from '../studio/offload.js?v=c3cc537840';
-import { frameObjects, trackNuclei, summariseTracks, ctcTable, trackedLabels, TRACK_LIMITS } from '../studio/nuclei-track.js?v=eb0516853b';
+import { frameObjects, trackNuclei, summariseTracks, ctcTable, trackedLabels, TRACK_LIMITS } from '../studio/nuclei-track.js?v=138d5031ea';
 import { syntheticMovie } from '../studio/synthetic-movie.js?v=2d4ec1b600';
-import { lineChart, lineageSvg, colourOf } from '../studio/charts.js?v=fe6f932f94';
+import { lineChart, lineageSvg, colourOf } from '../studio/charts.js?v=a0ae32c14e';
 
 const $ = id => document.getElementById(id), num = (id, d) => { const v = $(id).value.trim(); return v === '' ? d : +v; };
 const st = { stack: null, synthetic: false, t: 0, range: [0, 1], labels: null, frames: null, tracks: null, sum: null, sel: null, params: null, abort: null, play: 0, owner: null };

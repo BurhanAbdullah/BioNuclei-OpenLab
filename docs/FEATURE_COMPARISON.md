@@ -63,7 +63,7 @@ Written 24 December 2026. This compares BioNuclei Image Studio (Studio 1.x at `b
 | Nucleus or cell tracking, 2-D | Y, Experimental, synthetic movies only | P, Tracks layer (display) [N2] | – | Y, TrackMate [F2] | Y, TrackObjects [C2] | Y [I3] | Y [Z1] | Y [K2] | – | Y [Y1] | – |
 | Tracking in 3-D | P: lysosomes in 3-D (Experimental); nuclei on one plane only | – | – | Y [F2] | – | Y, 3-D and 4-D [I3] | Y [Z1] | Y [K2] | – | Y, Tracking 3D [Y1] | – |
 | Divisions and lineage | P: division candidates from size and position, Experimental | – | – | Y, TrackScheme [F2] | – | Y, lineage algorithm [I3] | Y, division [Z1] | – | – | – | – |
-| Edit tracks by hand | N | – | – | Y, since v8 [F2] | – | Y, connect and disconnect [I3] | Y, proofread in VR [Z1] | – | – | – | – |
+| Edit tracks by hand | Y, Experimental: split, join, mark or clear a division, delete, undo; recorded in the export (28 Dec 2026) | – | – | Y, since v8 [F2] | – | Y, connect and disconnect [I3] | Y, proofread in VR [Z1] | – | – | – | – |
 | Single-particle tracking, MSD, diffusion | Y, Experimental: one real bead recording (0.39 µm²/s vs trackpy 0.41, Stokes-Einstein 0.43 to 0.49); 2-D only | – | – | Y, diffusion characteristics [F2] | – | P, speed and acceleration [I3] | – | – | – | P, multiple hypothesis tracking [Y1] | – |
 | Lysosome motion (speed, MSD, alpha, motion class) | Y, Experimental | – | – | – | – | – | – | – | – | – | – |
 | Learned detectors for tracking | P: small network for nuclei only | – | – | Y, Cellpose, StarDist, YOLO [F3] | – | – | – | – | – | – | – |
@@ -127,7 +127,7 @@ Ranked by value to a cell-biology lab doing nuclei, foci, chromatin, tracking an
 
 1. **Real annotated data for foci, chromatin and tracking.** Every one of these is Experimental because no hand-annotated real set exists here. Not a code task: needs data with an open licence and annotations (see D16, D17 in `docs/DECISIONS_NEEDED.md`).
 2. **A general pretrained nuclei model on the device (StarDist-type).** Fiji, QuPath, CellProfiler and arivis offer one. StarDist's code is BSD-3; a 2-D model exported to ONNX could run in a Web Worker on CPU. *Feasible in browser*, after a licence check of each model's weights and a fair comparison on held-out data. Cellpose-SAM is large and its models are trained on CC-BY-NC data: *needs local runtime* and a licence decision.
-3. **Track editing and a lineage view.** Connect, disconnect, fix divisions by hand, as in TrackMate and Imaris. Tracking results are only as good as their correction. *Feasible in browser*.
+3. ~~**Track editing and a lineage view.**~~ Built on 28 December 2026: split, join, mark or clear a division, delete and undo in the Tracking panel, with every correction in the exported record. Studio already had a lineage view. Not yet: editing by clicking on the image, or adding a point the tracker missed.
 4. **Drift correction and rigid or affine registration over time.** Studio has a whole-image shift only. Phase correlation already exists in the code. *Feasible in browser*.
 5. **Nuclei tracking and segmentation in 3-D with a learned model.** E9 exists in Python only. *Needs local runtime* now; a small ONNX export could be *feasible in browser* on CPU for small stacks, after its own benchmark (never reuse 2-D numbers).
 6. **More formats: LIF, OIB/OIR, BigTIFF, OME-Zarr read and write, OME-TIFF write.** *Feasible in browser* for LIF, BigTIFF, OME-TIFF write and OME-Zarr. JPEG 2000 ND2 and JPEG XR CZI need a WebAssembly decoder with a compatible licence.

@@ -71,6 +71,8 @@ On synthetic movies with clear, separate nuclei, link recall was 0.998 or higher
 
 Exports: tracks CSV, per-frame CSV, label stack with track ids, Cell Tracking Challenge text, and JSON with every setting.
 
+**Correct tracks by hand.** Select a track in the table or the lineage, then split it at the frame shown, join it with another track, mark it as a daughter of a parent track (a division the tracker missed), clear its parent, or delete it. Undo goes back one correction. Points are only reassigned, never moved or added, and track numbers stay as they were. Impossible edits are refused with the reason. The JSON export lists every correction under `corrections_by_hand`. Not yet: correcting by clicking on the image, and adding a nucleus the tracker missed.
+
 ## What it reads
 
 TIFF, multipage TIFF, ImageJ hyperstacks and OME-TIFF; **Nikon ND2** and **Zeiss CZI**. The format is recognised from the file's first bytes, not its name. Pixel types are 8 and 16-bit unsigned integers and 32-bit float. Files up to 512 MiB are accepted, with up to 50 million pixels per plane and 400 million in all (a 16-bit image at that limit needs about 800 MB of memory).

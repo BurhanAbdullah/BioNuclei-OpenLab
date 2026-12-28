@@ -1,7 +1,7 @@
 // Single molecules panel: localise, link, estimate diffusion, draw and export.
 
 import { linkMolecules, analyseMolecules, syntheticMolecules, MOLECULE_LIMITS } from './molecule.js?v=12221a190a';
-import { colourOf } from './charts.js?v=fe6f932f94';
+import { colourOf } from './charts.js?v=a0ae32c14e';
 import { getPlane, makeStack, SOFTWARE } from './stack.js?v=d332d25910';
 import { planesAsTime } from './ops.js?v=f2ec1e681d';
 import { toCsv } from './export.js?v=6a55956349';
