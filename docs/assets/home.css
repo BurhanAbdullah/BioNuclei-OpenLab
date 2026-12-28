@@ -226,9 +226,3 @@
 .home-shot-play{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);box-shadow:0 6px 24px rgba(0,0,0,.45);padding:8px 16px;border-radius:999px;background:#fff;color:#7b1638;font-size:var(--fs-sm);font-weight:600}
 .home-shot:hover .home-shot-play,.home-shot:focus-visible .home-shot-play{background:#f6ebef}
 @media(min-width:1081px){.split-flip{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}}
-
-/* Full walkthrough video and its chapters */
-.walk-clip{max-width:1100px;margin:16px 0}
-.walk-clip video{width:100%;height:auto}
-.walk-chapters{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:4px 18px;padding:0;margin:12px 0 0;list-style:none;font-size:14px}
-.walk-chapters span{display:inline-block;min-width:3.2em;font-variant-numeric:tabular-nums;color:var(--muted,#5b6270)}
