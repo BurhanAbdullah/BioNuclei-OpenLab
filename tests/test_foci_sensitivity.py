@@ -58,7 +58,7 @@ def test_bright_foci_are_stable(tmp_path):
     out = sweep(tmp_path, *image(np.random.default_rng(2), amplitude=900, noise=5))
     assert out["verdict"] == "stable", out["levels"]
     assert out["rank_correlation_low_high"] > 0.9
-    assert [l["sensitivity"] for l in out["levels"]] == pytest.approx([3.333, 5, 7.5], rel=1e-3)
+    assert [lv["sensitivity"] for lv in out["levels"]] == pytest.approx([3.333, 5, 7.5], rel=1e-3)
 
 
 def test_faint_foci_are_flagged_sensitive(tmp_path):
