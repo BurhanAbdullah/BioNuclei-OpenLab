@@ -7,7 +7,7 @@ import { assign, perNucleus } from './foci.js?v=0464e292fc';
 import { imageQuality } from './regions.js?v=56b748c1a7';
 import { describe, welchT, mannWhitney, hedgesG } from './stats.js?v=da3c4c30c6';
 import { addRing } from './cells.js?v=501414d7c7';
-import { runTask } from './offload.js?v=c3cc537840';
+import { runTask } from './offload.js?v=70500ee1ed';
 import { ripleyK, toL } from './ripley.js?v=5a61a37b79';
 
 // Chromatin measures copied into each nucleus row, prefixed chromatin_.

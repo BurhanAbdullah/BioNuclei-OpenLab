@@ -11,7 +11,7 @@ import { readTiff } from './tiff.js?v=bbf7f2ae5c';
 import { getPlane, makeStack, SOFTWARE, StudioError, plural } from './stack.js?v=d332d25910';
 import { toCsv, writeTiff } from './export.js?v=4455f3011c';
 import { parseFilter, sortRows, toCsv as rowsToCsv } from './results-table.js?v=776b9b9720';
-import { mountReview } from './review-ui.js?v=285082ad03';
+import { mountReview } from './review-ui.js?v=a073863c61';
 
 const html = String.raw;
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);

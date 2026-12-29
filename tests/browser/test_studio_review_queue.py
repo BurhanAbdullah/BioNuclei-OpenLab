@@ -24,6 +24,7 @@ def test_review_queue_on_the_sample(server, browser, path):  # noqa: F811
         p.wait_for_function("window.BioNucleiStudio.reviewTool.queue?.items.length > 0", timeout=30000)
         n0 = p.evaluate("window.BioNucleiStudio.nucleiTool.result.rows.length")
         flagged = p.evaluate("window.BioNucleiStudio.reviewTool.queue.items.length")
+        assert p.evaluate("window.BioNucleiStudio.reviewTool.refresh().items.length") == flagged  # refresh() rebuilds and returns the same queue
         p.click("#rvBox summary")
         assert f"{flagged} of {n0} nuclei flagged" in p.inner_text("#rvSay")
         # Next selects the first flagged nucleus, zooms in and says why it was flagged.

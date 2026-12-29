@@ -86,5 +86,5 @@ export function mountReview(studio, root) {
   });
   studio.onObjects(refresh); studio.onChange(() => { if (!studio.nucleiTool?.result) { st.queue = null; q('#rvBox').hidden = true; } });
   q('#rvBox').hidden = true;
-  studio.reviewTool = { get queue() { return st.queue; }, next: () => step(1), lookedRight: () => q('#rvOk').click(), get reviewed() { return st.reviewed; } };
+  studio.reviewTool = { refresh() { refresh(); return st.queue; }, get queue() { return st.queue; }, next: () => step(1), lookedRight: () => q('#rvOk').click(), get reviewed() { return st.reviewed; } };
 }

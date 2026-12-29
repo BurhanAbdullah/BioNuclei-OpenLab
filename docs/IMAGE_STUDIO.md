@@ -292,6 +292,40 @@ Speed (Node 22, one thread): 0.2 s for 100 nuclei at 512 × 512, 1.3 s for 1600 
 
 Limitations: 2-D, on one plane. Results depend on segmentation and on the domain rule and k. Accuracy on real chromatin images is not measured here.
 
+### ChromatinMap: texture at several scales
+
+Status: **Experimental**. Checked against skimage and scipy and on synthetic nuclei. There is no annotated real data, so this makes no claim about biology.
+
+**ChromatinMap** (in the Chromatin panel) profiles the marker's texture in every outlined nucleus at several spatial scales s: 1, 2, 4 and 8 px by default, and 16 px optionally. For each nucleus and scale it gives:
+
+- **Texture energy (band-pass):** the standard deviation of a difference of Gaussians, G(s/2) − G(s), over the nucleus, divided by the nucleus mean. It shows how much of the variation sits in structures about s pixels across.
+- **Local heterogeneity:** the mean local coefficient of variation in a Gaussian window of σ = s.
+- **GLCM texture at distance s:** contrast, homogeneity, entropy and correlation, as skimage `graycomatrix(distances=[s])`.
+- **Dominant scale:** the scale with the largest texture energy.
+
+How it's shown and saved:
+- a spectrum chart: the median and interquartile range of texture energy at each scale, over nuclei
+- a table per scale, and the values of the nucleus selected on the image
+- maps on the image, at each scale, of band-pass texture or local heterogeneity, inside the nuclei only, with a legend and an opacity control
+- a per-nucleus CSV (the multi-scale feature vector) and a JSON record with the definitions, the image SHA-256 and the interpretation note
+
+Every Gaussian is a normalised convolution inside the nuclei, G(I·M) / G(M) (Knutsson and Westin 1993). The dark background and the nucleus outline therefore never count as texture: a uniform nucleus has zero texture at every scale. A first version that only left out pixels near the edge failed that test, with 0.047 at 1 px. A scale larger than a nucleus's inner radius is not measured for that nucleus.
+
+What it is not: these are image-derived features. They depend on the stain, the optics, the noise and the outlines, and are not by themselves measurements of chromatin compaction or epigenetic state. Compare conditions imaged the same way, with biological replicates, for example with **Compare groups** above.
+
+Limits:
+- Touching nuclei share the filter mask, so texture near a shared border mixes the two.
+- The scales are in pixels, so compare images with the same pixel size.
+- Missed or merged nuclei change every value.
+
+Checks (`tests/test_chromatinmap.py`):
+- GLCM at distances 2, 4 and 8 matches skimage.
+- The maps and every per-nucleus value match a scipy normalised convolution.
+- A uniform nucleus has zero texture at every scale.
+- Fine (σ 1) and coarse (σ 4) synthetic textures peak at 1–2 px and at 4 px or more.
+- A nucleus too small for a scale reports nothing there.
+- Browser test in Studio 1.x and 2.0 on the sample.
+
 ## Single molecules
 
 Status: **Experimental**. Validated on synthetic data only.
