@@ -7,6 +7,7 @@ import { label, otsu, cleanMask } from './labels.js?v=069e3be880';
 import { readTiff } from './tiff.js?v=bbf7f2ae5c';
 import { getPlane, SOFTWARE, StudioError } from './stack.js?v=d332d25910';
 import { toCsv } from './export.js?v=4455f3011c';
+import { FACTORS, summariseSweep } from './foci-sensitivity.js?v=5b259d05ad';
 
 const SPOT_COLUMNS = ['id', 'source', 'x', 'y', 'z', 'x_um', 'y_um', 'z_um', 'peak_x', 'peak_y', 'peak_z', 'nucleus_id', 'assignment', 'radial_position', 'volume_voxels', 'volume_um3', 'scale_diameter_px', 'area_px', 'area_um2', 'equivalent_diameter_px', 'equivalent_diameter_um', 'mean_intensity', 'max_intensity', 'integrated_intensity', 'integrated_intensity_bg_corrected', 'local_background', 'signal_to_noise', 'eccentricity', 'response'];
 const NUCLEUS_COLUMNS = ['nucleus_id', 'centroid_x', 'centroid_y', 'nucleus_area_px', 'nucleus_area_um2', 'spot_count', 'spots_per_100_px2', 'spots_per_um2', 'mean_spot_intensity', 'total_spot_integrated_intensity_bg_corrected', 'mean_spot_radial_position'];
@@ -102,6 +103,16 @@ export function mount(studio, root) {
         <h3>Summary</h3>
         <dl class="st-meta" id="fociSummary"></dl>
         <p class="ws-muted">A detected spot is a local intensity peak. It is not assumed to be one molecule or one particle.</p>
+        <details class="fs" id="fsBox"><summary>How sensitive is the count to the threshold?</summary>
+          <p class="ws-muted">Detects again with sensitivity two thirds of yours and one and a half times yours, all other settings unchanged, and compares the foci per nucleus. Counts always move with the threshold; this shows how much, and whether nuclei keep their order.</p>
+          <div class="st-row"><button class="ws-btn small" type="button" id="fsRun">Test lower and higher thresholds</button></div>
+          <div id="fsOut" hidden>
+            <div class="st-table-wrap" tabindex="0" role="region" aria-label="Foci counts at three thresholds"><table class="st-table" id="fsTable"></table></div>
+            <p id="fsSay" role="status"></p>
+            <p class="ws-fine" id="fsConv"></p>
+            <div class="st-row"><button class="ws-btn ghost small" type="button" id="fsCsv">Per-nucleus counts CSV</button><button class="ws-btn ghost small" type="button" id="fsJson">Sensitivity (JSON)</button></div>
+          </div>
+        </details>
         <div id="nucTableWrap" hidden>
           <h3>Per nucleus</h3>
           <div class="st-table-wrap" tabindex="0" role="region" aria-label="Foci per nucleus"><table class="st-table" id="nucTable"></table></div>
@@ -195,11 +206,14 @@ export function mount(studio, root) {
   }
 
   // ---------- detection ----------
+  const options = () => ({ method: q('#fociMethod').value, diameter: num('#fociDiam', 3.5), sensitivity: num('#fociSens', 5), minDistance: num('#fociDist'), minArea: num('#fociMinA', 1), maxArea: num('#fociMaxA', Infinity), calibration: cal(),
+    split: q('#fociSplit').checked, minDiameter: num('#fociDmin', 2), maxDiameter: num('#fociDmax', 8) });
+
   async function run() {
     const s = studio.stack; if (!s) return;
-    const c = +q('#fociChannel').value, method = q('#fociMethod').value;
-    const opts = { method, diameter: num('#fociDiam', 3.5), sensitivity: num('#fociSens', 5), minDistance: num('#fociDist'), minArea: num('#fociMinA', 1), maxArea: num('#fociMaxA', Infinity), calibration: cal(),
-      split: q('#fociSplit').checked, minDiameter: num('#fociDmin', 2), maxDiameter: num('#fociDmax', 8) };
+    const c = +q('#fociChannel').value;
+    const opts = options();
+    q('#fsOut').hidden = true; sweep = null; // a new detection makes the old threshold test out of date
     const is3d = use3d();
     if (!(opts.diameter > 0) || !(opts.sensitivity > 0)) { studio.message('Spot diameter and sensitivity must be positive numbers.', 'error'); return; }
     const t0 = performance.now();
@@ -225,8 +239,44 @@ export function mount(studio, root) {
     }
   }
 
+  // ---------- threshold sensitivity ----------
+  let sweep = null;
+  async function sweepRun() {
+    const s = studio.stack, r = st.result;
+    if (!s || !r || st.stale) { studio.message('Detect spots on this plane first.', 'error'); return null; }
+    if (r.is3d) { studio.message('The threshold test works on one plane for now. Untick 3-D, detect, then test.', 'error'); return null; }
+    const opts = options(), plane = getPlane(s, { c: r.channel, z: r.z, t: r.t }), levels = [];
+    for (const f of FACTORS) {
+      const o = { ...opts, sensitivity: opts.sensitivity * f };
+      const out = await studio.task(`Detecting at sensitivity ${+o.sensitivity.toPrecision(3)}…`, 'detect', [plane, s.width, s.height, o]);
+      if (!out) return null;
+      levels.push({ sensitivity: +o.sensitivity.toPrecision(4), spots: out.spots });
+    }
+    sweep = { ...summariseSweep(levels, st.nuclei?.labels || null, s.width, s.height, cal()), settings: { ...opts, calibration: undefined }, channel: r.channel, channel_name: s.channels[r.channel].name, z: r.z, t: r.t };
+    const L = sweep.levels, n = v => (v == null ? 'n/a' : fmt(v));
+    q('#fsTable').innerHTML = `<thead><tr><th>Threshold</th><th>Sensitivity</th><th>Spots</th><th>Foci per nucleus, mean</th><th>median</th><th>Nuclei with foci</th></tr></thead><tbody>${L.map((l, i) => `<tr${i === 1 ? ' class="is-chosen"' : ''}><td>${['Lower', 'Yours', 'Higher'][i]}</td><td>${l.sensitivity}</td><td>${l.spots}</td><td>${n(l.foci_per_nucleus_mean)}</td><td>${n(l.foci_per_nucleus_median)}</td><td>${l.nuclei_with_foci_percent == null ? 'n/a' : `${fmt(l.nuclei_with_foci_percent)}%`}</td></tr>`).join('')}</tbody>`;
+    q('#fsSay').textContent = `${sweep.verdict === 'unknown' ? '' : `Sensitivity index ${fmt(sweep.sensitivity_index)}: ${sweep.verdict}. `}${sweep.message}${st.nuclei ? '' : ' Load nuclei to compare counts per nucleus; without them the index uses the total spots.'} Spots added or removed by hand are not included.`;
+    q('#fsSay').className = sweep.verdict === 'sensitive' ? 'st-warn' : '';
+    q('#fsConv').textContent = `The index is (lower − higher) / yours, in foci per nucleus. Labels: ${sweep.convention}`;
+    q('#fsOut').hidden = false;
+    studio.message(`Threshold test: ${sweep.verdict}.`, sweep.verdict === 'sensitive' ? 'warn' : '');
+    return sweep;
+  }
+  q('#fsRun').addEventListener('click', sweepRun);
+  q('#fsCsv').addEventListener('click', () => {
+    if (!sweep) return; const [lo, mid, hi] = sweep.counts;
+    const rows = Object.keys(mid).map(id => ({ nucleus_id: +id, [`foci_at_${sweep.levels[0].sensitivity}`]: lo[id] ?? 0, [`foci_at_${sweep.levels[1].sensitivity}`]: mid[id], [`foci_at_${sweep.levels[2].sensitivity}`]: hi[id] ?? 0 }));
+    studio.download(`${(studio.stack.source?.name || 'image').replace(/\.[^.]+$/, '')}_foci_threshold_test.csv`, toCsv(rows, Object.keys(rows[0] || { nucleus_id: 0 })), 'text/csv');
+  });
+  q('#fsJson').addEventListener('click', () => {
+    if (!sweep) return; const s = studio.stack; const { counts, ...rest } = sweep;
+    studio.download(`${(s.source?.name || 'image').replace(/\.[^.]+$/, '')}_foci_threshold_test.json`, JSON.stringify({ software: SOFTWARE, kind: 'Foci threshold sensitivity', created: new Date().toISOString(),
+      image: { name: s.source?.name, sha256: s.source?.sha256 || null }, ...rest }, null, 2) + '\n', 'application/json');
+  });
+
   // For the assistant (Studio 2.0): the same controls, then the same run.
   studio.fociTool = {
+    thresholdTest: sweepRun,
     get result() { return st.result && !st.stale ? st.result : null; },
     async run({ channel = null, diameter = null, sensitivity = null } = {}) {
       if (channel != null) { q('#fociChannel').value = String(channel); q('#fociChannel').dataset.touched = '1'; }
