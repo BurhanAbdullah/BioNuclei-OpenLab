@@ -14,7 +14,7 @@ import { classifyPixels } from './classifier.js?v=934791e211';
 import { segmentSmall } from './smallnet.js?v=cdfa2565fd';
 
 import { segmentWith, cellTerritories } from './segment-methods.js?v=4d16833126';
-import { analyseChromatin } from './chromatin.js?v=b2970ac0be';
+import { analyseChromatin } from './chromatin.js?v=c1f46f7086';
 import { adjustTransmitted } from './transmitted.js?v=b4de9652b8';
 
 export const TASKS = {

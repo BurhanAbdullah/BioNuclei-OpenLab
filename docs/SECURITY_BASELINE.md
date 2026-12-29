@@ -36,6 +36,8 @@ Date: 13 December 2026. Commit inspected: `d5f1ac4` (main), plus the fix in this
 | SEC-016 | Request for RSA-1024 | Not adopted | RSA-1024 gives about 80-bit security, and NIST disallowed it after 2013 (SP 800-131A). The data at rest already uses AES-256-GCM (256-bit keys). Any future public-key use should be RSA-3072, X25519 or Ed25519. |
 | SEC-017 | Hiding code from reverse engineering | Needs your decision D14 | The repository is public and every script the browser runs can be read by any visitor. Obfuscation slows reading but does not protect. Real secrecy means keeping logic and data on the server and making the repository private. See `DECISIONS_NEEDED.md` D14. |
 | SEC-018 | Local runtime bridge for Studio 2.0 | Done, Experimental | `bionuclei-runtime` listens on 127.0.0.1 only, checks Host (DNS rebinding) and Origin, answers Private Network Access preflights only for listed sites, needs a pairing code then a 12-hour origin-bound token, takes image and job ids instead of paths, needs approval for compute tools, encrypts images and results with AES-256-GCM, keeps an audit log without image data, and stops cancelled steps by restarting the BioMCP process. See `LOCAL_RUNTIME.md`. Tests: `test_runtime_security.py`, `test_runtime_bridge.py`. |
+| SEC-019 | Clickjacking (pages framed by another site) | Implemented 29 Dec 2026 | GitHub Pages cannot send `frame-ancestors`, and browsers ignore it in a `<meta>` policy. Every page now loads `assets/frame-guard.js` first, which hides the page inside another site's frame. Verified by `tests/browser/test_frame_guard.py` and `tests/test_frame_guard_pages.py`. |
+| SEC-020 | Job access through the HTTP API | Verified 29 Dec 2026 | Another guest, no token, fake bearer tokens, hostile job ids (traversal, SQL text, 5,000 characters) and hostile file names all fail on every job route, with 4xx answers and no crash. `tests/test_api_access_control.py`, 58 tests. |
 
 ### SEC-001. The HTTP MCP server was open to the network and could read or write any file
 
@@ -113,6 +115,26 @@ Date: 13 December 2026. Commit inspected: `d5f1ac4` (main), plus the fix in this
 
 - **Evidence.** No module in `src/`, `webapp/` or `biomcp/` sends commands to microscope hardware. `microscope-integration` covers exporting files only.
 - **Rule for the future.** Any future hardware control must go through a separate gateway with device authentication, command allowlists and parameter bounds, and must require human approval for physical actions. The public website must never reach it.
+
+### SEC-019. Pages could be framed by another site (clickjacking)
+
+- **Evidence.** The site is served by GitHub Pages, which sends no `X-Frame-Options` or `frame-ancestors` header. The pages' `<meta>` Content-Security-Policy cannot carry `frame-ancestors`, because browsers ignore it there. Another site could show a page, for example the Lab sign-in or upload, inside an invisible frame and trick a visitor into clicking.
+- **Fix.** `docs/assets/frame-guard.js` runs first in every `<head>`, before anything is drawn. Inside a frame from another origin it hides the page and tries to take over the window. Chrome refuses the take-over without a click, so the page simply stays hidden. Frames from this same site still work. `scripts/frame_guard.py` adds it to every page, and the V2 template carries it.
+- **Limits.** A script guard is weaker than the header: it does nothing if scripts are disabled. With scripts off, nothing on these pages that could be clicked does anything either. The header would need hosting that can send it (a CDN or another host in front of Pages), which costs money and is the maintainer's decision.
+- **Verification.** `tests/browser/test_frame_guard.py` frames four pages from another origin: sandboxed, unsandboxed, the home page, Lab, Studio and a V2 page. It checks each is hidden, and that a normal visit and a frame from this site still show. `tests/test_frame_guard_pages.py` checks every page in `docs/` loads the guard before any other script and has a policy. `home.html`, a redirect page, had no policy and now has one.
+
+### SEC-020. Job access control on the HTTP API, tested from outside
+
+- **Evidence.** Isolation between owners was tested at the storage layer (`tests/test_secure_storage.py`), but not through the HTTP routes that an attacker would use.
+- **Verification.** `tests/test_api_access_control.py`, 58 tests against `webapp.community_app`. One guest owns a job. Another guest gets 404 on every job route: read, progress, download, result file, preview, delete and research-copy delete. The job is still there afterwards, and the other guest's list is empty. No token, a short token, a fake bearer session and HTTP Basic credentials are refused on every route, including `/analyze` and `/jobs`. Hostile job ids (encoded traversal, a NUL byte, SQL text, 5,000 characters) give 4xx, never a crash, and the jobs table survives. Hostile file names (`../../etc/passwd`, the database name, the key file) are refused. `/admin/backup` needs its own token. `/jobs/..` is normalised to `/` by the client and returns the public status page, with no job data.
+- **Result.** No weakness found. Job ids are only looked up in the database by owner, file names come from a fixed list, and guest identity is the SHA-256 of a 256-bit token.
+
+### Re-check on 29 December 2026
+
+- Pillow (D15): 13.0.0 is still the latest release, with no fix for CVE-2026-137940. `ImageMath` is still never called in `src`, `webapp`, `scripts` or `tests`, so the fault is not reachable through BioNuclei.
+- Every page: script policy present, no `unsafe-inline` or `eval`, scripts only from this site, and the only two inline scripts are pinned by SHA-256 hashes that match their contents.
+- No secret-like strings or key files are tracked in the repository.
+- Hiding the code (SEC-017, D14): unchanged. A public repository and a static site cannot be made proof against reverse engineering, because the browser must receive every script it runs, and obfuscation only slows a reader down. What stays private is what never reaches the browser: keys, the server's stored data and anything kept server-side.
 
 ## Bandit medium findings reviewed and dismissed
 
