@@ -4,6 +4,7 @@
 import { CLASS_COLOURS, nice, numericColumns, classify, histogram, spatialStats, median } from './phenotype.js?v=d23bb34623';
 import { learnClasses } from './objectclass.js?v=3ffb541b00';
 import { SOFTWARE } from './stack.js?v=d332d25910';
+import { mountRipley } from './ripley-ui.js?v=8ffc0a5451';
 import { toCsv } from './export.js?v=4455f3011c';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -40,8 +41,10 @@ export function mountPhenotype(studio, root, spatialRoot) {
       <div class="st-row"><label><span>Neighbour distance (<span id="spUnit">px</span>)</span> <input id="spR" type="number" min="1" step="any" value="60"></label></div>
       <div class="st-row"><label><input type="checkbox" id="spClasses" checked> Compare the classes from Phenotype</label><button class="ws-btn small" type="button" id="spRun">Measure</button></div>
       <div id="spOut" hidden></div>
+      <div id="rkMount"></div>
     </div>`;
   const q = s => root.querySelector(s), p = s => spatialRoot.querySelector(s);
+  let rk = null; // Ripley's K and L, mounted below
   // Nuclei outlined on another image or plane are never gated or measured on this one.
   const stale = () => !!studio.labelLayer?.state.stale;
   const result = () => stale() ? null : studio.nucleiTool?.result || null;
@@ -60,7 +63,7 @@ export function mountPhenotype(studio, root, spatialRoot) {
   function refresh() {
     const r = result(); st.rows = rows(); const cols = numericColumns(st.rows), ok = cols.length > 1;
     q('#phNone').hidden = ok; q('#phBody').hidden = !ok; const some = r?.rows.length > 1; p('#spNone').hidden = some; p('#spBody').hidden = !some;
-    if (r?.rows !== seen) { seen = r?.rows; p('#spOut').hidden = true; st.spatial = null; }
+    if (r?.rows !== seen) { seen = r?.rows; p('#spOut').hidden = true; st.spatial = null; rk?.clear(); }
     const old = 'The outlined nuclei belong to another image or plane. Outline the nuclei here first.';
     q('#phNone').textContent = stale() ? old : 'Outline the nuclei in Segmentation first. Every nucleus then appears here as a point.';
     p('#spNone').textContent = stale() ? old : 'Outline the nuclei in Segmentation first. This tool measures how they are spread out.';
@@ -206,8 +209,10 @@ export function mountPhenotype(studio, root, spatialRoot) {
     }
   });
 
+  // Ripley uses every outlined nucleus: its edge correction already accounts for the border.
+  rk = mountRipley(studio, p('#rkMount'), { rows: () => result()?.rows || [], px, name, software: SOFTWARE });
   let unit = null;
-  const later = () => requestAnimationFrame(() => { const u = px() ? 'µm' : 'px'; if (u !== unit) { unit = u; p('#spUnit').textContent = u; if (px()) p('#spR').value = +(60 * px()).toPrecision(2); } refresh(); });
+  const later = () => requestAnimationFrame(() => { const u = px() ? 'µm' : 'px'; if (u !== unit) { unit = u; p('#spUnit').textContent = u; if (px()) p('#spR').value = +(60 * px()).toPrecision(2); rk?.sync(); } refresh(); });
   studio.onObjects(() => {
     st.gateX = st.gateY = null;
     if (st.examples.size || st.learned) { st.examples.clear(); st.learned = null; st.mode = 'gates'; q('input[name=phMode][value=gates]').checked = true; q('#phLearnSay').textContent = 'The nuclei were outlined again, so the examples were cleared.'; }

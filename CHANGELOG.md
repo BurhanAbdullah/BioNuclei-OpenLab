@@ -4,6 +4,10 @@ Notable changes to the website, Image Studio and the Lab. Science results are re
 
 ## Unreleased
 
+### Ripley's K and L in the Spatial panel (29 December 2026)
+
+- **Clustering across distances**: Ripley's K with edge correction for the image rectangle, plotted as L(r) − r against a band from 19 to 999 random patterns, with a global test (p). Curve CSV and JSON record. Checked against the definition of K and numerical integration; it finds clustered and lattice patterns, and rejects random ones at about its stated rate. Experimental; one image at a time.
+
 ### BioImagingMCP on the site (29 December 2026)
 
 - `biomcp.html` is now the BioImagingMCP page (the project formerly called BioMCP; same repository, renamed). It shows the current install steps, the four demo videos, the eight areas it covers, its safety rules, and its counted and measured figures (73 tools, 25 servers, F1 0.684 on 50 BBBC038 test images), each checked against that repository's code and VALIDATION.md. The address is unchanged, so old links work. The menu says BioImagingMCP on every page.

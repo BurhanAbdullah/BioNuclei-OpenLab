@@ -378,6 +378,32 @@ Limits: no edge correction, so the ratio reads slightly high with few nuclei. Nu
 
 Checks: distances, neighbour counts and pairs equal SciPy's `cKDTree` for 2, 50 and 800 points, and on the sample image. An even grid scores 2, random points score 0.9 to 1.1, clustered points score below 0.6. Expected pairs agree with the exact formula within 3 percent. See `tests/test_phenotype_js.py` and `tests/browser/test_studio_shell.py`.
 
+### Clustering across distances (Ripley's K and L)
+
+Status: **Experimental**. Checked on synthetic point patterns.
+
+**Clustering across distances** compares the nuclei with random placement at 40 distances, from 0 to the largest you set (by default a quarter of the shorter side of the image).
+
+- **K(r)** counts the neighbours within r of each nucleus, with Ripley's isotropic edge correction for the image rectangle. A nucleus near the border has part of its circle outside the image, so its neighbours count more.
+- **L(r) − r** is the square root of K/π, minus r. It is near 0 for random placement, above 0 when nuclei are clustered at that distance, and below 0 when they are evenly spaced.
+- **The grey band** is the range of L(r) − r over 19 to 999 random patterns with the same number of nuclei, in the same rectangle, from a fixed seed.
+- **The global test** compares the largest |L(r) − r| with those patterns (Loosmore and Ford 2006). p = (1 + patterns at least as extreme) / (patterns + 1). Report this, not single crossings of the band: a curve crosses a pointwise band somewhere by chance fairly often.
+- It uses every outlined nucleus, including those touching the border, because the edge correction accounts for the border.
+- **Curve CSV** and **Summary (JSON)** keep the radii, the curve, the band, p, the seed and the image's SHA-256.
+
+Limits:
+- Below about one nucleus diameter the curve dips, because nuclei cannot overlap. That is not even spacing.
+- Distances above half the shorter side rest on few pairs and on a large edge correction.
+- Missed or merged nuclei change the curve.
+- It works on one image at a time; comparing curves across biological replicates is not built yet.
+
+Checks (`tests/test_ripley.py`):
+- The edge weight matches numerical integration of the circle inside the rectangle, for 300 random points and radii and for points on a corner.
+- K matches its definition, with every pair's weight integrated numerically.
+- Clustered (Thomas process) points sit above the band, and a jittered lattice sits below it; both give p ≤ 0.01. Random points give p > 0.05.
+- Over 60 random patterns, the test rejected at p ≤ 0.05 no more than 7 times.
+- astropy's `RipleysKEstimator(mode="ripley")` was tried as a reference and differs from the definition by up to 2% at larger radii on the same points (Studio: within 10⁻⁵). We do not know why, so it is not used as a reference.
+
 ## 3-D view, animation and recording
 
 The 3-D step renders a Z-stack as a volume on the graphics card with WebGL 2. It is a ray caster written for Image Studio, with no extra library, so it loads with the page and works offline once the page is cached. A 2-D image cannot be shown in 3-D, and the page says so.
