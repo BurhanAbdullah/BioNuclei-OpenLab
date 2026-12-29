@@ -4,6 +4,11 @@ Notable changes to the website, Image Studio and the Lab. Science results are re
 
 ## Unreleased
 
+### Security: clickjacking guard and API access tests (29 December 2026)
+
+- Every page now refuses to show inside another site's frame (GitHub Pages cannot send the header that does this). `home.html` gained a script policy.
+- 58 new tests attack the analysis server's job API from outside: another guest, missing or fake tokens, hostile job ids and file names. No weakness found. See SEC-019 and SEC-020 in `docs/SECURITY_BASELINE.md`.
+
 ### BioImagingMCP on the site (29 December 2026)
 
 - `biomcp.html` is now the BioImagingMCP page (the project formerly called BioMCP; same repository, renamed). It shows the current install steps, the four demo videos, the eight areas it covers, its safety rules, and its counted and measured figures (73 tools, 25 servers, F1 0.684 on 50 BBBC038 test images), each checked against that repository's code and VALIDATION.md. The address is unchanged, so old links work. The menu says BioImagingMCP on every page.
