@@ -1,6 +1,6 @@
 // Batch panel: choose files, use the settings of Segmentation and Foci, get one table for all.
 
-import { analyseFile, compareGroups, groupOf } from './batch.js?v=020fff19a5';
+import { analyseFile, compareGroups, groupOf } from './batch.js?v=40634328d4';
 import { readImage, IMAGE_NAME } from './formats.js?v=20f6b35f5d';
 import { SOFTWARE, derive } from './stack.js?v=d332d25910';
 import { groupChannelFiles, commonChannels, mergeField } from './channels.js?v=089ddd369c';
@@ -25,6 +25,7 @@ export function mount(studio, root) {
       <li><label><input type="checkbox" id="baRing"><span><b>Measure the ring around each nucleus</b><small id="baRingSay"></small></span></label></li>
       <li><label><input type="checkbox" id="baSpots"><span><b>Count spots (foci)</b><small id="baSpotSay"></small></span></label><label class="ba-ch">Channel <input id="baSpot" type="number" min="1" max="20" value="2"></label></li>
       <li><label><input type="checkbox" id="baChrom"><span><b>Count chromatin domains</b><small id="baChromSay"></small></span></label><label class="ba-ch">Channel <input id="baChromCh" type="number" min="1" max="20" value="1"></label></li>
+      <li><label><input type="checkbox" id="baClus"><span><b>Measure clustering (Ripley's L)</b><small>Mean of L(r) − r up to the distance, edge-corrected. Above 0 clustered, below 0 evenly spaced. One value per image, so replicates can be compared.</small></span></label><label class="ba-ch">Up to <input id="baClusR" type="number" min="0" step="any" value="50"></label><label class="ba-ch"><select id="baClusU" aria-label="Unit of the distance"><option>µm</option><option>px</option></select></label></li>
       <li class="is-on"><span><b>Measure and collect</b><small>One row per nucleus, one row per file.</small></span></li>
     </ol>
     <div class="st-row"><button class="ws-btn ghost small" type="button" id="baSave">Save pipeline</button><label class="rg-load">Load pipeline <input id="baLoad" type="file" accept=".json,application/json"></label></div>
@@ -48,6 +49,7 @@ export function mount(studio, root) {
     return { nuclearChannel: Math.max(1, n('baNuc', 1)) - 1, projection: q('#baZ').value, method: chosen ? 'methods' : q('#baMethod').value, methods: chosen ? studio.segmentationMethodOptions() : null, chromatin: chrom, align: on('#baAlign') ? { maxShift: n('alMax', 50) } : null, background: on('#baBg') ? bg : null,
       segmentation: { smooth: n('morphSmooth', 1), minArea: n('morphMinArea', 80), split: el('morphSplit')?.checked ?? true, minDistance: n('morphSeed', 8), excludeBorder: el('morphBorder')?.checked ?? false }, network: { minArea: n('netMin', 20), shrink: n('netShrink', 1) },
       ring: on('#baRing') ? { width: Math.max(1, n('ringWidth', 5)), gap: Math.max(0, n('ringGap', 1)) } : null,
+      clustering: on('#baClus') ? { distance: n('baClusR', 50), unit: q('#baClusU').value === 'px' ? 'px' : 'µm' } : null,
       spots: on('#baSpots') ? { channel: Math.max(1, n('baSpot', 2)) - 1, options: { method: method === 'log' || method === 'dog' ? method : 'log', diameter: n('fociDiam', 3.5), sensitivity: n('fociSens', 5), minDistance: n('fociDist', null) } } : null };
   }
   function say() {
@@ -60,7 +62,8 @@ export function mount(studio, root) {
   // A pipeline file holds settings only, never images or file names.
   function applyPipeline(p) {
     const put = (id, v) => { const e = el(id); if (!e || v == null) return; if (e.type === 'checkbox') e.checked = !!v; else if (e.tagName === 'SELECT') { if ([...e.options].some(o => o.value === String(v) && !o.disabled)) e.value = String(v); } else if (Number.isFinite(+v)) e.value = String(+v); e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })); }, g = p.segmentation || {};
-    put('baNuc', (p.nuclearChannel ?? 0) + 1); put('baZ', p.projection); put('baMethod', p.method); for (const [id, v] of [['baAlign', p.align], ['baBg', p.background], ['baRing', p.ring], ['baSpots', p.spots], ['baChrom', p.chromatin]]) put(id, v ? 1 : 0);
+    put('baNuc', (p.nuclearChannel ?? 0) + 1); put('baZ', p.projection); put('baMethod', p.method); for (const [id, v] of [['baAlign', p.align], ['baBg', p.background], ['baRing', p.ring], ['baSpots', p.spots], ['baChrom', p.chromatin], ['baClus', p.clustering]]) put(id, v ? 1 : 0);
+    if (p.clustering) { put('baClusR', p.clustering.distance); put('baClusU', p.clustering.unit); }
     put('alMax', p.align?.maxShift); put('bgMethod', p.background?.method); put('bgSize', p.background?.size); put('morphSmooth', g.smooth); put('morphMinArea', g.minArea); put('morphSplit', g.split); put('morphSeed', g.minDistance); put('morphBorder', g.excludeBorder); put('netMin', p.network?.minArea); put('netShrink', p.network?.shrink); put('ringWidth', p.ring?.width); put('ringGap', p.ring?.gap);
     if (p.spots) { put('baSpot', (p.spots.channel ?? 1) + 1); put('fociMethod', p.spots.options?.method); put('fociDiam', p.spots.options?.diameter); put('fociSens', p.spots.options?.sensitivity); }
     say();
@@ -138,7 +141,7 @@ export function mount(studio, root) {
       if (source === 'sheet') { const f = q('#baSheet').files[0]; if (!f) { studio.message('Choose the sample sheet first.', 'error'); return; } sheet = parseSheet(await f.text()); }
       const design = buildDesign(r.paths || r.summaries.map(s => ({ name: s.file })), { source, pattern: q('#baPat').value.trim() || DEFAULT_PATTERN, sheet });
       const measures = [...new Set(r.nuclei.flatMap(Object.keys))].filter(k => /^(area_px|area_um2|circularity|spot_count|chromatin_|mean_)/.test(k) && r.nuclei.some(x => Number.isFinite(x[k])));
-      const sum = summarise(design, r.nuclei.filter(x => !x.touches_border), r.summaries, { measures, imageMeasures: ['nuclei'], fociAtLeast: r.settings.spots ? 1 : null });
+      const sum = summarise(design, r.nuclei.filter(x => !x.touches_border), r.summaries, { measures, imageMeasures: ['nuclei', ...(r.settings.clustering ? ['clustering_mean_L_minus_r'] : [])], fociAtLeast: r.settings.spots ? 1 : null });
       const keys = sum.valueKeys, sel = q('#baMeasure'), want = sel.value && keys.includes(sel.value) ? sel.value : (keys.find(k => k === 'spot_count') || keys.find(k => k === 'chromatin_domain_count') || keys[0]);
       sel.innerHTML = keys.map(k => `<option value="${esc(k)}" ${k === want ? 'selected' : ''}>${esc(k.replace(/_/g, ' '))}</option>`).join('');
       const cmp = compareReplicates(sum, want, { reference: q('#baRef').value.trim() || null, paired: q('#baPaired').checked });

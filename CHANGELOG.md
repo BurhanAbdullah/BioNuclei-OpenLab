@@ -4,6 +4,10 @@ Notable changes to the website, Image Studio and the Lab. Science results are re
 
 ## Unreleased
 
+### Clustering compared across biological replicates (29 December 2026)
+
+- Batch: a **Measure clustering (Ripley's L)** step gives each image one edge-corrected clustering value, which **Summarise by replicate** compares across conditions with the existing replicate-level tests. Files without a pixel size are not mixed in when the distance is in µm. Experimental.
+
 ### Ripley's K and L in the Spatial panel (29 December 2026)
 
 - **Clustering across distances**: Ripley's K with edge correction for the image rectangle, plotted as L(r) − r against a band from 19 to 999 random patterns, with a global test (p). Curve CSV and JSON record. Checked against the definition of K and numerical integration; it finds clustered and lattice patterns, and rejects random ones at about its stated rate. Experimental; one image at a time.
