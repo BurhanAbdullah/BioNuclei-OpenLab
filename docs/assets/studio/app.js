@@ -815,7 +815,7 @@ import('./regions-ui.js?v=adff39c72c').then(m => m.mount(studio, $('regionMount'
   $('regionMount').innerHTML = '<p class="st-note">The region module could not be loaded. Reload the page to try again.</p>';
   console.error(e);
 });
-import('./batch-ui.js?v=cfc5a5af6f').then(m => m.mount(studio, $('batchMount'))).catch(e => {
+import('./batch-ui.js?v=3a89f69d0d').then(m => m.mount(studio, $('batchMount'))).catch(e => {
   $('batchMount').innerHTML = '<p class="st-note">The batch module could not be loaded. Reload the page to try again.</p>';
   console.error(e);
 });

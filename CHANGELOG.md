@@ -4,6 +4,10 @@ Notable changes to the website, Image Studio and the Lab. Science results are re
 
 ## Unreleased
 
+### Technical replicates (29 December 2026)
+
+- Batch replicate design: an optional technical level (condition → biological replicate → technical replicate → image → nucleus), from folders, file names or the sample sheet. Technical replicates are averaged within each biological replicate before any test, and tests use biological replicates only.
+
 ### Security: clickjacking guard and API access tests (29 December 2026)
 
 - Every page now refuses to show inside another site's frame (GitHub Pages cannot send the header that does this). `home.html` gained a script policy.
