@@ -32,7 +32,10 @@ def api(tmp_path, monkeypatch):
         )
         conn.commit()
     from webapp.community_app import app
-    return TestClient(app, raise_server_exceptions=False)
+    # Each test comes from its own address, so these many requests never use up the rate-limit budget that
+    # other test files share with the same app (tests/test_community_limits.py expects a fresh one).
+    api.n = getattr(api, "n", 0) + 1
+    return TestClient(app, raise_server_exceptions=False, client=(f"198.51.100.{api.n % 250 + 1}", 50000))
 
 
 ROUTES = [
