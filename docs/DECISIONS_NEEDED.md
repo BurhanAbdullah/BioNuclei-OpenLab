@@ -129,3 +129,25 @@ Options:
 - **A, recommended:** train only on openly licensed data now (CC BY, CC0 and similar) and say so. Ask the Van Valen lab whether a model trained on DynamicNuclearNet may be released under MIT. Ask the Cell Tracking Challenge organisers as in D16.
 - **B:** train a separate research-only model on DynamicNuclearNet, never shipped in BioNuclei and labelled non-commercial. This adds a second licence to explain.
 - **C:** use openly licensed data only, permanently.
+
+## D18. A pretrained nucleus model in Studio: StarDist weights (29 December 2026)
+
+Fiji, QuPath, CellProfiler and arivis ship a general pretrained nucleus model; Studio does not (gap 2 in `docs/FEATURE_COMPARISON.md`). The usual choice is StarDist's `2D_versatile_fluo`.
+
+What I could check:
+- StarDist's code is BSD-3-Clause.
+- The README says `2D_versatile_fluo` and `2D_paper_dsb2018` were trained on a subset of the DSB 2018 challenge data. That is BBBC038, which is CC0 and already used here for E7.
+- The README states no separate licence for the trained weights, which are published in the repository's GitHub releases.
+- The BioImage Model Zoo copy (Zenodo record 6326367) declares its own licence in `rdf.yaml`, but the fetch service refused that page twice on 29 December 2026, so I have not read it.
+- `2D_versatile_he` is trained on MoNuSeg and TNBC data, whose terms differ; it is not proposed here.
+
+Two scientific points, whatever is decided:
+- BBBC038 is its training data, so E7 cannot be used to score it fairly.
+- BBBC039 images may overlap the DSB 2018 sources. The overlap must be checked before any comparison with the frozen BioNuclei model is published.
+
+Options:
+- **A, recommended:** read the Model Zoo licence. If it is permissive, or the StarDist authors confirm in writing that the weights may be redistributed under BSD-3, ship `2D_versatile_fluo` as an optional download that Studio fetches only when asked. Run it on the CPU in a Web Worker, label it Experimental, and score it only on data outside DSB 2018 (for example S-BIAD634).
+- **B:** don't redistribute. Studio downloads the weights from StarDist's own release when the user asks, and shows the source and terms first.
+- **C:** no third-party model. Train a small model here on openly licensed data only.
+
+Until this is decided, no StarDist weights are added to the repository or the site.
