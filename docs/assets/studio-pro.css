@@ -539,3 +539,16 @@ body.studio.ly-compact #studioMain .st-row{margin:4px 0;gap:6px}
 .rk-band{fill:currentColor;opacity:.14}
 .rk-zero{stroke:currentColor;opacity:.45;stroke-dasharray:4 3}
 .rk-obs{fill:none;stroke:#c2185b;stroke-width:2}
+
+/* ChromatinMap */
+.cm-scales{display:flex;flex-wrap:wrap;gap:.4rem 1rem;border:0;padding:0;margin:.5rem 0}
+.cm-scales legend{font-weight:600;margin-bottom:.2rem}
+.cm-um{opacity:.7;font-size:.85em}
+.cm-chart{width:100%;max-width:460px;height:auto;margin:.5rem 0;font-size:11px}
+.cm-chart text{fill:currentColor;opacity:.8}
+.cm-band{fill:#7e03a8;opacity:.18}
+.cm-line{fill:none;stroke:#7e03a8;stroke-width:2}
+.cm-dot{fill:#7e03a8}
+.cm-legend{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;font-size:.85rem;margin:.3rem 0}
+.cm-legend i{display:inline-block;width:160px;height:10px;border-radius:3px}
+.cm-legend small{flex-basis:100%;opacity:.75}

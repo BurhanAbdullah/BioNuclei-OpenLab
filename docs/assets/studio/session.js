@@ -106,6 +106,6 @@ export async function replaySession(original, session, { run = defaultRun, onSte
 }
 
 async function defaultRun(op, args) {
-  const { TASKS } = await import('./tasks.js?v=2e1fab2e54');
+  const { TASKS } = await import('./tasks.js?v=b433d1b816');
   return TASKS[op](...args);
 }
