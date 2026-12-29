@@ -12,8 +12,10 @@ import { mountPalette } from './palette.js?v=7771d3f5e8';
 import { mountLayout } from './layout.js?v=8edaafd093';
 import { mountShell } from './shell.js?v=ed5c1ab650';
 import { mountBench } from './bench.js?v=81657ae999';
+import { mountScorecard } from './quality-scorecard-ui.js?v=0faf2334d6';
+import { setCalibration } from './calibration.js?v=38cd72df6e';
 import { mountWorkstation } from './workstation.js?v=aa04ce41c3';
-import { buildSession, parseSession, replaySession } from './session.js?v=0eee7179ce';
+import { buildSession, parseSession, replaySession } from './session.js?v=04f7abcb03';
 import { runTask } from './offload.js?v=c3cc537840';
 import { crop, cropZT, splitChannel, mergeChannels, reinterpretPages, project, backgroundPreview, BACKGROUND_METHODS, estimateSeconds } from './ops.js?v=f2ec1e681d';
 import { renderComposite, histogram, autoRange, windowFromBC, bcFromWindow } from './display.js?v=62d025bec9';
@@ -496,6 +498,12 @@ function buildMeta() {
   ];
   $('metaList').innerHTML = rows.map(([k, v]) => `<dt>${k}</dt><dd>${escapeHtml(String(v ?? 'n/a'))}</dd>`).join('');
   $('metaList').querySelector('dd:last-child').title = src.sha256 || '';
+  // Pixel size form: the current values, and Z or time only when the image has them.
+  if ($('calX')) {
+    const c = s.calibration || {}, um = v => (v > 0 ? +(({ nm: v / 1000, mm: v * 1000 }[c.unit] ?? v)).toPrecision(6) : '');
+    $('calX').value = um(c.x); $('calY').value = c.y && c.y !== c.x ? um(c.y) : ''; $('calZ').value = um(c.z); $('calT').value = c.t > 0 ? c.t : '';
+    $('calZBox').hidden = s.sizeZ < 2; $('calTBox').hidden = s.sizeT < 2;
+  }
   $('metaNotes').innerHTML = s.notes.map(n => `<p class="st-note">${escapeHtml(n)}</p>`).join('');
   const assumed = /assumed/.test(s.axes || '') && s.planes.length > 1;
   $('reinterpretBox').hidden = !assumed;
@@ -610,6 +618,7 @@ function wire() {
   mountShell(studio);
   mountLayout(studio);
   mountBench(studio);
+  mountScorecard(studio);
   // A TIFF dropped anywhere on the page opens, as on the drop area.
   const isFile = e => [...(e.dataTransfer?.types || [])].includes('Files');
   addEventListener('dragover', e => { if (isFile(e)) e.preventDefault(); });
@@ -684,6 +693,7 @@ function wire() {
   });
 
   const nameChanges = () => [...$('chNames').querySelectorAll('input[type=text]')].map(i => ({ name: i.value, color: $('chNames').querySelector(`input[type=color][data-c="${i.dataset.c}"]`).value }));
+  $('calApply')?.addEventListener('click', () => applyOp('Setting the pixel size…', () => setCalibration(state.current, { x: $('calX').value, y: $('calY').value, z: $('calZ').value, t: $('calT').value }), { stay: true }));
   $('chNamesApply').addEventListener('click', () => applyOp('Renaming channels…', () => renameChannels(state.current, nameChanges())));
   $('chFour').addEventListener('click', () => applyOp('Naming channels…', async () => renameChannels(state.current, standardFour(state.current))));
 

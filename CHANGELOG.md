@@ -4,6 +4,11 @@ Notable changes to the website, Image Studio and the Lab. Science results are re
 
 ## Unreleased
 
+### Quality scorecard and pixel size by hand (29 December 2026)
+
+- Image details: a **Quality scorecard** says, for each analysis, whether this image is ready, needs care or is not suitable, and why. It covers saturation, signal to noise, uneven background, focus, crowding and missing or implausible metadata, and reads objective and NA from OME-XML. Experimental; cut-offs are stated conventions.
+- **Pixel size and steps**: set the pixel size, Z step and time step by hand when the file lacks them. A recorded step, replayed by sessions.
+
 ### Clustering compared across biological replicates (29 December 2026)
 
 - Batch: a **Measure clustering (Ripley's L)** step gives each image one edge-corrected clustering value, which **Summarise by replicate** compares across conditions with the existing replicate-level tests. Files without a pixel size are not mixed in when the distance is in µm. Experimental.

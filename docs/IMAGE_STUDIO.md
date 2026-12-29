@@ -93,6 +93,28 @@ The page refuses files it cannot read correctly, with a reason. This covers BigT
 
 Every file gets a SHA-256 checksum. Every operation records the checksum of its input pixels and output pixels, the parameters, the time and the software version.
 
+## Quality scorecard and pixel size
+
+Status: **Experimental**. Checked on synthetic images.
+
+**Quality scorecard** (Image details) checks the plane on screen before any analysis. It runs by itself for images up to 4 megapixels; larger images have a button.
+
+Each analysis gets **Ready**, **Caution** or **Not suitable**, with the reason in words. The analyses are outlining nuclei, intensity measurements, chromatin texture, foci counting, size and shape in µm, 3-D and tracking. For example: "Chromatin texture analysis is possible, but 0.37% of pixels are saturated."
+
+What it looks at:
+- **Per channel:** saturated and zero pixels, signal to noise, uneven background (as in Regions), and a sharpness index. Sharpness is the variance of the Laplacian over what pure noise of the measured level would give (20σ², with Immerkaer's noise estimate): about 1 means no fine detail above the noise, so the image is out of focus or empty.
+- **Metadata:** pixel size present and plausible for light microscopy (0.02–20 µm), unequal x and y, a Z step for a Z-stack, a time step for a time-lapse. Objective magnification, numerical aperture, immersion and detector are read from OME-XML when the file has them. Plain TIFF files cannot store them, and Studio does not read them from ND2, CZI or LIF yet.
+- **Crowding**, once nuclei are outlined: the share that touch another nucleus, and the share of the image they cover.
+
+Every cut-off is a convention chosen for this tool, listed in the JSON record, not a validated standard.
+
+**Pixel size and steps** (Image details) sets the pixel width and height in µm, the Z step and the time step by hand, for files that do not record them or record them wrongly. It is a recorded step: the history keeps the values and the calibration they replaced, and saved sessions replay it. The pixels do not change.
+
+Checks:
+- `tests/test_quality_scorecard.py`: sharpness and crowding against numpy and scipy. Each rule is tested on an image built to trigger it. Pure noise gives sharpness about 1, and a clean image is ready everywhere it applies. Objective and NA are read from OME-XML.
+- `tests/js/calibration.test.mjs`: values, validation, the history and session replay.
+- Browser test in Studio 1.x and 2.0. On the BBBC039 sample the scorecard reports that 37% of the nuclei touch another, and that there is no pixel size. Setting one turns "Size and shape in µm" to Ready.
+
 ## Display and data are separate
 
 Channel colour, minimum, maximum, brightness, contrast, gamma and opacity change only what you see. Brightness and contrast are another view of the minimum and maximum, as in ImageJ: brightness moves the display window and contrast sets its width (50 shows the full range, each step of 12.5 halves or doubles it). They never change pixel values, measurements or exports. The automatic range saturates 0.35% of pixels, as ImageJ does.

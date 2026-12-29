@@ -7,6 +7,7 @@
 // does not reproduce the same pixels is refused, not shown.
 
 import { SOFTWARE, StudioError, pixelId } from './stack.js?v=d332d25910';
+import { setCalibration } from './calibration.js?v=38cd72df6e';
 import { crop, cropZT, splitChannel, reinterpretPages, planesAsTime, project, subtractBackground, align } from './ops.js?v=f2ec1e681d';
 import { renameChannels } from './channels.js?v=089ddd369c';
 
@@ -32,6 +33,7 @@ const REPLAY = {
 REPLAY.align = (s, p, run) => run('align', [s, { what: p.what, reference: p.reference_channel, maxShift: p.max_shift_px }]);
 REPLAY.planes_as_time = s => planesAsTime(s);
 REPLAY.rename_channels = (s, p) => renameChannels(s, (p.names || []).map((name, i) => ({ name, color: p.colors?.[i] })));
+REPLAY.set_calibration = (s, p) => setCalibration(s, { x: p.x, y: p.y, z: p.z, t: p.t });
 REPLAY.transmitted_adjustment = (s, p, run) => run('adjustTransmitted', [s, {
   channels: p.channels,
   flatten: p.flat_field ? (p.flat_field_sigma ?? 1) : 0,
