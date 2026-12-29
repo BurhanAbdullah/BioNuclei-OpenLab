@@ -529,3 +529,6 @@ body.studio.ly-compact #studioMain .st-row{margin:4px 0;gap:6px}
 
 /* Phenotype: nuclei marked as examples for the classifier */
 .ph-plot circle.is-example{stroke:currentColor;stroke-width:1.4}
+
+/* Open: OME-Zarr folder button under the drop area */
+.st-zarr{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:.6rem 0 0}

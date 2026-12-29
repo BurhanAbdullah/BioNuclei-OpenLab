@@ -14,7 +14,7 @@
 <link rel="stylesheet" href="assets/theme.css?v=cc4579ecf3">
 <script src="assets/theme.js?v=6fa4932db6"></script>
 <link rel="stylesheet" href="assets/studio.css?v=025c21dd70">
-<link rel="stylesheet" href="assets/studio-pro.css?v=412eb82d48">
+<link rel="stylesheet" href="assets/studio-pro.css?v=96fd75209a">
 </head>
 <body class="ws studio">
 <a class="ws-skip" href="#studioMain">Skip to workspace</a>
@@ -121,12 +121,14 @@
     <section class="ws-card" id="openCard" aria-labelledby="openTitle">
       <p class="ws-label">Step 1 · Open</p>
       <h1 id="openTitle">Open a microscopy image</h1>
-      <p class="ws-muted">TIFF, multipage TIFF, ImageJ hyperstacks, OME-TIFF, Nikon ND2, Zeiss CZI and Leica LIF, 8, 16 or 32-bit, up to 512 MiB. Channels, Z planes and time points are read from the file metadata. Research software, not for clinical diagnosis.</p>
+      <p class="ws-muted">TIFF, multipage TIFF, ImageJ hyperstacks, OME-TIFF, Nikon ND2, Zeiss CZI and Leica LIF files up to 512 MiB, and OME-Zarr folders; 8, 16 or 32-bit. Channels, Z planes and time points are read from the file metadata. Research software, not for clinical diagnosis.</p>
       <label class="ws-drop st-drop" id="studioDrop">
         <input id="studioFile" type="file" multiple accept=".tif,.tiff,.ome.tif,.ome.tiff,.nd2,.czi,.lif,image/tiff">
         <span class="st-drop-title">Drop a TIFF, ND2, CZI or LIF here or <u>browse files</u></span>
         <span class="ws-muted">Saved one file per channel? Choose them together (field01_DAPI.tif, field01_FITC.tif, …) and they open as one image, named and ordered by dye. Files are read in this tab only.</span>
       </label>
+      <p class="st-zarr"><label class="ws-btn ghost small" for="studioZarr" id="studioZarrBtn">Open an OME-Zarr folder</label><input id="studioZarr" type="file" webkitdirectory multiple hidden>
+        <span class="ws-fine">An OME-Zarr image is a folder. Choose it here or drop it on the page; only the chunks needed are read.</span></p>
       <div class="st-versions" role="group" aria-label="Choose your workspace">
         <a class="st-version" href="bionuclei-studio.html"><b>Studio 1.x</b><span>You run each step yourself. Everything works in this browser.</span><em>Available</em></a>
         <a class="st-version is-current" href="bionuclei-studio2.html" aria-current="page"><b>Studio 2.0</b><span>The same workstation with an assistant. Ask in words, approve the plan and read a summary. The trained model can run on your own computer.</span><em>Available</em></a>
@@ -476,6 +478,6 @@
 <script src="assets/vendor/UTIF-3.1.0.js?v=77017a6c82"></script>
 <script type="module" src="assets/studio2/assistant-ui.js?v=31010829bd"></script>
 <script type="module" src="assets/studio2/runtime-ui.js?v=76ecdda83c"></script>
-<script type="module" src="assets/studio/app.js?v=b4ae463274"></script>
+<script type="module" src="assets/studio/app.js?v=aa7c636b65"></script>
 </body>
 </html>

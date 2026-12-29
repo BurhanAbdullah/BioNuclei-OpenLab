@@ -19,7 +19,7 @@ Written 24 December 2026. This compares BioNuclei Image Studio (Studio 1.x at `b
 | Nikon ND2 read | P: modern v3, lossless; JPEG 2000, lossy, tiled refused. Checked on one real file | – | – | Y, Bio-Formats [F1] | – | – | Y [Z1] | – | Y, Bio-Formats [Q3] | – | – |
 | Zeiss CZI read | P: uncompressed and zstd, tiles assembled, one scene; JPEG/JPEG XR refused | – | – | Y, Bio-Formats [F1] | – | Y, native [I1] | Y, native [Z1] | – | Y, Bio-Formats [Q3] | – | – |
 | Leica LIF, Olympus OIB/OIR, Imaris IMS | P: LIF version 2, Tested on 4 real LAS X files; OIB/OIR and IMS no (save as OME-TIFF in Fiji) | – | – | Y, Bio-Formats [F1] | – | – | Y, LIF and IMS [Z1] | – | Y, Bio-Formats [Q3] | – | – |
-| OME-Zarr | N | P, Zarr arrays [N1] | – | – | – | – | – | – | Y, read and write since 0.6 [Q3] | – | – |
+| OME-Zarr | P: read 0.4 and 0.5 (not sharded), Tested; no write | P, Zarr arrays [N1] | – | – | – | – | – | – | Y, read and write since 0.6 [Q3] | – | – |
 | Very large data (beyond memory, pyramids) | N: 512 MiB per file, 400 Mpx in all, BigTIFF refused | P, large 2-D split into tiles [N4] | Y, "very large data sets" [S1] | Y, BigStitcher to terabytes [F4] | – | – | Y [Z1] | – | Y, whole-slide images [Q1] | – | – |
 | Channel files of one field merged by dye name | Y (no status stated; 8 browser tests, 58,456 random checks) | – | – | – | – | – | – | – | – | – | – |
 | Crop XY, Z, time; keep channels; Z projection | Y, Tested | – | – | – | – | – | – | – | – | – | – |
@@ -115,7 +115,7 @@ Written 24 December 2026. This compares BioNuclei Image Studio (Studio 1.x at `b
 | Feature | Studio | nap | syG | Fiji | CP | Ima | ZEN | NIS | QP | Icy | C/S |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | Write OME-TIFF | Y, Tested: uncompressed, one resolution, up to 4 GiB; also ImageJ TIFF | – | – | – | – | – | – | – | – | – | – |
-| Read or write OME-Zarr | N | P [N1] | – | – | – | – | – | – | Y [Q3] | – | – |
+| Read or write OME-Zarr | P: read, Tested [this repo] | P [N1] | – | – | – | – | – | – | Y [Q3] | – | – |
 | Label images to and from Fiji, napari, Cellpose | Y: reads label TIFF or masks from Cellpose, StarDist, ImageJ; writes 16-bit label TIFF | Y, Labels layer [N2] | – | Y, label image detector [F3] | – | – | – | – | – | – | Y [P1] |
 | Native plugin for napari or Fiji | N | – | – | – | – | – | – | – | – | – | Y [P3] |
 | Tracking exchange | CTC text, CSV, JSON | – | – | GEFF, XML, MATLAB, Python [F2] | – | – | – | – | – | – | – |
@@ -130,7 +130,7 @@ Ranked by value to a cell-biology lab doing nuclei, foci, chromatin, tracking an
 3. ~~**Track editing and a lineage view.**~~ Built on 28 December 2026: split, join, mark or clear a division, delete and undo in the Tracking panel, with every correction in the exported record. Studio already had a lineage view. Not yet: editing by clicking on the image, or adding a point the tracker missed.
 4. **Drift correction and rigid or affine registration over time.** Studio has a whole-image shift only. Phase correlation already exists in the code. *Feasible in browser*.
 5. **Nuclei tracking and segmentation in 3-D with a learned model.** E9 exists in Python only. *Needs local runtime* now; a small ONNX export could be *feasible in browser* on CPU for small stacks, after its own benchmark (never reuse 2-D numbers).
-6. **OME-TIFF write built 28 December 2026.** **More formats: LIF, OIB/OIR, BigTIFF, OME-Zarr read and write, OME-TIFF write.** *Feasible in browser* for LIF, BigTIFF, OME-TIFF write and OME-Zarr. JPEG 2000 ND2 and JPEG XR CZI need a WebAssembly decoder with a compatible licence.
+6. **OME-TIFF write, LIF read (28 December 2026) and OME-Zarr read (29 December 2026) built.** **More formats: LIF, OIB/OIR, BigTIFF, OME-Zarr read and write, OME-TIFF write.** *Feasible in browser* for LIF, BigTIFF, OME-TIFF write and OME-Zarr. JPEG 2000 ND2 and JPEG XR CZI need a WebAssembly decoder with a compatible licence.
 7. **Images larger than 512 MiB.** Chunked, lazy reading (OME-Zarr, tiled TIFF) would let Studio view and analyse by tile. *Feasible in browser* for viewing and tiled 2-D analysis; multi-terabyte light-sheet data is *not feasible* in a browser tab.
 8. **Built 28 December 2026 (Classify by example, Phenotype panel).** **Object classifier trained on examples.** Studio has a random forest for pixels; reuse it on per-nucleus measurements, as in CellProfiler Analyst and QuPath. *Feasible in browser*.
 9. **Scripting API and plugins.** A documented JavaScript API and a sandboxed plugin format, as Fiji, napari, Icy and QuPath have. *Feasible in browser*, but needs a security review because the page's CSP forbids inline script and plugins would run code.

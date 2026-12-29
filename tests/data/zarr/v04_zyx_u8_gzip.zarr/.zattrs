@@ -1,0 +1,69 @@
+{
+  "multiscales": [
+    {
+      "axes": [
+        {
+          "name": "z",
+          "type": "space",
+          "unit": "micrometer"
+        },
+        {
+          "name": "y",
+          "type": "space",
+          "unit": "nanometer"
+        },
+        {
+          "name": "x",
+          "type": "space",
+          "unit": "nanometer"
+        }
+      ],
+      "datasets": [
+        {
+          "path": "s0",
+          "coordinateTransformations": [
+            {
+              "type": "scale",
+              "scale": [
+                0.5,
+                65.0,
+                65.0
+              ]
+            },
+            {
+              "type": "translation",
+              "translation": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            }
+          ]
+        },
+        {
+          "path": "s1",
+          "coordinateTransformations": [
+            {
+              "type": "scale",
+              "scale": [
+                0.5,
+                134.0625,
+                134.0625
+              ]
+            },
+            {
+              "type": "translation",
+              "translation": [
+                0.0,
+                34.53125,
+                34.53125
+              ]
+            }
+          ]
+        }
+      ],
+      "name": "image",
+      "version": "0.4"
+    }
+  ]
+}
