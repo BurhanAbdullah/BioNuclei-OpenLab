@@ -50,7 +50,7 @@ Written 24 December 2026. This compares BioNuclei Image Studio (Studio 1.x at `b
 | Colocalisation (Pearson, Manders, Costes, ICQ) | Y, Tested (arithmetic) | – | – | – | Y, MeasureColocalization [C2] | Y [I1] | – | – | – | – | – |
 | Shape and intensity per object | Y, equal to scikit-image regionprops; Experimental per repo rules | – | Y, measurements [S3] | P, area and circularity in TrackMate [F2] | Y, measurement modules [C2] | Y, statistics [I3] | – | – | Y, measurements [Q2] | – | – |
 | Object classification | Y: two gates, or a random forest trained on marked nuclei, Experimental | – | – | – | Y, CellProfiler Analyst [C1] | – | Y, Intellesis Classification [Z2] | – | Y, cell classification [Q2] | – | – |
-| Spatial statistics | P: nearest distance, neighbours, Clark-Evans, class mixing; Ripley's K and L with edge correction, envelope and global test. Experimental; no replicate-level test yet | – | – | – | – | – | – | – | – | – | – |
+| Spatial statistics | P: nearest distance, neighbours, Clark-Evans, class mixing; Ripley's K and L with edge correction, envelope and global test; per-image clustering compared across replicates in Batch. Experimental | – | – | – | – | – | – | – | – | – | – |
 | Organelles (mitochondria, ER, Golgi, cytoskeleton, lysosomes, cristae) | Y, Experimental, synthetic checks only | – | – | – | – | P, filaments and spines [I2] | P, neuron and spine tracing [Z1] | – | – | – | – |
 | Multiplexed panels | P: up to 4 channels measured per nucleus | – | – | – | – | – | – | – | Y [Q2] | – | – |
 | Batch of many images | Y, Experimental pipeline; up to 4 workers on the device; 100 images in 13.4 s on a 24-core computer | – | – | – | Y, "even millions" [C1] | Y, batch Workflows [I2] | Y, one click, multiwell batch [Z1] | P, JOBS for acquisition [K2] | – | Y, Protocols [Y1] | – |
@@ -138,7 +138,7 @@ Ranked by value to a cell-biology lab doing nuclei, foci, chromatin, tracking an
 11. **Deconvolution.** Richardson-Lucy with a measured or theoretical PSF. *Feasible in browser* on CPU for small 3-D stacks, slow for large ones.
 12. **Stitching with registration.** For 2-D tiles from any format. *Feasible in browser*.
 13. **Learned denoising (Noise2Void type).** Inference of a small model is *feasible in browser*; training is *needs local runtime*.
-14. **Ripley's K and L with edge correction built 29 December 2026; replicate-level tests still to do.** **Spatial statistics with edge correction and replicate-level tests.** Ripley's K or L with edge correction, compared across replicates. *Feasible in browser*.
+14. **Built 29 December 2026: Ripley's K and L with edge correction, and replicate-level comparison of per-image clustering in Batch.** **Spatial statistics with edge correction and replicate-level tests.** Ripley's K or L with edge correction, compared across replicates. *Feasible in browser*.
 15. **Surface meshes and 3-D measurements by clicking.** Marching cubes and mesh export. *Feasible in browser*.
 16. **Firefox and Safari testing.** *Needs a test machine* where Playwright can install them.
 17. **Virtual reality.** WebXR could show the existing volume renderer in a headset. *Feasible in browser* but needs a headset to test, and adds little for 2-D nuclei and foci work.

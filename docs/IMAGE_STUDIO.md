@@ -328,6 +328,11 @@ Choose a folder laid out as `condition/replicate/image.tif`, or describe the des
 
 **Checked** on 100 synthetic images with known truth (2 conditions × 5 replicates × 10 fields, `tests/js/replicates.test.mjs`): foci exact in 100% of nuclei, chromatin domains in 96.6%, every replicate mean within 0.15 of its designed value. In an experiment with no treatment effect, only replicate variation, the replicate-level p was 0.24 while pooling nuclei gave 2.4 × 10⁻³⁷. In Chrome (`tests/browser/test_studio_replicates.py`), a folder of 100 TIFF files of 512 × 512 × 3 channels took 115 s on one core of a 2-core test machine.
 
+**Measure clustering (Ripley's L)**, an optional pipeline step (Experimental), adds one number per image: the mean of L(r) − r over 20 distances up to the one you set, with Ripley's edge correction. It is above 0 when nuclei are clustered over that range and below 0 when they are evenly spaced. **Summarise by replicate** can then compare conditions on it (measure `per_image_clustering_mean_L_minus_r`), with the same replicate-level tests as every other measure.
+- Set the distance in µm to compare files with different pixel sizes. A file without a pixel size then gets no value and a warning, rather than being mixed in px. Use px only when every file has the same pixel size.
+- It uses every outlined nucleus, including those on the border. A distance above half the shorter side of an image gives a warning.
+- Checked on synthetic point patterns (`tests/js/batch-clustering.test.mjs`): clustered and random conditions over 3 replicates differ at p < 0.01. Also checked in the browser on a synthetic folder of clumped and grid fields, where every clumped field gives a value above 0 and every grid field a value below 0 (`tests/browser/test_studio_batch_clustering.py`).
+
 **Compare two groups** splits the files by a word in their names. Each file is one sample, because cells in one image are not independent. It gives Hedges' g, Welch's t-test and the Mann-Whitney test, without correction for the number of measures.
 
 ## Phenotype
@@ -395,7 +400,7 @@ Limits:
 - Below about one nucleus diameter the curve dips, because nuclei cannot overlap. That is not even spacing.
 - Distances above half the shorter side rest on few pairs and on a large edge correction.
 - Missed or merged nuclei change the curve.
-- It works on one image at a time; comparing curves across biological replicates is not built yet.
+- The Spatial panel works on one image at a time. To compare replicates, use **Measure clustering** in Batch, which reduces each image to one number; it does not compare whole curves.
 
 Checks (`tests/test_ripley.py`):
 - The edge weight matches numerical integration of the circle inside the rectangle, for 300 random points and radii and for points on a corner.
