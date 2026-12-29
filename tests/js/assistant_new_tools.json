@@ -1,0 +1,21 @@
+{
+  "note": "Requests for the tools added on 29 December 2026, each with the plan it should get (steps other than inspect), written before the planner was run on them. Contexts: one = single DAPI channel, no nuclei yet; two = DAPI + FITC, no nuclei yet; done = single channel with nuclei outlined.",
+  "requests": [
+    ["one", "profile the chromatin texture at several scales", ["nuclei", "chromatin", "chromatinmap"]],
+    ["one", "run chromatinmap", ["nuclei", "chromatin", "chromatinmap"]],
+    ["one", "multi-scale chromatin texture", ["nuclei", "chromatin", "chromatinmap"]],
+    ["two", "count foci in FITC and test how sensitive the count is to the threshold", ["nuclei", "foci", "fociSensitivity"]],
+    ["two", "count the foci, and is the count robust to the threshold?", ["nuclei", "foci", "fociSensitivity"]],
+    ["two", "count foci with sensitivity 4", ["nuclei", "foci"]],
+    ["one", "outline the nuclei and flag any that look wrong", ["nuclei", "review"]],
+    ["done", "review the segmentation", ["review"]],
+    ["done", "which nuclei might be merged?", ["review"]],
+    ["done", "are the nuclei randomly placed? use ripley", ["ripley"]],
+    ["done", "test for complete spatial randomness", ["ripley"]],
+    ["done", "are the nuclei clustered", ["spatial"]],
+    ["one", "check the image quality", []],
+    ["one", "is the image blurry", []],
+    ["one", "upload the image and review it", []],
+    ["done", "delete the flagged nuclei", []]
+  ]
+}

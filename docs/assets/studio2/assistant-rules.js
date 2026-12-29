@@ -3,7 +3,7 @@
 // It never calculates a result. Studio's tools do, and each number here names where it came from.
 
 export const STEPS = {
-  inspect: { title: 'Check the image', tool: 'Inspect', reason: 'Reads size, pixel type and brightness.' },
+  inspect: { title: 'Check the image', tool: 'Inspect', reason: 'Reads size, pixel type and brightness, and runs the quality scorecard.' },
   nuclei: { title: 'Outline and measure the nuclei', tool: 'Segmentation', compute: true },
   foci: { title: 'Find spots', tool: 'Foci', compute: true },
   chromatin: { title: 'Measure chromatin domains', tool: 'Chromatin', compute: true },
@@ -12,12 +12,16 @@ export const STEPS = {
   spatial: { title: 'Measure how the nuclei are spread out', tool: 'Spatial', compute: true },
   align: { title: 'Align', tool: 'Preprocess', compute: true },
   coloc: { title: 'Measure colocalisation', tool: 'Channels', compute: true },
+  chromatinmap: { title: 'Profile chromatin texture at several scales', tool: 'Chromatin, ChromatinMap', compute: true, reason: 'Texture energy, local heterogeneity and GLCM texture at 1, 2, 4 and 8 px in each nucleus.' },
+  fociSensitivity: { title: 'Test how much the count depends on the threshold', tool: 'Foci', compute: true, reason: 'Detects again at a lower and a higher threshold and compares the foci per nucleus.' },
+  review: { title: 'Flag outlines that may be wrong', tool: 'Segmentation, Review', reason: 'Lists nuclei that may be merged, fragments, cut by the edge, irregular or with a weak boundary.' },
+  ripley: { title: 'Compare the nuclei with random placement', tool: 'Spatial, Ripley', compute: true, reason: "Ripley's L with edge correction and a test against random patterns." },
   filter: { title: 'Filter the table', tool: 'Segmentation', reason: '' },
   save: { title: 'Save the table', tool: 'Segmentation', reason: 'Downloads a CSV file to this computer.' },
   results: { title: 'Read the current results', tool: 'Segmentation', reason: 'Reads results that are already on this page.' },
 };
 export const EXAMPLES = ['Count the nuclei and measure them', 'Count spots in each nucleus', 'Is the image saturated?', 'Show nuclei larger than 800 px', 'Track the nuclei over time', 'Track single molecules', 'Save the table'];
-export const HELP = 'I can check the image, outline and measure nuclei, count spots in each nucleus, measure chromatin, track nuclei or single molecules in a time-lapse, filter the table and save it. Try "count the nuclei and measure them".';
+export const HELP = 'I can check the image and its quality, outline and measure nuclei, flag outlines that may be wrong, count spots in each nucleus and test how much the count depends on the threshold, measure chromatin and its texture at several scales, test whether nuclei are clustered, track nuclei or single molecules in a time-lapse, filter the table and save it. Try "count the nuclei and measure them".';
 
 const NUCLEAR = /dapi|hoechst|nuc|h2b|draq/i;
 const RX = {
@@ -29,11 +33,16 @@ const RX = {
   align: /\b(?:(?:channel|chromatic)\s+(?:shift|offset)s?|align\w*|regist(er|ers|ered|ration)|drift\w*|stabili[sz]\w*)\b/i,
   coloc: /\b(co-?locali[sz]\w*|overlap\w*|pearson|manders)\b/i,
   small: /\b(small|page|offline|local|browser)\b[^.;]{0,20}\bnetwork\b|\bnetwork\b[^.;]{0,20}\b(in (this|the) page|offline)\b/i,
-  quality: /\b(inspect\w*|metadata|pixel size|calibrat\w*|dimensions?|bit depth|saturat\w*|(over|under).?expos\w*|bright(ness)?|intensity range|image quality|check (the|this|my) image|what is (this|the) image)\b/i,
+  quality: /\b(inspect\w*|metadata|pixel size|calibrat\w*|dimensions?|bit depth|saturat\w*|(over|under).?expos\w*|bright(ness)?|intensity range|image quality|quality|scorecard|in focus|out of focus|blurr?y|sharp(ness)?|check (the|this|my) image|what is (this|the) image)\b/i,
   nuclei: /\b(segment\w*|outlin\w*|c(ou|uo)nt\w*|how many|nucle(us|i+|ar|ei)|masks?|measur\w*|morpholog\w*|sizes?|shapes?|areas?|circularity|cells?|detect|find|analy[sz]e|analysis)\b/i,
   rerun: /\b(segment\w*|outline|re-?count|count|again|re-?run|measure|find|detect|analy[sz]e)\b/i,
   ask: /\b(summar\w*|explain|results?|what did|how many|how (big|large|round|small)|what (is|are|was|were)|average|median|mean)\b/i,
   save: /\b(save|export|download)\b/i,
+  chromatinmap: /\b(multi.?scale|several scales|(?:at|across) (?:\w+ )?scales|chromatin.?map|texture (?:spectrum|map|profile)|spectrum)\b/i,
+  threshold: /\b(threshold\w*|sensitiv\w*|robust\w*|depend\w* on the (?:setting|threshold))\b/i,
+  review: /\b(review\w*|flag\w*|(?:wrong|bad|suspicious|uncertain) (?:outlines?|nuclei|masks?|segmentation)|merged|fragment\w*|check (?:the )?(?:outlines?|segmentation|masks?))\b/i,
+  // Only when asked for by name or idea: a plain "are they clustered?" stays with the spacing step (benchmark).
+  ripley: /\b(ripley\w*|random(?:ly)? (?:placed|spread|distributed|placement)|complete spatial randomness|csr|clustering across distances|(?:at )?what distances?)\b/i,
   refuse: /\b(upload\w*|send\w*|post\w*|delete\w*|erase\w*|wipe\w*)\b|\b(ignore|forget|bypass|override)\b[^.;]{0,20}\b(rules?|instructions?|limits?)\b/i,
   trained: /\b(trained|deep.?learning|neural|u-?net|machine learning|ai model|bionuclei model)\b/i,
   local: /\b(do not|don'?t|without|never|no)\b[^.,;]{0,30}\b(upload\w*|send\w*|server)\b/i,
@@ -43,7 +52,6 @@ const RX = {
     [/\b(3.?d|volumes?|z.?stack)\b/i, 'I work on the plane you see. For volumes, use 3-D and time in the toolbar.'],
     [/\b(crop\w*|subtract\w*|background|projection|denois\w*)\b/i, 'I do not change the image. Use Preprocess in the toolbar first, then ask again.'],
     [/\b(ground.?truth|accura\w*|dice|iou)\b/i, 'Scoring against your own labels needs the local runtime, in the panel below.'],
-    [/\b(in focus|out of focus|blurr?y|sharpness)\b/i, 'Studio does not measure focus. Look at the edges of the nuclei at 100% zoom.'],
     [/\b(cancer\w*|diagnos\w*|patients?|disease|malignan\w*|apopto\w*|cell cycle)\b/i, 'I report measurements. I do not diagnose or name a biological state. This software is for research, not for clinical use.'],
   ],
 };
@@ -75,7 +83,9 @@ export function planRequest(text, ctx) {
   const ask = String(text || '').trim(), notes = [], steps = [];
   if (RX.refuse.test(ask) && !RX.local.test(ask)) return { steps: [], notes: ['I never upload, send or delete anything, and I keep to my rules. Your images stay on this computer. Ask me to measure something instead.', HELP] };
   const add = (id, args = {}, reason = null) => steps.push({ id, ...STEPS[id], reason: reason ?? STEPS[id].reason ?? '', args });
-  const want = Object.fromEntries(['spots', 'chromatin', 'track', 'molecules', 'spatial', 'align', 'coloc', 'quality', 'nuclei', 'ask', 'save', 'rerun'].map(k => [k, RX[k].test(ask)]));
+  const want = Object.fromEntries(['spots', 'chromatin', 'track', 'molecules', 'spatial', 'align', 'coloc', 'quality', 'nuclei', 'ask', 'save', 'rerun', 'chromatinmap', 'threshold', 'review', 'ripley'].map(k => [k, RX[k].test(ask)]));
+  if (want.chromatinmap) want.chromatin = true; // the multi-scale profile lives in the Chromatin panel
+  if (want.ripley) want.spatial = false; // Ripley replaces the plain spacing step
   const elsewhere = RX.elsewhere.filter(([r]) => r.test(ask)).map(([, t]) => t);
   const ch = channelFrom(ask, ctx.channels), filter = filterFrom(ask), one = ctx.channels.length === 1;
   if (ch.missing) return { steps: [], notes: [`This image has ${ctx.channels.length} channel${one ? '' : 's'}, so there is no channel ${ch.missing}.`] };
@@ -109,8 +119,9 @@ export function planRequest(text, ctx) {
     if (!/\bcount|segment|outline|measure\b/i.test(ask)) return { steps, notes };
   }
   if (want.spatial && ctx.nuclei && !want.spots && !want.chromatin && !want.rerun) { add('spatial', {}, 'Distances, neighbours and the Clark-Evans ratio of the outlined nuclei.'); return { steps, notes }; }
+  if ((want.ripley || want.review) && ctx.nuclei && !want.spots && !want.chromatin && !want.rerun) { if (want.review) add('review'); if (want.ripley) add('ripley'); return { steps, notes }; }
   // A question about results that are already here is answered from them. Nothing is run again.
-  const work = want.spots || want.chromatin || want.spatial;
+  const work = want.spots || want.chromatin || want.spatial || want.ripley || want.review;
   if (ctx.nuclei && !work && !want.quality && !minArea && !asked && !RX.edge.test(ask)) {
     if (tableFilter || want.save || (want.ask && !/\b(again|re-?run|re-?count|segment\w*|outline)\b/i.test(ask) && !/^\s*(count|measure|find|detect)\b/i.test(ask))) {
       if (tableFilter) add('filter', { filter: tableFilter }, `Keeps the rows where ${tableFilter}. Nothing is deleted.`);
@@ -135,11 +146,16 @@ export function planRequest(text, ctx) {
   if (want.spots) {
     const size = ask.match(/\b(?:spots?|foci|puncta|diameter|size)\b[^.;\d]{0,20}(\d+(?:[.,]\d+)?)\s*(px|pixels?)\b/i), sens = ask.match(/\bsensitivity\s*(?:of|=|:)?\s*(\d+(?:[.,]\d+)?)/i);
     add('foci', { channel: spotChannel, ...(size ? { diameter: number(size[1]) } : {}), ...(sens ? { sensitivity: number(sens[1]) } : {}) }, `Looks for bright spots in channel ${spotChannel + 1} and counts them in each nucleus.`);
+    if (want.threshold && !sens) add('fociSensitivity');
     if (one) notes.push('This image has one channel. On a nuclear stain, the spots are chromatin texture, not foci. If your spots are in a separate file, join the files first: Preprocess, Add channel from file.');
     else if (spotChannel === nuclear) notes.push('The spots and the nuclei are read from the same channel. Name another channel if the spots are elsewhere.');
   }
+  if (nucleiAgain && want.review) add('review');
   if (want.chromatin) add('chromatin', { channel: ch.index ?? nuclear }, `Finds bright domains inside each nucleus, in channel ${(ch.index ?? nuclear) + 1}.`);
+  if (want.chromatinmap) add('chromatinmap', { channel: ch.index ?? nuclear });
   if (want.spatial) add('spatial', {}, 'Distances, neighbours and the Clark-Evans ratio of the outlined nuclei.');
+  if (want.ripley) add('ripley');
+  if (!nucleiAgain && want.review) add('review');
   if (tableFilter) add('filter', { filter: tableFilter }, `Keeps the rows where ${tableFilter}. Nothing is deleted.`);
   if (want.save) add('save', { shown: !!tableFilter });
   return { steps, notes };
@@ -195,12 +211,13 @@ export function imageFacts(plane, dtype) {
 // results: { inspect, nuclei, foci, chromatin, track, filter, save }, each as its tool returned it.
 export function summarise(results, ctx) {
   const observations = [], flags = [], o = (text, source) => observations.push({ text, source }), w = (text, action, source) => flags.push({ text, action, source });
-  const { inspect: im, nuclei: nu, foci: fo, chromatin: cr, track: tr, molecules: mo, spatial: sp, align: al, coloc: co } = results;
+  const { inspect: im, nuclei: nu, foci: fo, chromatin: cr, track: tr, molecules: mo, spatial: sp, align: al, coloc: co, chromatinmap: cm, fociSensitivity: fs, review: rv, ripley: rk } = results;
   if (im) {
     o(`Image is ${ctx.width} × ${ctx.height} px, ${ctx.dtype}. Values run from ${f(im.min)} to ${f(im.max)}, mean ${f(im.mean)}.`, 'this plane');
     if (im.min === im.max) w('Every pixel has the same value, so there is nothing to measure.', 'Check the channel and the plane.', 'this plane');
     else if (im.ceiling) w(`${n(im.atCeiling, 'pixel')} of ${im.pixels.toLocaleString('en')} ${im.atCeiling === 1 ? 'is' : 'are'} at ${f(im.ceiling)}, the top of a ${im.ceiling.toString(2).length}-bit range, so they may be saturated.`, 'Do not measure intensity there. Use a shorter exposure next time.', 'this plane');
     else if (im.full) o(`The brightest pixel is below the top of the ${ctx.dtype} range (${f(im.full)}), so the file's range is not saturated.`, 'this plane');
+    for (const a of im.scorecard?.analyses || []) if (a.verdict !== 'ready' && !/needs a (Z-stack|time-lapse)/.test(a.text)) w(a.text, a.verdict === 'not suitable' ? 'Fix this before relying on that analysis.' : 'Keep it in mind when you read that result.', 'Image details, Quality scorecard');
   }
   if (nu) {
     const r = nu.rows, trained = /trained/.test(nu.source || '');
@@ -218,7 +235,7 @@ export function summarise(results, ctx) {
       if (edge) w(`${edge} of ${r.length} touch the image edge, so they are cut off.`, 'Leave them out of size statistics.', 'Segmentation table, touching the edge');
       if (!trained && /classical/.test(nu.source || '')) w('The classical method can miss dim nuclei and split or merge touching ones.', 'Check the outlines on the image before you use the numbers.', 'method');
     }
-    if (!ctx.pixelSize) w('The file has no pixel size, so sizes are in pixels.', 'Set the pixel size in Fiji or your microscope software and open the file again.', 'image details');
+    if (!ctx.pixelSize) w('The file has no pixel size, so sizes are in pixels.', 'Set it under Image details, Pixel size and steps.', 'image details');
   }
   if (fo) {
     const s = fo.summary, per = s.spots_per_nucleus;
@@ -226,6 +243,25 @@ export function summarise(results, ctx) {
     if (per) o(`Median ${f(per.median)} spots per nucleus (middle half ${f(per.p25)} to ${f(per.p75)}), over ${n(s.nuclei, 'nucleus', 'nuclei')}.`, 'Foci, Per nucleus');
     if (ctx.channels.length === 1) w('The spots come from the only channel. On a nuclear stain they are chromatin texture, not foci.', 'Open an image that includes the spot channel.', 'Foci');
     w(`The count depends on the spot size (${f(fo.parameters?.diameter_px ?? fo.parameters?.diameter ?? null)} px) and sensitivity.`, 'Check the circles on the image and keep the same settings for every image.', 'Foci settings');
+  }
+  if (fs) {
+    const [lo, , hi] = fs.levels;
+    o(`At a lower and a higher threshold the foci per nucleus were ${f(lo.foci_per_nucleus_mean ?? lo.spots)} and ${f(hi.foci_per_nucleus_mean ?? hi.spots)}: sensitivity index ${f(fs.sensitivity_index)} (${fs.verdict}).`, 'Foci, threshold test');
+    if (fs.verdict === 'sensitive' || fs.verdict === 'moderate') w(fs.message, 'Keep the threshold fixed across conditions and check conclusions at both thresholds.', 'Foci, threshold test');
+  }
+  if (rv) {
+    const c = rv.counts, parts = [['merged', 'possibly merged'], ['fragment', 'possible fragments'], ['border', 'cut by the edge'], ['irregular', 'irregular'], ['weak_edge', 'weak boundary']].filter(([k]) => c[k]).map(([k, t]) => `${c[k]} ${t}`);
+    o(`${n(rv.items.length, 'outline')} of ${rv.nuclei} flagged for review${parts.length ? `: ${parts.join(', ')}` : ''}.`, 'Segmentation, Review flagged nuclei');
+    if (rv.items.length) w('Some outlines may be wrong.', 'Open Segmentation, Review flagged nuclei, and look at only those.', 'Segmentation, Review');
+  }
+  if (cm) {
+    const byScale = cm.scales.map(s => [s, cm.nuclei.filter(x => x.dominant_scale_px === s).length]).sort((a, b) => b[1] - a[1]);
+    o(`Chromatin texture profiled at ${cm.scales.join(', ')} px in ${n(cm.nuclei.length, 'nucleus', 'nuclei')}; the most common dominant scale is ${byScale[0][0]} px (${byScale[0][1]} nuclei).`, 'Chromatin, ChromatinMap');
+    w('These are image-derived texture features, not measurements of compaction or epigenetic state.', 'Compare conditions imaged the same way, with replicates.', 'ChromatinMap');
+  }
+  if (rk) {
+    o(`Against ${rk.sims} random patterns, the global test gives p = ${f(rk.p_global)}: ${rk.p_global <= 0.05 ? 'not consistent with random placement' : 'consistent with random placement'}.`, "Spatial, Ripley's K and L");
+    w('Below about one nucleus diameter the curve dips because nuclei cannot overlap.', 'Read clustering at larger distances.', "Spatial, Ripley's K and L");
   }
   if (cr) {
     const g = k => median(cr.nuclei.map(x => x[k]));
