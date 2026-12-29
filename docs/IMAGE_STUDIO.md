@@ -576,6 +576,31 @@ In 3-D a solid ring marks a spot centred on the plane shown and a dashed ring on
 
 Spots CSV, per-nucleus CSV, an annotated PNG and a JSON file with the image checksum, plane, parameters, nucleus source, manual edits, summary and limitations. Exports are refused if the image or plane changed after detection.
 
+### How sensitive is the count to the threshold?
+
+Status: **Experimental**. Checked on synthetic images.
+
+After detection on one plane, **Test lower and higher thresholds** detects again at two thirds and one and a half times your sensitivity, with every other setting unchanged. The panel shows a row for each threshold:
+- the spots found
+- the mean and median foci per nucleus
+- the share of nuclei with any foci
+
+It then reports:
+
+- **Sensitivity index** = (foci per nucleus at the lower threshold − at the higher) / at yours. It is labelled stable (≤ 0.25), moderate (≤ 0.5) or sensitive (above). These cut-offs are a convention chosen for this tool, not a validated standard, and the panel says so.
+- **Rank correlation** (Spearman, ties averaged) of per-nucleus counts between the lower and higher thresholds. Counts always move with the threshold; if nuclei also change order, comparisons between them are fragile.
+- When the index says sensitive: "Foci count is sensitive to the detection threshold. Interpret group differences cautiously", with advice to keep the threshold fixed across conditions and to check conclusions at both thresholds.
+
+Spots added or removed by hand are not part of the test. It works on one plane for now, not in 3-D. Per-nucleus counts at the three thresholds and a JSON record (settings, levels, index, rank correlation, image SHA-256) can be saved.
+
+Checks (`tests/test_foci_sensitivity.py`):
+- Spearman ρ matches scipy, ties included.
+- Bright foci are rated stable, with ρ above 0.9.
+- Faint foci near the noise are rated sensitive and get the cautionary message.
+- The lower threshold never finds fewer spots than the higher.
+- Without nuclei, it reports totals.
+- Browser test in Studio 1.x and 2.0 on the sample. On BBBC039's DAPI texture it gives 21.4, 20.8 and 18.7 per nucleus, index 0.13, stable, ρ 0.93.
+
 ## Organelles
 
 Status: Experimental. The Organelles tool measures organelle shape and movement. Every module works on a 2-D plane or a whole Z-stack (3-D), on one time point or on every time point. Everything runs in the browser tab and nothing is uploaded. The code is in `docs/assets/studio/organelle-core.js`, `lysosome.js`, `mitochondria.js`, `ergolgi.js`, `cytoskeleton.js` and `organelle-ui.js`.
