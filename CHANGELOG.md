@@ -4,6 +4,10 @@ Notable changes to the website, Image Studio and the Lab. Science results are re
 
 ## Unreleased
 
+### Foci: threshold-sensitivity test (29 December 2026)
+
+- Foci panel: **Test lower and higher thresholds** repeats detection at ×⅔ and ×1.5 sensitivity and reports foci per nucleus at each, a sensitivity index, whether nuclei keep their order, and a warning when counts depend strongly on the threshold. Experimental.
+
 ### Clustering compared across biological replicates (29 December 2026)
 
 - Batch: a **Measure clustering (Ripley's L)** step gives each image one edge-corrected clustering value, which **Summarise by replicate** compares across conditions with the existing replicate-level tests. Files without a pixel size are not mixed in when the distance is in µm. Experimental.

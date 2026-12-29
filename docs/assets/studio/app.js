@@ -795,7 +795,7 @@ document.documentElement.dataset.studio = SOFTWARE;
 import('./morph-ui.js?v=a821f0e004').then(m => m.mount(studio, $('morphMount'))).catch(e => {
   $('morphMount').innerHTML = '<p class="st-note">The morphology module could not be loaded. Reload the page to try again.</p>';
   console.error(e);
-}).finally(() => import('./foci-ui.js?v=7b19f20a89').then(m => m.mount(studio, $('fociMount'))).catch(e => {
+}).finally(() => import('./foci-ui.js?v=964e249e29').then(m => m.mount(studio, $('fociMount'))).catch(e => {
   $('fociMount').innerHTML = '<p class="st-note">The foci module could not be loaded. Reload the page to try again.</p>';
   console.error(e);
 }));
