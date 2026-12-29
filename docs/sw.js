@@ -5,7 +5,7 @@
 // also update one part on its own with "Check for updates" (assets/updates.js), using the same names.
 const PARTS = {
  "site": {
-  "version": "b7eb1149f9f2",
+  "version": "5eb2f423eaa3",
   "files": [
    "app.html",
    "assets/app-start.js?v=af047bb773",
@@ -26,7 +26,7 @@ const PARTS = {
    "assets/models/nuclei-small-e11.json",
    "assets/pwa.js?v=f0d5a7cbb2",
    "assets/showcase/sample_bbbc039.tif",
-   "assets/site.css?v=ecf9179abe",
+   "assets/site.css?v=da671cc0b2",
    "assets/updates.js?v=2d961f0cd5",
    "assets/vendor/fzstd-0.1.1.mjs",
    "favicon.ico",
@@ -35,7 +35,7 @@ const PARTS = {
   ]
  },
  "studio": {
-  "version": "61addab3db10",
+  "version": "a6731ecffdb2",
   "files": [
    "assets/apple-touch-icon.png",
    "assets/banners/header-lily.webp",
@@ -49,7 +49,7 @@ const PARTS = {
    "assets/fonts/source-serif-4-latin-wght-normal.woff2",
    "assets/logo-mark.svg",
    "assets/pwa.js?v=f0d5a7cbb2",
-   "assets/site.css?v=ecf9179abe",
+   "assets/site.css?v=da671cc0b2",
    "assets/studio-pro.css?v=96fd75209a",
    "assets/studio.css?v=025c21dd70",
    "assets/studio/align.js?v=9dcf82f95a",
@@ -135,7 +135,7 @@ const PARTS = {
   ]
  },
  "studio2": {
-  "version": "af15c791caa4",
+  "version": "1b307c2ddba9",
   "files": [
    "assets/apple-touch-icon.png",
    "assets/banners/header-lily.webp",
@@ -149,7 +149,7 @@ const PARTS = {
    "assets/fonts/source-serif-4-latin-wght-normal.woff2",
    "assets/logo-mark.svg",
    "assets/pwa.js?v=f0d5a7cbb2",
-   "assets/site.css?v=ecf9179abe",
+   "assets/site.css?v=da671cc0b2",
    "assets/studio-pro.css?v=96fd75209a",
    "assets/studio.css?v=025c21dd70",
    "assets/studio/align.js?v=9dcf82f95a",
@@ -260,7 +260,7 @@ const PRECACHE = [
   "assets/models/nuclei-small-e11.json",
   "assets/pwa.js?v=f0d5a7cbb2",
   "assets/showcase/sample_bbbc039.tif",
-  "assets/site.css?v=ecf9179abe",
+  "assets/site.css?v=da671cc0b2",
   "assets/studio-pro.css?v=96fd75209a",
   "assets/studio.css?v=025c21dd70",
   "assets/studio/align.js?v=9dcf82f95a",

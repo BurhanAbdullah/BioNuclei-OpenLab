@@ -89,6 +89,7 @@ Cellpose, StarDist, InstanSeg and Trackastra are planned as optional comparisons
 | ome-types 0.7.0, with xmlschema and xsdata | MIT | Test-only (`test` extra; xmlschema is listed there too, because ome-types needs it to validate). `tests/test_ome_tiff_export.py` checks Studio's OME-TIFF metadata against the OME 2016-06 schema bundled with ome-types. The test is skipped when it is not installed. |
 
 | ome-zarr 0.21.0, zarr 3.5.0, numcodecs 0.18.0 | BSD-2-Clause, MIT, MIT | Used only by `scripts/make_zarr_fixtures.py` to write the synthetic OME-Zarr test datasets in `tests/data/zarr`; not shipped and not needed to run the tests. Studio's zarr reader and its Blosc and LZ4 decoders were written for Studio. |
+| BioImagingMCP demo videos, posters and captions (`docs/assets/video/bioimagingmcp/`), copied from github.com/BurhanAbdullah/Bioimaging-MCP commit f2bf8ef | MIT (same author) | Shown on `biomcp.html`. Terminal replays of real command output on that project's example files. |
 | liffile 2026.12.12 | BSD-3-Clause | Optional reference reader that `tests/test_lif_reader.py` compares Studio's LIF reader with, when installed. Studio's reader was written from the file structure, not from liffile's or readlif's code. |
 | nd2 0.12.1 | BSD-3-Clause | Reference reader that `tests/test_browser_formats.py` compares Studio's ND2 reader with. Studio's reader follows its chunk and CLX-lite layout. |
 

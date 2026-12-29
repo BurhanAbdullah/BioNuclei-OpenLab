@@ -495,3 +495,9 @@ body.ws .section-head>*{margin:0 0 6px}
 .biomcp-flow{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
 .guide-table td:first-child b{white-space:nowrap}
 section.section>.wrap>.note:last-child,main>.wrap>.note:last-child{margin-bottom:8px}
+
+/* BioImagingMCP page: demo videos and install block */
+.bim-video video{width:100%;height:auto;border-radius:8px;margin-top:.6rem;background:#0d1117}
+.bim-videos{grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}
+.bim-code{overflow-x:auto;padding:1rem 1.2rem;border-radius:8px;background:#0d1117;color:#e6edf3;font-size:.9rem;line-height:1.6}
+.bim-stats h3{font-size:1.6rem}

@@ -1,0 +1,14 @@
+WEBVTT
+
+00:00:00.013 --> 00:00:07.830
+Find spots in all 40 frames of the movie.
+
+00:00:07.830 --> 00:00:15.650
+Link the spots into tracks: three particles.
+
+00:00:15.650 --> 00:00:24.457
+Fit the motion. These are short random walks, so the motion labels are rough.
+
+00:00:24.457 --> 00:00:26.967
+Full guide: burhanabdullah.github.io/Bioimaging-MCP
+
