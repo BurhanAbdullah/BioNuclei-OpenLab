@@ -151,3 +151,32 @@ Options:
 - **C:** no third-party model. Train a small model here on openly licensed data only.
 
 Until this is decided, no StarDist weights are added to the repository or the site.
+
+## D19. An on-device language model for the offline agent (29 December 2026)
+
+Asked for: an agent that works without the internet, is efficient, and is trained and validated before it ships.
+
+What exists now: Studio 2.0's assistant and agentic mode run entirely in the page. They need no network and upload nothing. They plan Studio steps from a request, run them after one approval, check the nuclei result, correct a setting once if needed, and log every decision. They understand requests by rules, not by a language model.
+
+What a downloaded model could add: understanding requests worded in ways the rules do not cover. The model would only choose among Studio's existing tools and settings; Studio's tools still do every calculation.
+
+What it cannot be: as capable as a large cloud model. A model small enough to run on a laptop CPU in a browser is far weaker at reasoning and at following long instructions. The site must not say otherwise.
+
+Facts checked on 29 December 2026:
+- **SmolLM2-360M-Instruct:** Apache-2.0. ONNX weights for Transformers.js; the 8-bit file is about 386 MB.
+- **Qwen2.5-0.5B-Instruct:** Apache-2.0, 494M parameters.
+- **On CPU in the browser** (WebAssembly): reports give roughly 1–10 tokens per second on a modern laptop. A WebGPU path is faster, but the repo rules forbid requiring a GPU, so the CPU path must work on its own.
+- **Transformers.js:** can cache its files and run offline after the first download.
+
+Before anything ships (rule 1, evidence before claims):
+1. Write a benchmark of at least 300 requests, each paired with the plan it should produce, split into development and held-out test sets. Include requests the agent must refuse, such as clinical claims or uploads without consent.
+2. Score today's rule-based agent on the held-out set. That is the baseline.
+3. Score each candidate model on the same set, used only to choose among tools (constrained output: a plan in Studio's own schema, checked before anything runs). Record accuracy, wrong actions, refusals, download size, peak memory and seconds per request on a CPU, in `docs/COMPUTE_BUDGET.md`.
+4. Ship a model only if it beats the baseline on the held-out set without more wrong actions. If fine-tuning is needed, it must finish on the CPU here, or from logs the maintainer supplies (rule 6).
+
+Options:
+- **A, recommended:** build the benchmark and score the rule-based agent first, then trial SmolLM2-360M-Instruct and Qwen2.5-0.5B-Instruct as an optional download (off by default; the rules stay the fallback). Ship only what the held-out test supports.
+- **B:** keep the rule-based agent only, and widen its rules using the benchmark.
+- **C:** a larger model (1–3B) for users with a GPU. This conflicts with the CPU-only rule unless the CPU path stays complete.
+
+Until this is decided, no model is added to the site.
