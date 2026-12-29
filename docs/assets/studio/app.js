@@ -815,7 +815,7 @@ import('./regions-ui.js?v=adff39c72c').then(m => m.mount(studio, $('regionMount'
   $('regionMount').innerHTML = '<p class="st-note">The region module could not be loaded. Reload the page to try again.</p>';
   console.error(e);
 });
-import('./batch-ui.js?v=b3596e4399').then(m => m.mount(studio, $('batchMount'))).catch(e => {
+import('./batch-ui.js?v=cfc5a5af6f').then(m => m.mount(studio, $('batchMount'))).catch(e => {
   $('batchMount').innerHTML = '<p class="st-note">The batch module could not be loaded. Reload the page to try again.</p>';
   console.error(e);
 });
@@ -824,7 +824,7 @@ import('./track-ui.js?v=945e5db42e').then(m => m.mount(studio, $('trackMount')))
   $('trackMount').innerHTML = '<p class="st-note">The tracking module could not be loaded. Reload the page to try again.</p>';
   console.error(e);
 });
-import('./pheno-ui.js?v=c7fd35b7a7').then(m => m.mountPhenotype(studio, $('phenoMount'), $('spatialMount'))).catch(e => {
+import('./pheno-ui.js?v=6be04d4450').then(m => m.mountPhenotype(studio, $('phenoMount'), $('spatialMount'))).catch(e => {
   for (const id of ['phenoMount', 'spatialMount']) $(id).innerHTML = '<p class="st-note">This module could not be loaded. Reload the page to try again.</p>';
   console.error(e);
 });

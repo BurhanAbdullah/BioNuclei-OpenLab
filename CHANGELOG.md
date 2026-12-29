@@ -9,6 +9,14 @@ Notable changes to the website, Image Studio and the Lab. Science results are re
 - Every page now refuses to show inside another site's frame (GitHub Pages cannot send the header that does this). `home.html` gained a script policy.
 - 58 new tests attack the analysis server's job API from outside: another guest, missing or fake tokens, hostile job ids and file names. No weakness found. See SEC-019 and SEC-020 in `docs/SECURITY_BASELINE.md`.
 
+### Clustering compared across biological replicates (29 December 2026)
+
+- Batch: a **Measure clustering (Ripley's L)** step gives each image one edge-corrected clustering value, which **Summarise by replicate** compares across conditions with the existing replicate-level tests. Files without a pixel size are not mixed in when the distance is in µm. Experimental.
+
+### Ripley's K and L in the Spatial panel (29 December 2026)
+
+- **Clustering across distances**: Ripley's K with edge correction for the image rectangle, plotted as L(r) − r against a band from 19 to 999 random patterns, with a global test (p). Curve CSV and JSON record. Checked against the definition of K and numerical integration; it finds clustered and lattice patterns, and rejects random ones at about its stated rate. Experimental; one image at a time.
+
 ### BioImagingMCP on the site (29 December 2026)
 
 - `biomcp.html` is now the BioImagingMCP page (the project formerly called BioMCP; same repository, renamed). It shows the current install steps, the four demo videos, the eight areas it covers, its safety rules, and its counted and measured figures (73 tools, 25 servers, F1 0.684 on 50 BBBC038 test images), each checked against that repository's code and VALIDATION.md. The address is unchanged, so old links work. The menu says BioImagingMCP on every page.

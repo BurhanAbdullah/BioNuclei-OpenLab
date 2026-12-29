@@ -532,3 +532,10 @@ body.studio.ly-compact #studioMain .st-row{margin:4px 0;gap:6px}
 
 /* Open: OME-Zarr folder button under the drop area */
 .st-zarr{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:.6rem 0 0}
+
+/* Spatial: Ripley L(r) - r chart */
+.rk-chart{width:100%;max-width:600px;height:auto;margin:.6rem 0;font-size:11px}
+.rk-chart text{fill:currentColor;opacity:.8}
+.rk-band{fill:currentColor;opacity:.14}
+.rk-zero{stroke:currentColor;opacity:.45;stroke-dasharray:4 3}
+.rk-obs{fill:none;stroke:#c2185b;stroke-width:2}
