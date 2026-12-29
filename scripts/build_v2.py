@@ -24,7 +24,7 @@ OUT, ASSETS = DOCS / "v2", DOCS / "assets" / "v2"
 REPO = "https://github.com/BurhanAbdullah/BioNuclei-OpenLab"
 LIVE = False  # set to True at launch: removes noindex and the preview line
 
-NAV = [("studio.html", "Studio"), ("biomcp.html", "BioMCP"), ("ai.html", "AI"), ("temporal.html", "Temporal"),
+NAV = [("studio.html", "Studio"), ("biomcp.html", "BioImagingMCP"), ("ai.html", "AI"), ("temporal.html", "Temporal"),
        ("validation.html", "Validation"), ("demos.html", "Demos"), ("docs.html", "Docs"), ("research.html", "Research")]
 CSP = ("default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; "
        "font-src 'self'; connect-src 'self'; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'")
