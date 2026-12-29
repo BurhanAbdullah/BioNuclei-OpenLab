@@ -1,0 +1,105 @@
+{
+  "multiscales": [
+    {
+      "axes": [
+        {
+          "name": "c",
+          "type": "channel"
+        },
+        {
+          "name": "y",
+          "type": "space",
+          "unit": "micrometer"
+        },
+        {
+          "name": "x",
+          "type": "space",
+          "unit": "micrometer"
+        }
+      ],
+      "datasets": [
+        {
+          "path": "s0",
+          "coordinateTransformations": [
+            {
+              "type": "scale",
+              "scale": [
+                1.0,
+                0.325,
+                0.325
+              ]
+            },
+            {
+              "type": "translation",
+              "translation": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            }
+          ]
+        },
+        {
+          "path": "s1",
+          "coordinateTransformations": [
+            {
+              "type": "scale",
+              "scale": [
+                1.0,
+                0.6647727272727273,
+                0.6608333333333333
+              ]
+            },
+            {
+              "type": "translation",
+              "translation": [
+                0.0,
+                0.16988636363636364,
+                0.16791666666666663
+              ]
+            }
+          ]
+        }
+      ],
+      "name": "image",
+      "version": "0.4"
+    }
+  ],
+  "omero": {
+    "channels": [
+      {
+        "label": "DAPI",
+        "color": "FFFFFF",
+        "active": true,
+        "window": {
+          "start": 0,
+          "end": 1000,
+          "min": 0,
+          "max": 65535
+        }
+      },
+      {
+        "label": "FITC",
+        "color": "FFFFFF",
+        "active": true,
+        "window": {
+          "start": 0,
+          "end": 1000,
+          "min": 0,
+          "max": 65535
+        }
+      },
+      {
+        "label": "Cy5",
+        "color": "FFFFFF",
+        "active": true,
+        "window": {
+          "start": 0,
+          "end": 1000,
+          "min": 0,
+          "max": 65535
+        }
+      }
+    ]
+  }
+}

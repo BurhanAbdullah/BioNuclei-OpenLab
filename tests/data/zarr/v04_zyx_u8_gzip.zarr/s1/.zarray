@@ -1,0 +1,22 @@
+{
+  "shape": [
+    4,
+    16,
+    16
+  ],
+  "chunks": [
+    2,
+    33,
+    16
+  ],
+  "dtype": "|u1",
+  "fill_value": 0,
+  "order": "C",
+  "filters": null,
+  "dimension_separator": "/",
+  "compressor": {
+    "id": "gzip",
+    "level": 5
+  },
+  "zarr_format": 2
+}

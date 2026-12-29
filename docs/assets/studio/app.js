@@ -2,6 +2,7 @@
 // modules. All processing happens in this browser tab.
 
 import { readImage, IMAGE_NAME } from './formats.js?v=20f6b35f5d';
+import { readZarr, storeFromFiles } from './zarr.js?v=87900c4da4';
 import { getPlane, planeStats, describe, StudioError, typeRange, SOFTWARE, plural, derive, DEFAULT_COLORS } from './stack.js?v=d332d25910';
 import { groupChannelFiles, mergeField, renameChannels, standardFour, dyeOfName, detectDye } from './channels.js?v=089ddd369c';
 import { adjustPlane } from './transmitted.js?v=b4de9652b8';
@@ -126,6 +127,38 @@ function showSeries(stack) {
 
 // Several files at once: the channel files of one field (field01_DAPI.tif, field01_FITC.tif, ...),
 // merged into one image in wavelength order and named by dye.
+// OME-Zarr is a folder: a list of files with their paths inside it.
+async function openZarr(files, series = 0) {
+  const stack = await busy('Reading the OME-Zarr folder…', async () => readZarr(storeFromFiles(files), { series }));
+  if (stack) { state.nextFile = { zarr: files }; setOriginal(stack); }
+}
+
+// A folder dropped on the page: walk it (the entries must be taken during the drop event itself).
+function droppedFolder(e) {
+  const entries = [...(e.dataTransfer?.items || [])].map(i => i.webkitGetAsEntry?.()).filter(Boolean);
+  if (!entries.length || !entries.some(en => en.isDirectory)) return null;
+  const walk = async en => {
+    if (en.isFile) {
+      const f = await new Promise((ok, no) => en.file(ok, no));
+      return [{ name: f.name, size: f.size, webkitRelativePath: en.fullPath.replace(/^\//, ''), arrayBuffer: () => f.arrayBuffer() }];
+    }
+    const reader = en.createReader(), out = [];
+    for (;;) {
+      const batch = await new Promise((ok, no) => reader.readEntries(ok, no));
+      if (!batch.length) break;
+      for (const b of batch) out.push(...await walk(b));
+    }
+    return out;
+  };
+  return (async () => (await Promise.all(entries.map(walk))).flat())();
+}
+
+function handleDrop(e) {
+  const folder = droppedFolder(e);
+  if (folder) { folder.then(files => openZarr(files)).catch(err => message(`The folder could not be read: ${err.message}`, 'error')); return; }
+  const files = [...e.dataTransfer.files]; if (files.length) openFiles(files);
+}
+
 async function openFiles(list) {
   const files = [...list].filter(f => IMAGE_NAME.test(f.name));
   if (!files.length) { message('Drop a TIFF, OME-TIFF, ND2, CZI or LIF file.', 'warn'); return; }
@@ -550,11 +583,12 @@ function suffix() {
 
 function wire() {
   $('studioFile').addEventListener('change', e => { const files = [...e.target.files]; e.target.value = ''; if (files.length) openFiles(files); });
-  $('seriesPick')?.addEventListener('change', e => { if (state.file) openFile(state.file, +e.target.value); });
+  $('seriesPick')?.addEventListener('change', e => { if (state.file?.zarr) openZarr(state.file.zarr, +e.target.value); else if (state.file) openFile(state.file, +e.target.value); });
+  $('studioZarr')?.addEventListener('change', e => { const files = [...e.target.files]; e.target.value = ''; if (files.length) openZarr(files); });
   const drop = $('studioDrop');
   ['dragenter', 'dragover'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.add('is-over'); }));
   ['dragleave', 'drop'].forEach(t => drop.addEventListener(t, () => drop.classList.remove('is-over')));
-  drop.addEventListener('drop', e => { e.preventDefault(); const files = [...e.dataTransfer.files]; if (files.length) openFiles(files); });
+  drop.addEventListener('drop', e => { e.preventDefault(); handleDrop(e); });
   $('studioSample').addEventListener('click', openSample);
 
   // A file handed over from the Lab page in this browser (?from=lab). The Lab tab passes the File
@@ -582,7 +616,7 @@ function wire() {
   addEventListener('drop', e => {
     if (!isFile(e) || e.defaultPrevented || e.target.closest?.('input[type=file]')) return;
     e.preventDefault();
-    const files = [...e.dataTransfer.files]; if (files.length) openFiles(files);
+    handleDrop(e);
   });
   if ($('tourStart')) mountTour($('tourStart'), { openSample: async () => { if (!state.current) await openSample(); } });
   $('studioCancel')?.addEventListener('click', () => activeCancel?.abort());

@@ -4,6 +4,10 @@ Notable changes to the website, Image Studio and the Lab. Science results are re
 
 ## Unreleased
 
+### Studio opens OME-Zarr folders (29 December 2026)
+
+- **Open an OME-Zarr folder**, or drop the folder on the page: OME-NGFF 0.4 and 0.5, the finest pyramid level that fits, channel names and calibration, zstd, gzip, zlib and Blosc (zstd, LZ4, LZ4HC, zlib; byte and bit shuffle) decoded in the browser. bioformats2raw folders open series by series. Sharded arrays, blosclz and HCS plates are refused with a reason. Every pixel matches 13 datasets written by the official ome-zarr, zarr and numcodecs libraries.
+
 ### Studio saves OME-TIFF (28 December 2026)
 
 - Export: **Current image as OME-TIFF** keeps channel names, pixel size and unit, Z step and time step for Bio-Formats readers (Fiji, QuPath, napari, OMERO). Uncompressed, one resolution, up to 4 GiB. Checked with tifffile and the OME 2016-06 schema; not yet opened by hand in those programs.
