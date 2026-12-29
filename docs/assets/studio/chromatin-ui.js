@@ -1,10 +1,11 @@
 // Chromatin panel: domain analysis per nucleus and comparisons between
 // experimental groups, with biological replicates as the unit of inference.
 
-import { DOMAIN_METHODS, CHROMATIN_DEFINITIONS, analyseChromatin } from './chromatin.js?v=b2970ac0be';
+import { DOMAIN_METHODS, CHROMATIN_DEFINITIONS, analyseChromatin } from './chromatin.js?v=c1f46f7086';
 import { describe, mean, welchT, mannWhitney, hedgesG } from './stats.js?v=da3c4c30c6';
 import { getPlane, SOFTWARE, plural } from './stack.js?v=d332d25910';
 import { toCsv } from './export.js?v=4455f3011c';
+import { mountChromatinMap } from './chromatinmap-ui.js?v=9f4dfc3518';
 
 const html = String.raw;
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -93,6 +94,7 @@ export function mount(studio, root) {
         <div id="cmpTests"></div>
         <div class="st-row"><button class="ws-btn ghost small" type="button" id="cmpSummaryCsv">Summary CSV</button></div>
       </div>
+      <div id="cmMount"></div>
     </div>`;
 
   q('#chDefs').innerHTML = Object.entries(CHROMATIN_DEFINITIONS).map(([k, v]) => `<dt>${k.replace(/_/g, ' ')}</dt><dd>${esc(v)}</dd>`).join('');
@@ -302,6 +304,7 @@ export function mount(studio, root) {
     studio.download(`chromatin_comparison_summary_${q('#cmpMetric').value}.csv`, toCsv(rows, cols), 'text/csv');
   });
 
+  mountChromatinMap(studio, q('#cmMount'), { channel: () => +q('#chChannel').value });
   q('#chMethod').addEventListener('change', help); help();
   q('#chChannel').addEventListener('change', () => { q('#chMarker').value = studio.stack.channels[+q('#chChannel').value]?.name || ''; });
   q('#chRun').addEventListener('click', run);

@@ -13,8 +13,8 @@ import { mountLayout } from './layout.js?v=8edaafd093';
 import { mountShell } from './shell.js?v=ed5c1ab650';
 import { mountBench } from './bench.js?v=81657ae999';
 import { mountWorkstation } from './workstation.js?v=aa04ce41c3';
-import { buildSession, parseSession, replaySession } from './session.js?v=0eee7179ce';
-import { runTask } from './offload.js?v=c3cc537840';
+import { buildSession, parseSession, replaySession } from './session.js?v=c13d5f7836';
+import { runTask } from './offload.js?v=70500ee1ed';
 import { crop, cropZT, splitChannel, mergeChannels, reinterpretPages, project, backgroundPreview, BACKGROUND_METHODS, estimateSeconds } from './ops.js?v=f2ec1e681d';
 import { renderComposite, histogram, autoRange, windowFromBC, bcFromWindow } from './display.js?v=62d025bec9';
 import { renderFigure } from './figure.js?v=e120c97f7a';
@@ -799,7 +799,7 @@ import('./morph-ui.js?v=a821f0e004').then(m => m.mount(studio, $('morphMount')))
   $('fociMount').innerHTML = '<p class="st-note">The foci module could not be loaded. Reload the page to try again.</p>';
   console.error(e);
 }));
-import('./chromatin-ui.js?v=e260a038e8').then(m => m.mount(studio, $('chromatinMount'))).catch(e => {
+import('./chromatin-ui.js?v=9d5b0b5aea').then(m => m.mount(studio, $('chromatinMount'))).catch(e => {
   $('chromatinMount').innerHTML = '<p class="st-note">The chromatin module could not be loaded. Reload the page to try again.</p>';
   console.error(e);
 });
@@ -815,11 +815,11 @@ import('./regions-ui.js?v=adff39c72c').then(m => m.mount(studio, $('regionMount'
   $('regionMount').innerHTML = '<p class="st-note">The region module could not be loaded. Reload the page to try again.</p>';
   console.error(e);
 });
-import('./batch-ui.js?v=3a89f69d0d').then(m => m.mount(studio, $('batchMount'))).catch(e => {
+import('./batch-ui.js?v=404d10b5fa').then(m => m.mount(studio, $('batchMount'))).catch(e => {
   $('batchMount').innerHTML = '<p class="st-note">The batch module could not be loaded. Reload the page to try again.</p>';
   console.error(e);
 });
-import('./extra-ui.js?v=e580f76b12').then(m => { m.mountAlign(studio); m.mountColoc(studio, $('colocMount')); m.mountTeach(studio, $('teachMount')); }).catch(console.error);
+import('./extra-ui.js?v=e33c7e1ff8').then(m => { m.mountAlign(studio); m.mountColoc(studio, $('colocMount')); m.mountTeach(studio, $('teachMount')); }).catch(console.error);
 import('./track-ui.js?v=945e5db42e').then(m => m.mount(studio, $('trackMount'))).catch(e => {
   $('trackMount').innerHTML = '<p class="st-note">The tracking module could not be loaded. Reload the page to try again.</p>';
   console.error(e);
