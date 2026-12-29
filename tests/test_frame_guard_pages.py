@@ -18,5 +18,5 @@ def test_the_guard_comes_before_any_other_script_and_every_page_has_a_policy():
     for p in sorted((ROOT / "docs").rglob("*.html")):
         s = p.read_text(encoding="utf-8")
         assert 'http-equiv="Content-Security-Policy"' in s, p.name
-        first = re.search(r"<script\b[^>]*>", s)
+        first = re.search(r"<script\b[^>]*>", s, re.IGNORECASE)  # HTML tag names are case-insensitive
         assert first and "frame-guard.js" in first.group(0), (p.name, first.group(0) if first else None)
