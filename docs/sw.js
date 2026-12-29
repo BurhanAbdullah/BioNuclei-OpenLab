@@ -35,7 +35,7 @@ const PARTS = {
   ]
  },
  "studio": {
-  "version": "6d8aa4742a1e",
+  "version": "d7362fb69e12",
   "files": [
    "assets/apple-touch-icon.png",
    "assets/banners/header-lily.webp",
@@ -53,7 +53,7 @@ const PARTS = {
    "assets/studio-pro.css?v=57af97f411",
    "assets/studio.css?v=025c21dd70",
    "assets/studio/align.js?v=9dcf82f95a",
-   "assets/studio/app.js?v=6dcbcf5dce",
+   "assets/studio/app.js?v=3caa4c29d6",
    "assets/studio/batch-ui.js?v=cfc5a5af6f",
    "assets/studio/batch.js?v=40634328d4",
    "assets/studio/bench.js?v=81657ae999",
@@ -140,7 +140,7 @@ const PARTS = {
   ]
  },
  "studio2": {
-  "version": "b67c37be8161",
+  "version": "af42d1bbe12e",
   "files": [
    "assets/apple-touch-icon.png",
    "assets/banners/header-lily.webp",
@@ -158,7 +158,7 @@ const PARTS = {
    "assets/studio-pro.css?v=57af97f411",
    "assets/studio.css?v=025c21dd70",
    "assets/studio/align.js?v=9dcf82f95a",
-   "assets/studio/app.js?v=6dcbcf5dce",
+   "assets/studio/app.js?v=3caa4c29d6",
    "assets/studio/batch-ui.js?v=cfc5a5af6f",
    "assets/studio/batch.js?v=40634328d4",
    "assets/studio/bench.js?v=81657ae999",
@@ -274,7 +274,7 @@ const PRECACHE = [
   "assets/studio-pro.css?v=57af97f411",
   "assets/studio.css?v=025c21dd70",
   "assets/studio/align.js?v=9dcf82f95a",
-  "assets/studio/app.js?v=6dcbcf5dce",
+  "assets/studio/app.js?v=3caa4c29d6",
   "assets/studio/batch-ui.js?v=cfc5a5af6f",
   "assets/studio/batch.js?v=40634328d4",
   "assets/studio/bench.js?v=81657ae999",

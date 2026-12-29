@@ -12,7 +12,6 @@ import { mountPalette } from './palette.js?v=7771d3f5e8';
 import { mountLayout } from './layout.js?v=8edaafd093';
 import { mountShell } from './shell.js?v=ed5c1ab650';
 import { mountBench } from './bench.js?v=81657ae999';
-import { mountScorecard } from './quality-scorecard-ui.js?v=0faf2334d6';
 import { setCalibration } from './calibration.js?v=38cd72df6e';
 import { mountWorkstation } from './workstation.js?v=aa04ce41c3';
 import { buildSession, parseSession, replaySession } from './session.js?v=04f7abcb03';
@@ -618,7 +617,8 @@ function wire() {
   mountShell(studio);
   mountLayout(studio);
   mountBench(studio);
-  mountScorecard(studio);
+  // Loaded on demand, like the analysis panels, so a slow module never holds up the page.
+  import('./quality-scorecard-ui.js?v=0faf2334d6').then(m => m.mountScorecard(studio)).catch(e => console.error(e));
   // A TIFF dropped anywhere on the page opens, as on the drop area.
   const isFile = e => [...(e.dataTransfer?.types || [])].includes('Files');
   addEventListener('dragover', e => { if (isFile(e)) e.preventDefault(); });
