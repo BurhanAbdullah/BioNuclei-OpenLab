@@ -174,8 +174,11 @@ Before anything ships (rule 1, evidence before claims):
 3. Score each candidate model on the same set, used only to choose among tools (constrained output: a plan in Studio's own schema, checked before anything runs). Record accuracy, wrong actions, refusals, download size, peak memory and seconds per request on a CPU, in `docs/COMPUTE_BUDGET.md`.
 4. Ship a model only if it beats the baseline on the held-out set without more wrong actions. If fine-tuning is needed, it must finish on the CPU here, or from logs the maintainer supplies (rule 6).
 
+Asked on 29 December 2026: why not our own small model, installed with the app, instead of Ollama or any outside tool? Studio does not need Ollama; that is only for BioImagingMCP's local agent. Training a general language model from scratch is not realistic here: even 135M–500M parameter models were trained on trillions of tokens on GPU clusters, and the repo is CPU-only. What can be ours is a small task model: a classifier from a request to Studio's steps and their settings (channel, sizes, sensitivity, filters). It would be a few MB, trained here on the CPU from the request benchmark, shipped inside the app and cached for offline use. It cannot chat, but it can choose only real steps.
+
 Options:
-- **A, recommended:** build the benchmark and score the rule-based agent first, then trial SmolLM2-360M-Instruct and Qwen2.5-0.5B-Instruct as an optional download (off by default; the rules stay the fallback). Ship only what the held-out test supports.
+- **A, recommended:** extend the request benchmark first. Today it has 48 held-out requests (the rules get 47 right) and 16 for the tools added on 29 December. Then train our own small task model on the CPU and score it against the rules on the held-out set. Ship it inside the app only if it does better, with the rules kept as the fallback.
+- **A2:** after A, trial SmolLM2-360M-Instruct or Qwen2.5-0.5B-Instruct as an optional download (off by default) for free-form wording. Ship only what the held-out test supports.
 - **B:** keep the rule-based agent only, and widen its rules using the benchmark.
 - **C:** a larger model (1–3B) for users with a GPU. This conflicts with the CPU-only rule unless the CPU path stays complete.
 
