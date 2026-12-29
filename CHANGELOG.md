@@ -4,6 +4,10 @@ Notable changes to the website, Image Studio and the Lab. Science results are re
 
 ## Unreleased
 
+### BioImagingMCP on the site (29 December 2026)
+
+- `biomcp.html` is now the BioImagingMCP page (the project formerly called BioMCP; same repository, renamed). It shows the current install steps, the four demo videos, the eight areas it covers, its safety rules, and its counted and measured figures (73 tools, 25 servers, F1 0.684 on 50 BBBC038 test images), each checked against that repository's code and VALIDATION.md. The address is unchanged, so old links work. The menu says BioImagingMCP on every page.
+
 ### Studio opens OME-Zarr folders (29 December 2026)
 
 - **Open an OME-Zarr folder**, or drop the folder on the page: OME-NGFF 0.4 and 0.5, the finest pyramid level that fits, channel names and calibration, zstd, gzip, zlib and Blosc (zstd, LZ4, LZ4HC, zlib; byte and bit shuffle) decoded in the browser. bioformats2raw folders open series by series. Sharded arrays, blosclz and HCS plates are refused with a reason. Every pixel matches 13 datasets written by the official ome-zarr, zarr and numcodecs libraries.
