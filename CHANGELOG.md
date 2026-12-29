@@ -9,6 +9,11 @@ Notable changes to the website, Image Studio and the Lab. Science results are re
 - Chromatin panel: texture energy, local heterogeneity and GLCM texture per nucleus at 1, 2, 4, 8 (and 16) px, a spectrum chart, the dominant scale, maps on the image of where each value comes from, and a per-nucleus CSV and JSON record. Normalised convolution inside the nuclei keeps the background and outlines out of the texture. Experimental; image-derived features, not compaction or epigenetic state.
 - GLCM can now be computed at distances above 1 (as skimage); the default stays 1, so earlier chromatin results do not change.
 
+### Security: clickjacking guard and API access tests (29 December 2026)
+
+- Every page now refuses to show inside another site's frame (GitHub Pages cannot send the header that does this). `home.html` gained a script policy.
+- 58 new tests attack the analysis server's job API from outside: another guest, missing or fake tokens, hostile job ids and file names. No weakness found. See SEC-019 and SEC-020 in `docs/SECURITY_BASELINE.md`.
+
 ### Clustering compared across biological replicates (29 December 2026)
 
 - Batch: a **Measure clustering (Ripley's L)** step gives each image one edge-corrected clustering value, which **Summarise by replicate** compares across conditions with the existing replicate-level tests. Files without a pixel size are not mixed in when the distance is in µm. Experimental.

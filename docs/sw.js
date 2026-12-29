@@ -5,7 +5,7 @@
 // also update one part on its own with "Check for updates" (assets/updates.js), using the same names.
 const PARTS = {
  "site": {
-  "version": "5eb2f423eaa3",
+  "version": "d5d07268f00d",
   "files": [
    "app.html",
    "assets/app-start.js?v=af047bb773",
@@ -18,6 +18,7 @@ const PARTS = {
    "assets/fonts/red-hat-text-latin-wght-normal.woff2",
    "assets/fonts/source-serif-4-latin-wght-italic.woff2",
    "assets/fonts/source-serif-4-latin-wght-normal.woff2",
+   "assets/frame-guard.js?v=6895a5d186",
    "assets/icon-192.png",
    "assets/icon-512.png",
    "assets/icon-maskable-512.png",
@@ -35,7 +36,7 @@ const PARTS = {
   ]
  },
  "studio": {
-  "version": "1c3a68ece544",
+  "version": "4ff833fced6b",
   "files": [
    "assets/apple-touch-icon.png",
    "assets/banners/header-lily.webp",
@@ -47,6 +48,7 @@ const PARTS = {
    "assets/fonts/red-hat-text-latin-wght-normal.woff2",
    "assets/fonts/source-serif-4-latin-wght-italic.woff2",
    "assets/fonts/source-serif-4-latin-wght-normal.woff2",
+   "assets/frame-guard.js?v=6895a5d186",
    "assets/logo-mark.svg",
    "assets/pwa.js?v=f0d5a7cbb2",
    "assets/site.css?v=da671cc0b2",
@@ -139,7 +141,7 @@ const PARTS = {
   ]
  },
  "studio2": {
-  "version": "873df3fc9ee4",
+  "version": "32a1df550347",
   "files": [
    "assets/apple-touch-icon.png",
    "assets/banners/header-lily.webp",
@@ -151,6 +153,7 @@ const PARTS = {
    "assets/fonts/red-hat-text-latin-wght-normal.woff2",
    "assets/fonts/source-serif-4-latin-wght-italic.woff2",
    "assets/fonts/source-serif-4-latin-wght-normal.woff2",
+   "assets/frame-guard.js?v=6895a5d186",
    "assets/logo-mark.svg",
    "assets/pwa.js?v=f0d5a7cbb2",
    "assets/site.css?v=da671cc0b2",
@@ -260,6 +263,7 @@ const PRECACHE = [
   "assets/fonts/red-hat-text-latin-wght-normal.woff2",
   "assets/fonts/source-serif-4-latin-wght-italic.woff2",
   "assets/fonts/source-serif-4-latin-wght-normal.woff2",
+  "assets/frame-guard.js?v=6895a5d186",
   "assets/icon-192.png",
   "assets/icon-512.png",
   "assets/icon-maskable-512.png",
