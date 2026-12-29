@@ -4,6 +4,11 @@ Notable changes to the website, Image Studio and the Lab. Science results are re
 
 ## Unreleased
 
+### ChromatinMap: chromatin texture at several scales (29 December 2026)
+
+- Chromatin panel: texture energy, local heterogeneity and GLCM texture per nucleus at 1, 2, 4, 8 (and 16) px, a spectrum chart, the dominant scale, maps on the image of where each value comes from, and a per-nucleus CSV and JSON record. Normalised convolution inside the nuclei keeps the background and outlines out of the texture. Experimental; image-derived features, not compaction or epigenetic state.
+- GLCM can now be computed at distances above 1 (as skimage); the default stays 1, so earlier chromatin results do not change.
+
 ### Security: clickjacking guard and API access tests (29 December 2026)
 
 - Every page now refuses to show inside another site's frame (GitHub Pages cannot send the header that does this). `home.html` gained a script policy.
