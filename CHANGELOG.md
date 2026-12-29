@@ -4,6 +4,10 @@ Notable changes to the website, Image Studio and the Lab. Science results are re
 
 ## Unreleased
 
+### Review flagged nuclei (29 December 2026)
+
+- Segmentation panel: Studio flags outlines that may be merged, fragments, cut by the edge, irregular or with a weak boundary. You step through only those (Next, Looks right, or correct with Split, Merge or Delete), and the record compares the statistics before and after the corrections. Experimental; the cut-offs are stated conventions.
+
 ### Security: clickjacking guard and API access tests (29 December 2026)
 
 - Every page now refuses to show inside another site's frame (GitHub Pages cannot send the header that does this). `home.html` gained a script policy.
