@@ -1,4 +1,9 @@
-// Experiments with biological replicates: condition -> replicate -> image -> nucleus.
+// Experiments with biological replicates: condition -> replicate -> (technical replicate) -> image -> nucleus.
+//
+// Technical replicates (wells, coverslips or repeated stainings of the same biological sample) are optional.
+// When present, each technical replicate is first reduced to its own mean, and the biological replicate's
+// value is the mean of its technical means, so a sample imaged in more wells does not weigh more. Tests still
+// use biological replicates only: technical replicates are not independent samples.
 //
 // The statistical unit is the biological replicate, not the nucleus or the image. Each replicate's value is
 // the mean over all its nuclei (or images, for per-image measures); conditions are compared on those
@@ -12,9 +17,11 @@ const finite = a => a.filter(Number.isFinite);
 const meanOf = a => { const v = finite(a); return v.length ? v.reduce((x, y) => x + y, 0) / v.length : null; };
 
 // ---------- the design ----------
-// From folders: .../<condition>/<replicate>/<image>. path is the file's relative path (webkitRelativePath).
-export function fromFolders(path) {
+// From folders: .../<condition>/<replicate>/<image>, or with technical: .../<condition>/<replicate>/<technical>/<image>.
+// path is the file's relative path (webkitRelativePath).
+export function fromFolders(path, { technical = false } = {}) {
   const parts = String(path).split(/[\\/]/).filter(Boolean);
+  if (technical) return parts.length >= 4 ? { condition: parts.at(-4), replicate: parts.at(-3), technical: parts.at(-2) } : null;
   return parts.length >= 3 ? { condition: parts.at(-3), replicate: parts.at(-2) } : null;
 }
 
@@ -24,36 +31,39 @@ export const DEFAULT_PATTERN = '^(?<condition>[^_]+)_(?<replicate>[^_]+)_';
 export function fromName(name, pattern = DEFAULT_PATTERN) {
   let rx; try { rx = new RegExp(pattern, 'i'); } catch { throw new Error('The file-name pattern is not a valid regular expression.'); }
   const m = rx.exec(String(name).split(/[\\/]/).pop());
-  return m?.groups?.condition && m.groups.replicate ? { condition: m.groups.condition, replicate: m.groups.replicate } : null;
+  // An optional named group "technical" adds the technical replicate.
+  return m?.groups?.condition && m.groups.replicate ? { condition: m.groups.condition, replicate: m.groups.replicate, ...(m.groups.technical ? { technical: m.groups.technical } : {}) } : null;
 }
 
-// From a sample sheet: CSV with columns file, condition, replicate (any order, header required).
+// From a sample sheet: CSV with columns file, condition, replicate (any order, header required), and optionally
+// technical_replicate (or technical).
 export function parseSheet(text) {
   const lines = String(text).replace(/^\uFEFF/, '').split(/\r?\n/).filter(l => l.trim());
   if (!lines.length) throw new Error('The sample sheet is empty.');
   const split = l => { const out = []; let cur = '', q = false; for (const ch of l) { if (ch === '"') q = !q; else if (ch === ',' && !q) { out.push(cur.trim()); cur = ''; } else cur += ch; } out.push(cur.trim()); return out; };
   const head = split(lines[0]).map(s => s.toLowerCase()), fi = head.indexOf('file'), ci = head.indexOf('condition'), ri = head.indexOf('replicate');
+  const ti = Math.max(head.indexOf('technical_replicate'), head.indexOf('technical'));
   if (fi < 0 || ci < 0 || ri < 0) throw new Error('The sample sheet needs the columns file, condition and replicate.');
   // Keyed by the path as written and by the bare file name. A bare name listed twice with different
   // designs is ambiguous, so it is left out rather than guessed; the full path still matches.
   const map = new Map(), clash = new Set();
   for (const l of lines.slice(1)) {
     const c = split(l); if (!c[fi]) continue;
-    const d = { condition: c[ci], replicate: c[ri] }, full = c[fi].replace(/\\/g, '/').toLowerCase(), base = full.split('/').pop();
+    const d = { condition: c[ci], replicate: c[ri], ...(ti >= 0 && c[ti] ? { technical: c[ti] } : {}) }, full = c[fi].replace(/\\/g, '/').toLowerCase(), base = full.split('/').pop();
     map.set(full, d);
-    if (base !== full) { const had = map.get(base); if (had && (had.condition !== d.condition || had.replicate !== d.replicate)) clash.add(base); else if (!had) map.set(base, d); }
+    if (base !== full) { const had = map.get(base); if (had && (had.condition !== d.condition || had.replicate !== d.replicate || had.technical !== d.technical)) clash.add(base); else if (!had) map.set(base, d); }
   }
   for (const b of clash) map.delete(b);
   return map;
 }
 
 // files: [{ name, path }]. source: 'folders' | 'names' | 'sheet'. Returns { assigned: [{file, condition, replicate}], unassigned: [names], warnings }.
-export function buildDesign(files, { source = 'folders', pattern = DEFAULT_PATTERN, sheet = null } = {}) {
+export function buildDesign(files, { source = 'folders', pattern = DEFAULT_PATTERN, sheet = null, technical = false } = {}) {
   const assigned = [], unassigned = [];
   for (const f of files) {
     const norm = v => String(v || '').replace(/\\/g, '/').toLowerCase(), keys = [norm(f.path), norm(f.name), norm(f.name).split('/').pop()].filter(Boolean);
-    const d = source === 'folders' ? fromFolders(f.path || f.name) : source === 'names' ? fromName(f.name, pattern) : (sheet && keys.map(k => sheet.get(k)).find(Boolean)) || null;
-    if (d && d.condition && d.replicate) assigned.push({ file: f.name, path: f.path || f.name, condition: String(d.condition), replicate: String(d.replicate) });
+    const d = source === 'folders' ? fromFolders(f.path || f.name, { technical }) : source === 'names' ? fromName(f.name, pattern) : (sheet && keys.map(k => sheet.get(k)).find(Boolean)) || null;
+    if (d && d.condition && d.replicate) assigned.push({ file: f.name, path: f.path || f.name, condition: String(d.condition), replicate: String(d.replicate), ...(d.technical ? { technical: String(d.technical) } : {}) });
     else unassigned.push(f.name);
   }
   const warnings = [], byCond = groupBy(assigned, r => r.condition);
@@ -62,6 +72,15 @@ export function buildDesign(files, { source = 'folders', pattern = DEFAULT_PATTE
     if (reps < 3) warnings.push(`${c} has ${reps} biological replicate${reps === 1 ? '' : 's'}. At least three are needed for a test; with fewer, results are shown without p-values.`);
   }
   if (byCond.size < 2) warnings.push('Only one condition was found, so there is nothing to compare.');
+  const withTech = assigned.filter(a => a.technical).length;
+  if (withTech && withTech < assigned.length) warnings.push(`${assigned.length - withTech} file${assigned.length - withTech === 1 ? ' has' : 's have'} no technical replicate while others do; each is treated as its own technical replicate.`);
+  if (withTech) {
+    for (const [c, rows] of byCond) for (const [rep, rs] of groupBy(rows, r => r.replicate)) {
+      const n = new Set(rs.map(r => r.technical ?? r.file)).size;
+      if (n < 2) warnings.push(`${c}, replicate ${rep}, has one technical replicate, so it is not averaged over any.`);
+    }
+    warnings.push('Technical replicates are averaged within each biological replicate. The tests use biological replicates only.');
+  }
   if (unassigned.length) warnings.push(`${unassigned.length} file${unassigned.length === 1 ? '' : 's'} could not be placed in the design and will not be compared.`);
   return { assigned, unassigned, warnings };
 }
@@ -73,18 +92,26 @@ function groupBy(rows, key) { const m = new Map(); for (const r of rows) { const
 // imageMeasures: image-level keys (such as 'nuclei', the count per image).
 export function summarise(design, nuclei, images, { measures = [], imageMeasures = ['nuclei'], fociAtLeast = null } = {}) {
   const where = new Map(design.assigned.map(d => [d.file, d]));
-  const nucBy = groupBy(nuclei.filter(r => where.has(r.file)), r => { const d = where.get(r.file); return `${d.condition}\u0000${d.replicate}`; });
-  const imgBy = groupBy(images.filter(r => where.has(r.file)), r => { const d = where.get(r.file); return `${d.condition}\u0000${d.replicate}`; });
-  const keys = [...new Set([...nucBy.keys(), ...imgBy.keys()])].sort();
-  const replicates = keys.map(k => {
-    const [condition, replicate] = k.split('\u0000'), ns = nucBy.get(k) || [], is = imgBy.get(k) || [];
-    const row = { condition, replicate, images: is.length, nuclei: ns.length };
+  const hasTech = design.assigned.some(d => d.technical);
+  const SEP = '\u0000', techOf = d => (hasTech ? d.technical ?? `file:${d.file}` : '');
+  const nucBy = groupBy(nuclei.filter(r => where.has(r.file)), r => { const d = where.get(r.file); return [d.condition, d.replicate, techOf(d)].join(SEP); });
+  const imgBy = groupBy(images.filter(r => where.has(r.file)), r => { const d = where.get(r.file); return [d.condition, d.replicate, techOf(d)].join(SEP); });
+  const valueKeys = [...measures, ...imageMeasures.map(m => `per_image_${m}`), ...(fociAtLeast != null ? [`fraction_nuclei_with_${fociAtLeast}_or_more_spots`] : [])];
+  // One row per technical replicate (or per biological replicate when there is no technical level).
+  const units = [...new Set([...nucBy.keys(), ...imgBy.keys()])].sort().map(k => {
+    const [condition, replicate, technical] = k.split(SEP), ns = nucBy.get(k) || [], is = imgBy.get(k) || [];
+    const row = { condition, replicate, ...(hasTech ? { technical } : {}), images: is.length, nuclei: ns.length };
     for (const m of measures) row[m] = meanOf(ns.map(r => r[m]));
     for (const m of imageMeasures) row[`per_image_${m}`] = meanOf(is.map(r => r[m]));
     if (fociAtLeast != null) row[`fraction_nuclei_with_${fociAtLeast}_or_more_spots`] = ns.length ? ns.filter(r => (r.spot_count ?? 0) >= fociAtLeast).length / ns.length : null;
     return row;
   });
-  const valueKeys = [...measures, ...imageMeasures.map(m => `per_image_${m}`), ...(fociAtLeast != null ? [`fraction_nuclei_with_${fociAtLeast}_or_more_spots`] : [])];
+  // A biological replicate's value is the mean of its technical replicates' values (equal weight each).
+  const replicates = hasTech ? [...groupBy(units, u => `${u.condition}${SEP}${u.replicate}`)].map(([, us]) => {
+    const row = { condition: us[0].condition, replicate: us[0].replicate, technical_replicates: us.length, images: us.reduce((a, u) => a + u.images, 0), nuclei: us.reduce((a, u) => a + u.nuclei, 0) };
+    for (const k of valueKeys) row[k] = meanOf(us.map(u => u[k]));
+    return row;
+  }) : units;
   const conditions = [...groupBy(replicates, r => r.condition)].map(([condition, rs]) => {
     const row = { condition, replicates: rs.length, images: rs.reduce((a, r) => a + r.images, 0), nuclei: rs.reduce((a, r) => a + r.nuclei, 0) };
     for (const k of valueKeys) {
@@ -93,7 +120,7 @@ export function summarise(design, nuclei, images, { measures = [], imageMeasures
     }
     return row;
   });
-  return { replicates, conditions, valueKeys };
+  return { replicates, conditions, valueKeys, ...(hasTech ? { technical: units } : {}) };
 }
 
 // ---------- tests on replicate values ----------

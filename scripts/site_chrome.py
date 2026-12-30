@@ -27,7 +27,7 @@ MENUS = [
         ("studio2-guide.html", "Assistant guide", "Set up and use the Studio 2.0 assistant"),
         ("bionuclei-lab.html", "Lab", "Trained nuclei model on the server"),
         ("bionuclei-analysis.html", "Analyses", "Every measurement"),
-        ("bionuclei-formats.html", "Formats", "TIFF, OME-TIFF, ND2 and more"),
+        ("bionuclei-formats.html", "Formats", "TIFF, ND2, CZI, LIF, OME-Zarr"),
         ("microscope-integration.html", "Microscopes", "Exporting from your system"),
         ("bionuclei-use.html", "How to use", "From image to report"),
     ]),

@@ -1,0 +1,15 @@
+{
+  "note": "Advisories pip-audit may report without failing the build. Each one is allowed ONLY while no fixed release exists: scripts/audit_gate.py fails again as soon as pip-audit lists a fix version, so the upgrade cannot be forgotten. Every entry names why BioNuclei is not exposed, and tests/test_audit_gate.py checks that claim.",
+  "exceptions": [
+    {
+      "id": "CVE-2026-137940",
+      "aliases": ["GHSA-rr9w-vmjp-9cg9"],
+      "package": "pillow",
+      "summary": "Integer division or modulo in PIL.ImageMath can raise a hardware exception (SIGFPE) and crash the process. Moderate (CVSS 4.0 5.7).",
+      "why_not_exposed": "BioNuclei never imports or calls PIL.ImageMath (checked by tests/test_audit_gate.py). Pillow is used only to write PNG previews from arrays (Image.fromarray in webapp/app.py and src/bionuclei/report.py); uploads are decoded by tifffile and nd2.",
+      "first_seen": "2026-12-26",
+      "rechecked": "2026-12-30: PyPI's newest Pillow is 13.0.0, which is affected; no fixed release exists.",
+      "decision": "docs/DECISIONS_NEEDED.md D15"
+    }
+  ]
+}
