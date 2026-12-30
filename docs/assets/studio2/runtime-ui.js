@@ -44,7 +44,7 @@ export async function mountRuntimePanel(mount, { client = new RuntimeClient() } 
         <button class="ws-btn small" type="submit" id="rtPair">Connect</button>
       </form>
       <details class="st-meaning" id="rtInstall"><summary>Install and start the runtime</summary>
-        <p>You need Python 3.10 or newer and Git. The runtime is a small program on your computer. It runs BioMCP and the BioNuclei engine there. Your images go to it over this computer only.</p>
+        <p>You need Python 3.10 or newer and Git. The runtime is a small program on your computer. It runs BioImagingMCP (the BioMCP server) and the BioNuclei engine there. Your images go to it over this computer only.</p>
         <pre class="rt-cmd">python -m pip install "bionuclei[runtime] @ git+https://github.com/BurhanAbdullah/BioNuclei-OpenLab"
 bionuclei-runtime fetch-model
 bionuclei-runtime</pre>
@@ -81,7 +81,7 @@ bionuclei-runtime</pre>
       <p class="ws-muted"><small>The assistant only proposes steps from the tools listed below. Nothing runs until you approve. Its summary uses only numbers from the run's own files.</small></p>
     </div>
     <div id="rtToolsWrap" hidden>
-      <h3>BioMCP tools on this computer</h3>
+      <h3>BioImagingMCP tools on this computer</h3>
       <ul class="rt-tools" id="rtTools"></ul>
     </div>
     <div id="rtFlow" hidden>
