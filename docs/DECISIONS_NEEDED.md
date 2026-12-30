@@ -107,6 +107,7 @@ Every Pillow release, 13.0.0 included, is listed with no fixed version. The faul
 
 - **Option A, recommended:** leave the check failing and upgrade as soon as a fixed Pillow is released. Nothing to change.
 - **Option B:** add `--ignore-vuln CVE-2026-137940` to `.github/workflows/security.yml` with a comment and a review date, so the check is green again. This hides the advisory until someone removes the line.
+- **Option C, taken 30 December 2026** (the maintainer asked for every check to be green): `scripts/audit_gate.py` lets the build pass on this one advisory **only while no fixed release exists**. Once pip-audit lists a fix version the check fails again by itself, so the upgrade cannot be forgotten, and every other advisory still fails. The exception and its reason are in `docs/security/audit-exceptions.json`; `tests/test_audit_gate.py` checks the gate's logic and that no project code uses `ImageMath`. Rechecked 30 December: PyPI's newest Pillow is 13.0.0, still affected.
 
 ## D16. Cell Tracking Challenge data: permission (22 December 2026)
 
