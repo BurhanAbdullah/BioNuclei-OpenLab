@@ -540,6 +540,13 @@ body.studio.ly-compact #studioMain .st-row{margin:4px 0;gap:6px}
 .rk-zero{stroke:currentColor;opacity:.45;stroke-dasharray:4 3}
 .rk-obs{fill:none;stroke:#c2185b;stroke-width:2}
 
+/* Segmentation review queue */
+.rv{margin-top:.6rem}
+.rv-badge{font-size:.75rem;font-weight:700;margin-left:.4rem;padding:.1rem .45rem;border-radius:999px;background:#fff1d6;color:#7a4a00}
+.rv-item{border-left:3px solid #d98200;padding:.3rem .7rem;margin:.5rem 0;background:rgba(217,130,0,.06);border-radius:4px}
+/* Foci threshold test */
+.fs .is-chosen td{font-weight:600}
+.st-warn{color:#8a4b00;background:#fff4e0;border-left:3px solid #d98200;padding:.4rem .6rem;border-radius:4px}
 /* ChromatinMap */
 .cm-scales{display:flex;flex-wrap:wrap;gap:.4rem 1rem;border:0;padding:0;margin:.5rem 0}
 .cm-scales legend{font-weight:600;margin-bottom:.2rem}
