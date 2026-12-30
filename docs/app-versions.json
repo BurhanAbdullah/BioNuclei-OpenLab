@@ -147,7 +147,7 @@
   },
   "studio2": {
    "name": "Image Studio 2.0",
-   "version": "e2764892a9af",
+   "version": "c2a51f02273d",
    "files": [
     "assets/apple-touch-icon.png",
     "assets/banners/header-lily.webp",
@@ -248,8 +248,8 @@
     "assets/studio/worker.js?v=f821be178c",
     "assets/studio/workstation.js?v=aa04ce41c3",
     "assets/studio/zarr.js?v=87900c4da4",
-    "assets/studio2/assistant-rules.js?v=29946ef698",
-    "assets/studio2/assistant-ui.js?v=31010829bd",
+    "assets/studio2/assistant-rules.js?v=10d029795f",
+    "assets/studio2/assistant-ui.js?v=55220e76fd",
     "assets/studio2/runtime-client.js?v=d7427b8a4d",
     "assets/studio2/runtime-ui.js?v=1dd064c95d",
     "assets/theme.css?v=cc4579ecf3",

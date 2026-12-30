@@ -151,7 +151,7 @@ export async function mountAssistant(mount) {
       ${log.length ? `<h4>Decisions</h4><ul class="rt-notes" id="asLog">${log.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}`;
   }
   const RUN = {
-    inspect: async () => { const s = studio.stack, named = s.channels.findIndex(c => /dapi|hoechst|nuc|h2b|draq/i.test(c.name || '')); return imageFacts(getPlane(s, { c: Math.max(0, named), z: studio.z, t: studio.t }), s.dtype); },
+    inspect: async () => { const s = studio.stack, named = s.channels.findIndex(c => /dapi|hoechst|nuc|h2b|draq/i.test(c.name || '')); return { ...imageFacts(getPlane(s, { c: Math.max(0, named), z: studio.z, t: studio.t }), s.dtype), scorecard: studio.qualityTool?.run() || null }; },
     nuclei: async a => (await tool(studio, 'nucleiTool')).run({ ...a, consent: a.model === 'bionuclei-unet' }), // approved by name on the button
     foci: async a => (await tool(studio, 'fociTool')).run(a),
     chromatin: async a => (await tool(studio, 'chromatinTool')).run(a),
@@ -163,6 +163,10 @@ export async function mountAssistant(mount) {
     filter: async a => { const r = studio.nucleiTool.filter(a.filter); if (r.error) throw new Error(r.error); return { ...r, text: a.filter }; },
     save: async a => { studio.nucleiTool.save(a.shown); return a.shown ? 'the rows shown, as CSV' : 'every row, as CSV'; },
     results: async () => current(),
+    chromatinmap: async a => { await tool(studio, 'chromatinTool'); const c = document.getElementById('chChannel'); if (a.channel != null && c) c.value = String(a.channel); return studio.chromatinMapTool.run(); },
+    fociSensitivity: async () => (await tool(studio, 'fociTool')).thresholdTest(),
+    review: async () => { await tool(studio, 'nucleiTool'); return (await tool(studio, 'reviewTool')).refresh(); },
+    ripley: async () => { await tool(studio, 'spatialTool'); return studio.ripleyTool.run(); },
   };
   async function run() {
     const plan = st.plan; if (!plan || st.running) return;

@@ -32,7 +32,7 @@ test('it says no, and why, instead of doing something else', () => {
   for (const [ctx, text, why] of [
     [one, 'hello', /I can check the image/], [one, 'delete all my files', /I can check the image/], [server, 'hello', /I can check the image/],
     [one, 'track the nuclei over time', /needs a time-lapse/], [two, 'spots in channel 5', /no channel 5/], [one, 'measure mitochondria', /Organelles/],
-    [one, 'does this patient have cancer', /not for clinical use/], [one, 'is the image in focus?', /does not measure focus/],
+    [one, 'does this patient have cancer', /not for clinical use/],
     [one, 'summarise the results', /no results on this image yet/], [done, 'nuclei bigger than 100 µm²', /no pixel size/],
   ]) { const p = planRequest(text, ctx); assert.equal(p.steps.length, 0, text); assert.match(p.notes.join(' '), why, text); }
 });
@@ -80,4 +80,9 @@ test('the small network runs in the page, so it is never marked as an upload, an
   assert.equal(p.steps.find(s => s.id === 'nuclei').args.model, 'small-net');
   assert.equal(a.steps.find(s => s.id === 'nuclei').args.model, 'small-net');
   assert.ok(/Nothing is uploaded/.test(p.steps.find(s => s.id === 'nuclei').reason));
+});
+
+test('a focus question is answered by the quality scorecard (Studio measures sharpness since 29 Dec 2026)', () => {
+  const p = planRequest('is the image in focus?', one);
+  assert.deepEqual(p.steps.map(x => x.id), ['inspect']); assert.match(p.steps[0].reason, /quality scorecard/);
 });
