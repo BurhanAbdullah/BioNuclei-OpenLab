@@ -39,6 +39,7 @@ ROOT = Path(__file__).resolve().parents[1]
 DOCS = ROOT / "docs"
 OUT = DOCS / "assets" / "video"
 NAME = "studio-walkthrough"
+LIMIT = 10_000_000  # the same cap as tests/test_site_chrome.py
 W, H = 1600, 900
 DYES = ["DAPI", "FITC", "TRITC", "Cy5"]
 
@@ -152,12 +153,13 @@ def make_data(tmp: Path) -> dict:
     rng = np.random.default_rng(20261224)
     for cond, t in REPLICATES.items():
         for rep, off in enumerate(t["offsets"]):
-            sub = root / cond / f"rep{rep + 1}"
-            sub.mkdir(parents=True)
-            for k in range(2):
-                tifffile.imwrite(sub / f"field{k + 1:02d}.tif", replicate_field(rng, t["foci"] + off), imagej=True, metadata={"axes": "CYX"})
+            for k in range(2):  # two wells per biological replicate: technical replicates
+                sub = root / cond / f"rep{rep + 1}" / f"well{'AB'[k]}"
+                sub.mkdir(parents=True)
+                tifffile.imwrite(sub / "field01.tif", replicate_field(rng, t["foci"] + off), imagej=True, metadata={"axes": "CYX"})
     d["experiment"] = str(root)
     d["czi"] = str(ROOT / "tests" / "data" / "czi" / "plain.czi")
+    d["zarr"] = str(ROOT / "tests" / "data" / "zarr" / "v04_tczyx_lz4_bitshuffle.zarr")
     return d
 
 
@@ -300,6 +302,20 @@ def run(page, data, server, rec: Recorder):
             p.wait_for_selector("#qcOut", state="visible", timeout=20000)
     S("Inspect", "Axes, channels and calibration of the open image, then an image-quality check", inspect, hold=8, chapter=True)
 
+    def scorecard():
+        tool("inspCard")
+        p.wait_for_function("!document.getElementById('qsOut').hidden", timeout=30000)
+        p.locator("#qsOut").scroll_into_view_if_needed()
+    S("Inspect", "Quality scorecard: for each analysis, Ready, Caution or Not suitable, with the reason (here: no pixel size)", scorecard, hold=9)
+
+    def calibrate():
+        click("#calBox summary")
+        fill("#calX", "0.325")
+        click("#calApply")
+        p.wait_for_function("window.BioNucleiStudio.stack.calibration?.x === 0.325", timeout=30000)
+        p.locator("#qsOut").scroll_into_view_if_needed()
+    S("Inspect", "Enter the pixel size (0.325 um here) under Image details; the scorecard updates, and the step is recorded", calibrate, hold=8)
+
     # Layout
     def layout_open():
         click("#barLayout")
@@ -393,6 +409,12 @@ def run(page, data, server, rec: Recorder):
         p.wait_for_function("window.BioNucleiStudio.stack && window.BioNucleiStudio.stack.source.format === 'CZI'", timeout=90000)
     S("Open", "A Zeiss CZI file (a small test file written with Zeiss's pylibCZIrw) opens in the browser", czi, hold=7)
 
+    def zarr():
+        tool("openCard")
+        p.set_input_files("#studioZarr", data["zarr"])
+        p.wait_for_function("window.BioNucleiStudio.stack && window.BioNucleiStudio.stack.source.format === 'OME-Zarr'", timeout=90000)
+    S("Open", "An OME-Zarr folder (a test dataset written with ome-zarr): only the chunks of one level are read", zarr, hold=7)
+
     # Segmentation
     def seg_open():
         sample()
@@ -426,6 +448,16 @@ def run(page, data, server, rec: Recorder):
         p.locator("#morphTable").scroll_into_view_if_needed()
     S("Segmentation", "Otsu again; the table measures every outlined nucleus. Experimental: validated on public 2-D data only", seg_back, hold=7)
 
+    def review():
+        p.wait_for_function("window.BioNucleiStudio.reviewTool.queue?.items.length > 0", timeout=30000)
+        click("#rvBox summary")
+        click("#rvNext")
+        p.wait_for_timeout(1800)
+        click("#rvNext")
+        p.wait_for_timeout(1500)
+        click("#rvOk")
+    S("Segmentation", "Review queue: the nuclei most likely to be wrong (possible merges, edges, weak contrast), one at a time", review, hold=9)
+
     # Foci, chromatin
     def foci():
         tool("fociCard")
@@ -433,11 +465,26 @@ def run(page, data, server, rec: Recorder):
         p.wait_for_selector("#fociResults:not([hidden])", timeout=90000)
     S("Foci", "Spot detection inside each nucleus. Experimental: validated on synthetic data only", foci, hold=8, chapter=True)
 
+    def foci_test():
+        click("#fsBox summary")
+        click("#fsRun")
+        p.wait_for_function("!document.getElementById('fsOut').hidden", timeout=60000)
+        p.locator("#fsOut").scroll_into_view_if_needed()
+    S("Foci", "Threshold test: the count again at 2/3 and 1.5 times the threshold, to show how much it depends on that choice", foci_test, hold=9)
+
     def chromatin():
         tool("chromatinCard")
         click("#chRun")
         p.wait_for_selector("#chResults:not([hidden])", timeout=90000)
     S("Chromatin", "Chromatin domains and texture per nucleus. Experimental: validated on synthetic data only", chromatin, hold=8, chapter=True)
+
+    def chromap():
+        click("#cmBox summary")
+        click("#cmRun")
+        p.wait_for_function("!document.getElementById('cmOut').hidden", timeout=60000)
+        pick("#cmMap", "band:4")
+        p.wait_for_timeout(1500)
+    S("Chromatin", "ChromatinMap: texture at several scales, drawn as a map. Texture is not compaction or epigenetic state", chromap, hold=9)
 
     def pheno():
         tool("phenoCard")
@@ -448,12 +495,33 @@ def run(page, data, server, rec: Recorder):
             pick("#phX", "circularity")
     S("Phenotype", "Sort nuclei into classes with two thresholds on a scatter plot of their measurements", pheno, hold=8, chapter=True)
 
+    def learn():
+        click("#phLearn summary")
+        rows = sorted(p.evaluate("() => window.BioNucleiStudio.nucleiTool.result.rows.map(r => ({ id: r.object_id, area: r.area_px }))"), key=lambda r: r["area"])
+        for cls, picks in ((0, rows[-3:]), (1, rows[:3])):
+            pick("#phLearnClass", str(cls))
+            for r in picks:
+                p.evaluate(f"window.BioNucleiStudio.nucleiTool.select({r['id']})")
+                p.wait_for_timeout(500)
+                click("#phLearnAdd")
+        click("#phLearnRun")
+        p.wait_for_function("/Sorted \\d+ nuclei from 6 examples/.test(document.getElementById('phLearnSay').textContent)", timeout=60000)
+    S("Phenotype", "Classify by example: mark three large and three small nuclei, and the rest are sorted like them", learn, hold=9)
+
     def spatial():
         tool("spatialCard")
         p.wait_for_selector("#spBody:not([hidden])", timeout=30000)
         click("#spRun")
         p.wait_for_selector("#spOut:not([hidden])", timeout=60000)
     S("Spatial", "Distances, neighbours and clustering of the outlined nuclei", spatial, hold=8, chapter=True)
+
+    def ripley():
+        click("#rkBox summary")
+        pick("#rkSims", "19")
+        click("#rkRun")
+        p.wait_for_function("!document.getElementById('rkOut').hidden", timeout=60000)
+        p.locator("#rkOut").scroll_into_view_if_needed()
+    S("Spatial", "Ripley's K and L with an edge correction: clustered or regular compared with random, at each distance", ripley, hold=9)
 
     # Batch with replicates
     def batch_setup():
@@ -469,7 +537,7 @@ def run(page, data, server, rec: Recorder):
         tool("batchCard")
         p.set_input_files("#baFolder", data["experiment"])
         p.wait_for_function("/12 image files chosen/.test(document.getElementById('baCount').textContent)")
-    S("Batch", "Batch: choose a folder of 12 SYNTHETIC files (2 conditions x 3 biological replicates x 2 fields)", batch_setup, hold=8, chapter=True)
+    S("Batch", "Batch: choose a folder of 12 SYNTHETIC files (2 conditions x 3 biological replicates x 2 wells)", batch_setup, hold=8, chapter=True)
 
     def batch_run():
         click("#baRun")
@@ -477,11 +545,11 @@ def run(page, data, server, rec: Recorder):
     S("Batch", "Measure all 12 files on this computer with the same settings. Nothing is uploaded", batch_run, hold=6)
 
     def batch_reps():
-        pick("#baDesign", "folders")
+        pick("#baDesign", "folders-tech")
         click("#baRep")
         p.wait_for_selector("#baRepTable", timeout=30000)
         p.locator(".ba-superplot").first.scroll_into_view_if_needed()
-    S("Batch", "Summarise by biological replicate (the folders): the replicate, not the nucleus, is the unit for the test", batch_reps, hold=10)
+    S("Batch", "Wells are technical replicates, averaged first; the biological replicate, not the nucleus, is the unit for the test", batch_reps, hold=10)
 
     # Tracking
     def trk():
@@ -492,6 +560,19 @@ def run(page, data, server, rec: Recorder):
         click("#trkRun")
         p.wait_for_selector("#trkResults:not([hidden])", timeout=120000)
     S("Tracking", "Track nuclei and divisions through a SYNTHETIC time-lapse (the built-in demo, not microscopy data)", trk, hold=9, chapter=True)
+
+    def trk_edit():
+        tid = p.evaluate("() => { const r = window.BioNucleiStudio.trackTool.result; const kids = new Set(r.tracks.map(t => t.parent)); return r.tracks.filter(t => !kids.has(t.id) && t.points.length > 10).sort((a, b) => b.points.length - a.points.length)[0].id; }")
+        click("#trkEdit summary")
+        click(f"#trkTable tr[data-id='{tid}']")
+        t = p.evaluate("id => { const t = window.BioNucleiStudio.trackTool.result.tracks.find(x => x.id === id); return { first: t.points[0].t, last: t.points.at(-1).t }; }", tid)
+        mid = (t["first"] + t["last"]) // 2
+        p.evaluate(f"() => {{ const s = document.getElementById('tSlider'); s.value = {mid}; s.dispatchEvent(new Event('input', {{ bubbles: true }})); }}")
+        p.wait_for_function(f"window.BioNucleiStudio.t === {mid}")
+        click("#trkSplit")
+        p.wait_for_timeout(1500)
+        click("#trkEditUndo")
+    S("Tracking", "Correct tracks by hand: split a track at the frame shown (then undo). Every correction is recorded", trk_edit, hold=9)
 
     def trk_z():
         tool("openCard")
@@ -614,6 +695,11 @@ def run(page, data, server, rec: Recorder):
             click("#expFig")
     S("Export", "Export: images, tables, a figure PNG with a scale bar, and the provenance of every step", export, hold=7, chapter=True)
 
+    def export_ome():
+        with p.expect_download(timeout=60000):
+            click("#expOme")
+    S("Export", "Save as OME-TIFF with the pixel size, steps and channel names, for Fiji, QuPath or OMERO", export_ome, hold=7)
+
     # Updates
     def updates():
         click("#barUpdates")
@@ -686,7 +772,7 @@ def main():
             keep.append((t, c["start"])); t = c["end"]
     keep.append((t, dur))
     mp4 = OUT / f"{NAME}.mp4"
-    def encode(scale_to=None):
+    def encode(scale_to=None, crf=28):
         if len(keep) > 1:
             sel = "+".join(f"between(t,{a:.3f},{b:.3f})" for a, b in keep)
             vf = f"select='{sel}',setpts=N/FRAME_RATE/TB"
@@ -694,11 +780,15 @@ def main():
             vf = "null"
         if scale_to:
             vf += f",scale={scale_to}"
-        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(webm), "-vf", vf, "-an", "-c:v", "libx264", "-preset", "veryfast", "-crf", "28",
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(webm), "-vf", vf, "-an", "-c:v", "libx264", "-preset", "veryfast", "-crf", str(crf),
                         "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(mp4)], check=True)
-    encode()
-    if mp4.stat().st_size > 60 * 1024 * 1024:
-        encode("1280:720")
+    # The site keeps the walkthrough under 10 MB (agreed with the maintainer): raise CRF a step at a time, then scale down.
+    for crf in (28, 30, 32):
+        encode(crf=crf)
+        if mp4.stat().st_size <= LIMIT:
+            break
+    else:
+        encode("1280:720", crf=30)
 
     # Shift kept cue times to the trimmed timeline.
     def shifted(x):
