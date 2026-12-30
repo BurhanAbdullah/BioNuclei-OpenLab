@@ -4,6 +4,10 @@ Notable changes to the website, Image Studio and the Lab. Science results are re
 
 ## Unreleased
 
+### Technical replicates (29 December 2026)
+
+- Batch replicate design: an optional technical level (condition → biological replicate → technical replicate → image → nucleus), from folders, file names or the sample sheet. Technical replicates are averaged within each biological replicate before any test, and tests use biological replicates only.
+
 ### Dependency audit gate (30 December 2026)
 
 - The vulnerability check fails on every advisory except one listed in `docs/security/audit-exceptions.json` with no fixed release yet. The listed exception (Pillow CVE-2026-137940, `ImageMath`, which BioNuclei never uses) ends automatically once a fix is published. Decision D15, option C.

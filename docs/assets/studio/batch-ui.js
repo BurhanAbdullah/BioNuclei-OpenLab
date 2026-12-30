@@ -5,7 +5,7 @@ import { readImage, IMAGE_NAME } from './formats.js?v=20f6b35f5d';
 import { SOFTWARE, derive } from './stack.js?v=d332d25910';
 import { groupChannelFiles, commonChannels, mergeField } from './channels.js?v=089ddd369c';
 import { toCsv } from './export.js?v=4455f3011c';
-import { buildDesign, parseSheet, summarise, compare as compareReplicates, superPlot, DEFAULT_PATTERN } from './replicates.js?v=80807dd2b7';
+import { buildDesign, parseSheet, summarise, compare as compareReplicates, superPlot, DEFAULT_PATTERN } from './replicates.js?v=6ebc63812e';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const fmt = v => v == null || !Number.isFinite(v) ? '' : Number.isInteger(v) ? v.toLocaleString('en') : String(+v.toPrecision(3));
@@ -33,7 +33,7 @@ export function mount(studio, root) {
     <div id="baOut" hidden><div class="st-table-wrap" tabindex="0" role="region" aria-label="One row per file"><table class="st-table" id="baTable"></table></div><div id="baErrors"></div>
       <div class="st-row"><button class="ws-btn small" type="button" data-ba="files">Files CSV</button><button class="ws-btn ghost small" type="button" data-ba="nuclei">All nuclei CSV</button><button class="ws-btn ghost small" type="button" data-ba="json">Settings and log (JSON)</button></div>
       <h3>Biological replicates</h3><p class="ws-muted">Each replicate's value is the mean of its nuclei; conditions are compared on replicate values, so n is the number of replicates, not nuclei.</p>
-      <div class="st-row"><label>Design from <select id="baDesign"><option value="folders">Folders: condition/replicate/image</option><option value="names">File names</option><option value="sheet">Sample sheet (CSV)</option></select></label>
+      <div class="st-row"><label>Design from <select id="baDesign"><option value="folders">Folders: condition/replicate/image</option><option value="folders-tech">Folders: condition/replicate/technical replicate/image</option><option value="names">File names</option><option value="sheet">Sample sheet (CSV)</option></select></label>
         <label id="baPatLabel" hidden title="A regular expression with the groups condition and replicate">Pattern <input id="baPat" type="text" maxlength="200" spellcheck="false"></label>
         <label id="baSheetLabel" hidden>Sheet <input id="baSheet" type="file" accept=".csv,text/csv"></label></div>
       <div class="st-row"><label>Measure <select id="baMeasure"></select></label><label>Control <input id="baRef" type="text" maxlength="60" placeholder="first condition"></label><label title="Replicates with the same name in two conditions come from the same experiment, such as the same day"><input type="checkbox" id="baPaired"> Replicates are paired</label><button class="ws-btn small" type="button" id="baRep">Summarise by replicate</button></div>
@@ -139,7 +139,7 @@ export function mount(studio, root) {
     let sheet = null;
     try {
       if (source === 'sheet') { const f = q('#baSheet').files[0]; if (!f) { studio.message('Choose the sample sheet first.', 'error'); return; } sheet = parseSheet(await f.text()); }
-      const design = buildDesign(r.paths || r.summaries.map(s => ({ name: s.file })), { source, pattern: q('#baPat').value.trim() || DEFAULT_PATTERN, sheet });
+      const design = buildDesign(r.paths || r.summaries.map(s => ({ name: s.file })), { source: source === 'folders-tech' ? 'folders' : source, technical: source === 'folders-tech', pattern: q('#baPat').value.trim() || DEFAULT_PATTERN, sheet });
       const measures = [...new Set(r.nuclei.flatMap(Object.keys))].filter(k => /^(area_px|area_um2|circularity|spot_count|chromatin_|mean_)/.test(k) && r.nuclei.some(x => Number.isFinite(x[k])));
       const sum = summarise(design, r.nuclei.filter(x => !x.touches_border), r.summaries, { measures, imageMeasures: ['nuclei', ...(r.settings.clustering ? ['clustering_mean_L_minus_r'] : [])], fociAtLeast: r.settings.spots ? 1 : null });
       const keys = sum.valueKeys, sel = q('#baMeasure'), want = sel.value && keys.includes(sel.value) ? sel.value : (keys.find(k => k === 'spot_count') || keys.find(k => k === 'chromatin_domain_count') || keys[0]);
@@ -149,10 +149,10 @@ export function mount(studio, root) {
       const p = v => v == null ? '' : v < 0.001 ? '< 0.001' : v.toFixed(3);
       q('#baRepOut').innerHTML = `${design.warnings.length ? `<ul class="rt-notes">${design.warnings.map(w => `<li>${esc(w)}</li>`).join('')}</ul>` : ''}
         <div class="ba-superplot">${st.rep.svg}</div>
-        <div class="st-table-wrap" tabindex="0" role="region" aria-label="One row per biological replicate"><table class="st-table" id="baRepTable"><thead><tr><th scope="col">Condition</th><th scope="col">Replicate</th><th scope="col">Images</th><th scope="col">Nuclei</th><th scope="col">${esc(want.replace(/_/g, ' '))}</th></tr></thead><tbody>${sum.replicates.map(x => `<tr><td>${esc(x.condition)}</td><td>${esc(x.replicate)}</td><td>${x.images}</td><td>${x.nuclei}</td><td>${fmt(x[want])}</td></tr>`).join('')}</tbody></table></div>
+        <div class="st-table-wrap" tabindex="0" role="region" aria-label="One row per biological replicate"><table class="st-table" id="baRepTable"><thead><tr><th scope="col">Condition</th><th scope="col">Replicate</th>${sum.technical ? '<th scope="col">Technical replicates</th>' : ''}<th scope="col">Images</th><th scope="col">Nuclei</th><th scope="col">${esc(want.replace(/_/g, ' '))}</th></tr></thead><tbody>${sum.replicates.map(x => `<tr><td>${esc(x.condition)}</td><td>${esc(x.replicate)}</td>${sum.technical ? `<td>${x.technical_replicates}</td>` : ''}<td>${x.images}</td><td>${x.nuclei}</td><td>${fmt(x[want])}</td></tr>`).join('')}</tbody></table></div>
         <div class="st-table-wrap" tabindex="0" role="region" aria-label="Comparison of conditions"><table class="st-table" id="baRepCmp"><thead><tr><th scope="col">Condition</th><th scope="col">Against</th><th scope="col">Replicates</th><th scope="col">Difference</th><th scope="col">Hedges' g</th><th scope="col">Test</th><th scope="col">p</th><th scope="col">p, Holm</th></tr></thead><tbody>${cmp.tested ? cmp.comparisons.map(c => `<tr><td>${esc(c.condition)}</td><td>${esc(c.against)}</td><td>${c.pairs ?? cmp.conditions.find(x => x.condition === c.condition).n}</td><td>${fmt(c.mean_difference)}</td><td>${fmt(c.hedges_g)}</td><td>${esc(c.kind)}</td><td>${p(c.p)}</td><td>${p(c.p_holm)}</td></tr>`).join('') : `<tr><td colspan="8">${esc(cmp.note)}</td></tr>`}</tbody></table></div>
         ${cmp.anova ? `<p class="ws-muted">One-way ANOVA on replicate values: F(${cmp.anova.df1}, ${cmp.anova.df2}) = ${fmt(cmp.anova.F)}, p ${p(cmp.anova.p)}.</p>` : ''}
-        <div class="st-row"><button class="ws-btn small" type="button" data-ba="replicates">Replicates CSV</button><button class="ws-btn ghost small" type="button" data-ba="conditions">Conditions CSV</button><button class="ws-btn ghost small" type="button" data-ba="stats">Statistics (JSON)</button><button class="ws-btn ghost small" type="button" data-ba="superplot">SuperPlot (SVG)</button></div>`;
+        <div class="st-row"><button class="ws-btn small" type="button" data-ba="replicates">Replicates CSV</button>${sum.technical ? '<button class="ws-btn ghost small" type="button" data-ba="technical">Technical replicates CSV</button>' : ''}<button class="ws-btn ghost small" type="button" data-ba="conditions">Conditions CSV</button><button class="ws-btn ghost small" type="button" data-ba="stats">Statistics (JSON)</button><button class="ws-btn ghost small" type="button" data-ba="superplot">SuperPlot (SVG)</button></div>`;
     } catch (e) { studio.message(e.message, 'error'); }
   }
   function compare() {
@@ -166,6 +166,7 @@ export function mount(studio, root) {
     const b = ev.target.closest('[data-ba]'), r = st.res; if (!b || !r) return;
     const rep = st.rep, kind = b.dataset.ba;
     if (rep && kind === 'replicates') { studio.download('replicates.csv', toCsv(rep.summary.replicates.map(safe), Object.keys(rep.summary.replicates[0] || {})), 'text/csv'); return; }
+    if (rep && kind === 'technical' && rep.summary.technical) { studio.download('technical_replicates.csv', toCsv(rep.summary.technical.map(safe), Object.keys(rep.summary.technical[0] || {})), 'text/csv'); return; }
     if (rep && kind === 'conditions') { studio.download('conditions.csv', toCsv(rep.summary.conditions.map(safe), Object.keys(rep.summary.conditions[0] || {})), 'text/csv'); return; }
     if (rep && kind === 'stats') { studio.download('replicate_statistics.json', JSON.stringify({ software: SOFTWARE, kind: 'replicate statistics', status: 'Experimental', unit: 'biological replicate', measure: rep.measure, design: { source: q('#baDesign').value, unassigned: rep.design.unassigned, warnings: rep.design.warnings }, comparison: rep.compare }, null, 2) + '\n', 'application/json'); return; }
     if (rep && kind === 'superplot') { studio.download(`superplot_${rep.measure}.svg`, rep.svg, 'image/svg+xml'); return; }
