@@ -22,6 +22,12 @@ export async function record(input, output, operation, parameters = {}, notes = 
 export function provenance(stack) {
   return {
     software: SOFTWARE,
+    project: "BioNuclei-OpenLab",
+    project_url: "https://burhanabdullah.github.io/BioNuclei-OpenLab/",
+    repository_url: "https://github.com/BurhanAbdullah/BioNuclei-OpenLab",
+    copyright: "Copyright (c) 2026 Burhan Abdullah",
+    license: "MIT",
+    citation_file: "CITATION.cff",
     source: stack.source,
     axes_in_file: stack.axes,
     calibration: stack.calibration,
