@@ -18,6 +18,7 @@ from typing import Annotated
 
 import numpy as np
 import tifffile
+from bionuclei.checkpoint_identity import checkpoint_identity
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from scipy import ndimage
@@ -116,6 +117,7 @@ def health() -> dict[str, object]:
         "status": "ok" if checkpoint and Path(checkpoint).expanduser().is_file() else "degraded",
         "scientific_engine": "bionuclei-domainrobust",
         "checkpoint_configured": bool(checkpoint),
+        **checkpoint_identity(checkpoint),  # report only: which model file this is, and whether it is the release
     }
 
 

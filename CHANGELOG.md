@@ -4,6 +4,10 @@ Notable changes to the website, Image Studio and the Lab. Science results are re
 
 ## Unreleased
 
+### Which model the server runs (30 December 2026)
+
+- `/health` on the analysis servers reports the model file's SHA-256 and whether it is the released checkpoint. Report only; blocking is decision D20.
+
 ### Quality scorecard and pixel size by hand (29 December 2026)
 
 - Image details: a **Quality scorecard** says, for each analysis, whether this image is ready, needs care or is not suitable, and why. It covers saturation, signal to noise, uneven background, focus, crowding and missing or implausible metadata, and reads objective and NA from OME-XML. Experimental; cut-offs are stated conventions.

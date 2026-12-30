@@ -11,6 +11,8 @@ from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, Response
 
+from bionuclei.checkpoint_identity import checkpoint_identity
+
 from .app import _checkpoint, _png_data_url
 from .security import harden
 from .auth import authenticate_backup, authenticate_optional, create_guest_token
@@ -51,7 +53,9 @@ def root():
 def health():
     try: available=_checkpoint().is_file()
     except Exception: available=False
-    return {"status":"ok" if available else "degraded","service":"bionuclei-community-analyzer","checkpoint_available":available,"render_git_commit":os.getenv("RENDER_GIT_COMMIT","unknown"),"render_git_branch":os.getenv("RENDER_GIT_BRANCH","unknown"),"max_upload_bytes":MAX_UPLOAD_BYTES,"supported_input_formats":[".tif",".tiff",".nd2"],"account_required":False,"guest_access":True,"input_retention":"transient","result_retention_hours":DEFAULT_RESULT_RETENTION_HOURS}
+    # Report only: which model file is running, and whether it is the released checkpoint.
+    ident=checkpoint_identity(os.getenv("BIONUCLEI_CHECKPOINT")) if available else checkpoint_identity(None)
+    return {"status":"ok" if available else "degraded","service":"bionuclei-community-analyzer","checkpoint_available":available,**ident,"render_git_commit":os.getenv("RENDER_GIT_COMMIT","unknown"),"render_git_branch":os.getenv("RENDER_GIT_BRANCH","unknown"),"max_upload_bytes":MAX_UPLOAD_BYTES,"supported_input_formats":[".tif",".tiff",".nd2"],"account_required":False,"guest_access":True,"input_retention":"transient","result_retention_hours":DEFAULT_RESULT_RETENTION_HOURS}
 
 @app.get("/algorithms")
 def algorithms():

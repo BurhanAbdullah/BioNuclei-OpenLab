@@ -184,3 +184,11 @@ Options:
 - **C:** a larger model (1–3B) for users with a GPU. This conflicts with the CPU-only rule unless the CPU path stays complete.
 
 Until this is decided, no model is added to the site.
+
+## D20. Block inference when the server's model is not the released checkpoint (30 December 2026)
+
+`/health` on both servers now reports the running model file's SHA-256 and `checkpoint_matches_release` (the released `checkpoint-bbbc039-v1`). This replaces the inference-blocking part of old PR #188, which could not be merged (it was on the history from before the rename). It only reports: the model file on Render is placed outside this repository, and its digest could not be read from here, so blocking now could stop the live analyzer.
+
+- **Option A, recommended:** after the next deploy, open `/health` on the live server. If `checkpoint_matches_release` is `true`, switch on blocking in a small follow-up PR (inference refused with a clear error when the digest differs), with a test.
+- **Option B:** keep it report-only, and let the live end-to-end test fail when the flag is `false`.
+
