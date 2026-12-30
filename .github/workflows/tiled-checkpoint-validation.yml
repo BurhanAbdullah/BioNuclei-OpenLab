@@ -69,7 +69,7 @@ jobs:
         run: |
           set -euo pipefail
           cat > "$RUNNER_TEMP/Dockerfile.bionuclei-memory" <<'EOF'
-          FROM python:3.11-slim-bookworm
+          FROM python:3.13-slim-bookworm
           # Same runtime settings and CPU-only PyTorch as the production image (webapp/community.Dockerfile),
           # so the gate measures the server that is actually deployed, not a CUDA build of it.
           ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 MALLOC_ARENA_MAX=2
