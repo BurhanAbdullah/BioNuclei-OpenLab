@@ -22,7 +22,7 @@ python scripts/run_local.py --backup D:\BioNuclei-backups
 This writes one `.tar.gz` file with everything in `data/`, then checks that every file in it decrypts. Copy that folder to an external drive if you want a second copy.
 
 To run it daily on Windows, add a Task Scheduler task with the same command. On macOS or Linux, use cron:
-`30 2 * * * cd /path/to/BioNuclei-DomainRobust && python3 scripts/run_local.py --backup ~/BioNuclei-backups`
+`30 2 * * * cd /path/to/BioNuclei-OpenLab && python3 scripts/run_local.py --backup ~/BioNuclei-backups`
 
 ## The key
 

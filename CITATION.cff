@@ -6,8 +6,8 @@ authors:
   - family-names: Abdullah
     given-names: Burhan
     affiliation: "SRM University Delhi-NCR"
-repository-code: "https://github.com/BurhanAbdullah/BioNuclei-DomainRobust"
-url: "https://burhanabdullah.github.io/BioNuclei-DomainRobust/"
+repository-code: "https://github.com/BurhanAbdullah/BioNuclei-OpenLab"
+url: "https://burhanabdullah.github.io/BioNuclei-OpenLab/"
 license: MIT
 version: 0.1.0
 date-released: 2026-11-23

@@ -72,7 +72,7 @@ The research benchmark pipeline remains authoritative for the complete experimen
 
 ## 6. Example result bundle
 
-See [`docs/examples/bionuclei-output/README.md`](examples/bionuclei-output/README.md) for the result schema. Example values are illustrative unless explicitly identified as retained benchmark artifacts.
+See [`docs/examples/bionuclei-output/README.md`](examples/bionuclei-output/README.md) for the five files of one real run on the public sample image. One image is an example, not a benchmark.
 
 For verified benchmark evidence, see [`results.html`](results.html).
 

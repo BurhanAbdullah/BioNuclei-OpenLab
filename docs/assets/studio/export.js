@@ -1,8 +1,9 @@
-// Export: ImageJ-compatible TIFF (uncompressed, little-endian, hyperstack
-// metadata, calibration), CSV tables and JSON provenance. Exports are new files.
-// The source file is never written.
+// Export: ImageJ-compatible TIFF and OME-TIFF (uncompressed, little-endian,
+// hyperstack or OME-XML metadata, calibration), CSV tables and JSON provenance.
+// Exports are new files. The source file is never written.
 
-import { provenance } from './history.js?v=4c09946402';
+import { provenance } from './history.js?v=e0836bd16c';
+import { StudioError } from './stack.js?v=d332d25910';
 
 const TYPE = { BYTE: 1, ASCII: 2, SHORT: 3, LONG: 4, RATIONAL: 5 };
 const SIZE = { 1: 1, 2: 1, 3: 2, 4: 4, 5: 8 };
@@ -29,11 +30,47 @@ function toRational(v) {
   return [Math.max(1, Math.round(v * den)), den];
 }
 
-export function writeTiff(stack) {
+const xml = v => String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '');
+const OME_UNITS = new Set(['µm', 'nm', 'mm', 'cm', 'm']);
+
+// OME-XML for a stack held in Studio's plane order: channel fastest, then Z, then time,
+// which is OME's XYCZT. Pixel sizes, the time step and channel names are written only when known.
+export function omeXml(stack, { name = 'image' } = {}) {
+  const type = { uint8: 'uint8', uint16: 'uint16', float32: 'float' }[stack.dtype];
+  if (!type) throw new StudioError(`OME-TIFF export does not support ${stack.dtype} pixels.`);
+  const cal = stack.calibration || {}, unit = OME_UNITS.has(cal.unit) ? cal.unit : 'µm';
+  const phys = [
+    cal.x > 0 ? ` PhysicalSizeX="${cal.x}" PhysicalSizeXUnit="${unit}"` : '',
+    cal.x > 0 ? ` PhysicalSizeY="${cal.y > 0 ? cal.y : cal.x}" PhysicalSizeYUnit="${unit}"` : '',
+    cal.z > 0 && stack.sizeZ > 1 ? ` PhysicalSizeZ="${cal.z}" PhysicalSizeZUnit="${unit}"` : '',
+    cal.t > 0 && stack.sizeT > 1 ? ` TimeIncrement="${cal.t}" TimeIncrementUnit="s"` : '',
+  ].join('');
+  const channels = Array.from({ length: stack.sizeC }, (_, c) => {
+    const n = stack.channels?.[c]?.name;
+    return `<Channel ID="Channel:0:${c}"${n ? ` Name="${xml(n)}"` : ''} SamplesPerPixel="1"/>`;
+  }).join('');
+  const steps = (stack.history || []).map(h => h.operation).filter(Boolean);
+  const note = `Written by BioNuclei Studio.${steps.length ? ` Steps applied: ${steps.join(', ')}. The full record is in the provenance JSON.` : ''}`;
+  return '<?xml version="1.0" encoding="UTF-8"?>'
+    + '<OME xmlns="http://www.openmicroscopy.org/Schemas/OME/2016-06" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"'
+    + ' xsi:schemaLocation="http://www.openmicroscopy.org/Schemas/OME/2016-06 http://www.openmicroscopy.org/Schemas/OME/2016-06/ome.xsd" Creator="BioNuclei Studio">'
+    + `<Image ID="Image:0" Name="${xml(name)}"><Description>${xml(note)}</Description>`
+    + `<Pixels ID="Pixels:0" DimensionOrder="XYCZT" Type="${type}" SizeX="${stack.width}" SizeY="${stack.height}" SizeC="${stack.sizeC}" SizeZ="${stack.sizeZ}" SizeT="${stack.sizeT}"${phys}>`
+    + `${channels}<TiffData IFD="0" PlaneCount="${stack.planes.length}"/></Pixels></Image></OME>`;
+}
+
+// A standard TIFF file is limited to 4 GiB; BigTIFF is not written.
+const TIFF_LIMIT = 2 ** 32 - 1;
+
+export function writeOmeTiff(stack, { name } = {}) {
+  return writeTiff(stack, { description: omeXml(stack, { name: name || stack.source?.name || 'image' }) });
+}
+
+export function writeTiff(stack, { description = null } = {}) {
   const bits = stack.dtype === 'uint8' ? 8 : stack.dtype === 'uint16' ? 16 : 32;
   const sampleFormat = stack.dtype === 'float32' ? 3 : 1;
   const bytesPer = bits / 8;
-  const desc = new TextEncoder().encode(imagejDescription(stack) + '\0');
+  const desc = new TextEncoder().encode((description ?? imagejDescription(stack)) + '\0');
   const cal = stack.calibration;
   const planeBytes = stack.width * stack.height * bytesPer;
   const pages = stack.planes.length;
@@ -72,6 +109,7 @@ export function writeTiff(stack) {
     ifdSizes.push(2 + e.length * 12 + 4 + extra);
   }
   const total = dataEnd + ifdSizes.reduce((a, b) => a + b, 0);
+  if (total > TIFF_LIMIT) throw new StudioError('This image is larger than 4 GiB, the limit of a standard TIFF file.', 'Export fewer channels or time points, or crop the image first.');
   const buf = new ArrayBuffer(total + (total % 2));
   const dv = new DataView(buf);
   const u8 = new Uint8Array(buf);
@@ -113,7 +151,7 @@ function csvCell(v) {
   if (v == null) return '';
   if (typeof v === 'number') return Number.isFinite(v) ? String(Math.round(v * 1e6) / 1e6) : '';
   const s = String(v);
-  return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+  return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 }
 
 export function toCsv(rows, columns = null) {

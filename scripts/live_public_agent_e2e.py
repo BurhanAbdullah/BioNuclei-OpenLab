@@ -25,7 +25,7 @@ from playwright.sync_api import sync_playwright
 
 SITE_URL = os.environ.get(
     "BIONUCLEI_PUBLIC_SITE_URL",
-    "https://burhanabdullah.github.io/BioNuclei-DomainRobust/bionuclei-app.html",
+    "https://burhanabdullah.github.io/BioNuclei-OpenLab/bionuclei-app.html",
 )
 API_BASE = os.environ.get(
     "BIONUCLEI_PUBLIC_API_URL",
@@ -36,6 +36,16 @@ API_BASE = os.environ.get(
 REQUIRED_MEASUREMENT_COLUMNS = frozenset({"instance_id", "area_pixels", "centroid_row_px", "centroid_col_px"})
 ANALYSIS_TIMEOUT_MS = int(os.environ.get("BIONUCLEI_ANALYSIS_TIMEOUT_MS", "1200000"))
 
+
+
+def github_api_headers() -> dict[str, str]:
+    """Headers for GitHub API reads. In Actions the job's read-only token lifts the
+    anonymous rate limit that shared runners hit (HTTP 403)."""
+    headers = {"Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28"}
+    token = os.environ.get("GITHUB_TOKEN", "").strip()
+    if token:
+        headers["Authorization"] = f"Bearer {token}"
+    return headers
 
 def build_uint16_fixture(path: Path) -> str:
     """Create a deterministic, microscopy-like 512x512 uint16 TIFF with a 65535 sentinel."""
@@ -274,8 +284,8 @@ def main() -> None:
             # commit. A healthy Render instance can still be stale after a merge;
             # it must not be used to validate a code revision it does not contain.
             main_commit_response = requests.get(
-                "https://api.github.com/repos/BurhanAbdullah/BioNuclei-DomainRobust/commits/main",
-                headers={"Accept": "application/vnd.github+json"},
+                "https://api.github.com/repos/BurhanAbdullah/BioNuclei-OpenLab/commits/main",
+                headers=github_api_headers(),
                 timeout=20,
             )
             state["latest_main_commit_http_status"] = main_commit_response.status_code
@@ -290,9 +300,9 @@ def main() -> None:
             # look stale, but any runtime, dependency, asset, or Render-config change
             # still blocks the upload. This fails closed on divergence/truncation.
             comparison = requests.get(
-                "https://api.github.com/repos/BurhanAbdullah/BioNuclei-DomainRobust/compare/"
+                "https://api.github.com/repos/BurhanAbdullah/BioNuclei-OpenLab/compare/"
                 f"{deployed_commit}...{expected_main_commit}",
-                headers={"Accept": "application/vnd.github+json"},
+                headers=github_api_headers(),
                 timeout=20,
             )
             state["render_main_comparison_http_status"] = comparison.status_code
@@ -694,6 +704,7 @@ def main() -> None:
                 state["input_dtype"] = profile["dtype"]
                 state["raw_image_min"] = profile["min"]
                 state["raw_image_max"] = profile["max"]
+                state["raw_image_dynamic_range"] = profile["max"] - profile["min"]
                 state["cnn_qc"] = {
                     "status": cnn.get("status"),
                     "foreground_fraction": foreground_fraction,
@@ -771,9 +782,25 @@ def main() -> None:
                 intensity_agent = next((a for a in agents if a.get("agent") == "intensity_agent"), None)
                 require(isinstance(intensity_agent, dict), "Intensity specialist output is missing")
                 require(
+                    "Raw image min: 512" in intensity_agent.get("observations", []),
+                    "Intensity specialist did not reason about the raw-image minimum",
+                )
+                require(
                     "Raw image max: 65535" in intensity_agent.get("observations", []),
                     "Intensity specialist did not reason about the 16-bit raw-image maximum",
                 )
+                require(
+                    "Raw image dynamic range: 65023 raw intensity units." in intensity_agent.get("observations", []),
+                    "Intensity specialist did not reason about the full raw-image dynamic range",
+                )
+                intensity_min_claim = next(
+                    c for c in intensity_agent.get("quantitative_claims", [])
+                    if c.get("reference") == "adaptive_plan.profile.min" and c.get("value") == 512
+                )
+                state["intensity_specialist_512_min_claim"] = {
+                    "reference": intensity_min_claim.get("reference"),
+                    "value": intensity_min_claim.get("value"),
+                }
                 intensity_max_claim = next(
                     c for c in intensity_agent.get("quantitative_claims", [])
                     if c.get("reference") == "adaptive_plan.profile.max" and c.get("value") == 65535
@@ -889,6 +916,8 @@ def main() -> None:
                     require(zip_result.get("n_instances") == nuclei_count and
                             zip_result.get("reports", {}).get("nuclei_count") == nuclei_count,
                             "ZIP result/measurement instance counts disagree")
+                    require(zip_result.get("adaptive_plan", {}).get("profile", {}).get("min") == 512,
+                            "ZIP results.json lost the raw 16-bit minimum")
                     require(zip_result.get("adaptive_plan", {}).get("profile", {}).get("max") == 65535,
                             "ZIP results.json lost the raw 16-bit maximum")
                     require(zip_result.get("reports", {}).get("intensity", {}).get("max_nuclear_intensity") == 65535,
@@ -899,6 +928,7 @@ def main() -> None:
                     require(zip_report.get("job_id") == job_id and
                             zip_report.get("input_sha256") == result.get("input_sha256") and
                             zip_report.get("reports", {}).get("nuclei_count") == nuclei_count and
+                            zip_report.get("adaptive_plan", {}).get("profile", {}).get("min") == 512 and
                             zip_report.get("adaptive_plan", {}).get("profile", {}).get("max") == 65535 and
                             zip_report.get("expert_agents") == artifact,
                             "ZIP analysis_report.json does not carry the live job's measured/evidence-bound results")

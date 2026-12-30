@@ -16,7 +16,7 @@ jobs:
     name: Known vulnerabilities in Python dependencies
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: "3.11"
@@ -25,8 +25,10 @@ jobs:
           python -m pip install --upgrade pip setuptools
           python -m pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
           python -m pip install -e '.[web,mcp]' pip-audit
-      - name: Fail on any known vulnerability
-        run: pip-audit --progress-spinner off --skip-editable
+      - name: Fail on any known vulnerability (except an unfixable one listed with its reason)
+        # Every advisory fails, except one in docs/security/audit-exceptions.json that has no fixed release yet;
+        # it fails again by itself once a fix is published. See tests/test_audit_gate.py.
+        run: python scripts/audit_gate.py --skip-editable
       - name: Audit the CPU PyTorch builds by their PyPI version
         # pip-audit cannot look up local versions such as 2.15.0+cpu, so check the same versions as published on PyPI.
         run: |
@@ -45,12 +47,12 @@ jobs:
       matrix:
         language: [python, javascript-typescript]
     steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
-      - uses: github/codeql-action/init@74c1aea9df7c0f02e9b7bfe4a8935abf2e5e3aa6 # v3
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
         with:
           languages: ${{ matrix.language }}
           queries: security-extended
-      - uses: github/codeql-action/analyze@74c1aea9df7c0f02e9b7bfe4a8935abf2e5e3aa6 # v3
+      - uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
 
   dependency-review:
     name: Dependency review
@@ -60,8 +62,8 @@ jobs:
     # (docs/DECISIONS_NEEDED.md, D3) this job reports but does not block.
     continue-on-error: true
     steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
-      - uses: actions/dependency-review-action@2031cfc080254a8a887f58cffee85186f0e49e48 # v4.9.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
         with:
           fail-on-severity: high
 
@@ -71,7 +73,7 @@ jobs:
     env:
       GITLEAKS_VERSION: 8.30.1
     steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
       - name: Download gitleaks and check it against the published checksums
@@ -87,7 +89,7 @@ jobs:
         run: ./gitleaks git --redact --verbose --exit-code 1 --report-format json --report-path gitleaks-report.json .
       - name: Keep the redacted report
         if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: gitleaks-report
           path: gitleaks-report.json

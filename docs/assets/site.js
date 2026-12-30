@@ -1,13 +1,40 @@
-document.addEventListener('DOMContentLoaded',function(){'use strict';const path=location.pathname.split('/').pop()||'index.html';if(path!=='bionuclei-app.html')document.querySelectorAll('head>style:not([data-keep])').forEach(s=>s.remove());let links=document.querySelector('.nav-links'),nav=document.querySelector('.site-nav,.top,.nav'),toggle=document.querySelector('.nav-toggle');if(links&&!toggle){toggle=document.createElement('button');toggle.className='nav-toggle';toggle.type='button';toggle.textContent='Menu';toggle.setAttribute('aria-label','Open navigation');toggle.setAttribute('aria-expanded','false');const host=nav&&nav.querySelector('.nav-cta');if(host)host.appendChild(toggle);else if(nav)nav.appendChild(toggle)}if(links){links.innerHTML='<div class="nav-group nav-group-bionuclei"><button class="nav-group-label" type="button" aria-expanded="false">BioNuclei</button><div class="nav-submenu"><a href="bionuclei.html">Overview</a><a href="bionuclei-lab.html">Lab</a><a href="bionuclei-analysis.html">Analyses</a><a href="bionuclei-formats.html">Formats</a><a href="research.html">Research</a><a href="datasets.html">Datasets</a><a href="architecture.html">Architecture</a><a href="bionuclei-roadmap.html">Roadmap</a></div></div><div class="nav-group nav-group-mcp"><button class="nav-group-label" type="button" aria-expanded="false">MCP ecosystem</button><div class="nav-submenu"><a href="biomcp.html">BioMCP</a><a href="biofm.html">BioFM</a><a href="biowf.html">BioWF</a><a href="bioskills.html">BioSkills</a></div></div><a href="results.html">Results</a><a href="vision.html">Vision</a><a href="team.html">People</a>';links.querySelectorAll('a').forEach(a=>{if((a.getAttribute('href')||'').split('#')[0].split('/').pop()===path)a.classList.add('active')});links.querySelectorAll('.nav-group-label').forEach(b=>b.addEventListener('click',()=>{const g=b.parentElement,o=g.classList.toggle('open');b.setAttribute('aria-expanded',o?'true':'false')}));if(['bionuclei.html','bionuclei-lab.html','bionuclei-analysis.html','bionuclei-formats.html','research.html','datasets.html','architecture.html','bionuclei-roadmap.html'].includes(path)){const g=links.querySelector('.nav-group-bionuclei');if(g)g.classList.add('current')}if(['biomcp.html','biofm.html','biowf.html','bioskills.html'].includes(path)){const g=links.querySelector('.nav-group-mcp');if(g)g.classList.add('current')}}if(toggle&&links)toggle.addEventListener('click',()=>{const o=links.classList.toggle('open');toggle.setAttribute('aria-expanded',o?'true':'false');toggle.setAttribute('aria-label',o?'Close navigation':'Open navigation')});document.querySelectorAll('main section').forEach(s=>s.querySelectorAll('.btn.primary').forEach((b,i)=>{if(i>0)b.classList.remove('primary')}));document.querySelectorAll('[data-year]').forEach(e=>e.textContent=new Date().getFullYear());const els=document.querySelectorAll('.card,.feature,.research-card,.process-card,.team-card,.section-head,.biomcp-card,.agent,.outputbox');if('IntersectionObserver'in window){const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('site-visible');io.unobserve(e.target)}}),{threshold:.08});els.forEach(e=>{e.classList.add('site-reveal');io.observe(e)})}else els.forEach(e=>e.classList.add('site-visible'));function addSection(cls,html){if(document.querySelector('.'+cls))return;const s=document.createElement('section');s.className='biomcp-section '+cls;s.innerHTML=html;const f=document.querySelector('footer');if(f)f.parentNode.insertBefore(s,f)}if(path==='biomcp.html'){addSection('biomcp-agent-sequence','<div class="wrap"><div class="section-head"><div class="kicker">Agent interoperability</div><h2>AI Agent → MCP protocol → BioMCP → validated BioNuclei operation → result.</h2><p class="intro">The interoperability boundary keeps the agent request, protocol routing, validated scientific operation and returned evidence distinct.</p></div><div class="biomcp-flow"><div class="biomcp-step"><strong>AI Agent</strong><p>Requests a defined scientific operation using typed inputs.</p></div><div class="biomcp-step"><strong>MCP protocol</strong><p>Carries the request through a standardized tool interface.</p></div><div class="biomcp-step"><strong>BioMCP</strong><p>Discovers, validates and routes the requested capability.</p></div><div class="biomcp-step"><strong>Validated BioNuclei operation</strong><p>Runs the scientific software and preserves its provenance boundary.</p></div><div class="biomcp-step"><strong>Result</strong><p>Returns measurements and available evidence artifacts.</p></div></div></div>');addSection('biomcp-capabilities','<div class="wrap"><div class="section-head"><div class="kicker">Capability boundary</div><h2>What an agent can request, and what remains protected.</h2></div><div class="grid grid-2"><article class="card"><div class="status verified">Can request</div><h3>Validated scientific operations</h3><p>Request a supported BioNuclei segmentation operation on a supplied image, retrieve available measurements, and retrieve provenance or result metadata exposed by the validated operation.</p></article><article class="card"><div class="status locked">Cannot request</div><h3>Protected scientific boundaries</h3><p>An agent cannot alter model weights, bypass provenance logging, or turn quantitative image analysis into a clinical interpretation.</p></article></div></div>');addSection('biomcp-example','<div class="wrap"><div class="section-head"><div class="kicker">Concrete interaction</div><h2>A small request can return structured evidence.</h2></div><div class="grid grid-2"><article class="card"><div class="eyebrow">Agent request</div><pre>{"tool":"bionuclei.segment","image":"sample.tif","return":["measurements","provenance"]}</pre></article><article class="card"><div class="eyebrow">BioMCP response</div><pre>{"status":"validated","nucleus_count":42,"mask_id":"segmentation_mask.tif","provenance":"provenance.json"}</pre><p class="caption">Illustrative interaction schema. Values here are not benchmark evidence.</p></article></div></div>')}});
-/* Living "eyepiece" visual in inner page headers (illustrative field; see assets/field.js). */
-document.addEventListener('DOMContentLoaded',function(){'use strict';
-  if(document.body.classList.contains('ws')||document.body.classList.contains('lp'))return;
-  var hero=document.querySelector('.page-hero,header.hero,section.hero,.biomcp-hero');
-  if(!hero||hero.querySelector('.eyepiece,img,figure,canvas,svg,video')||window.innerWidth<720)return;
-  var path=(location.pathname.split('/').pop()||'index.html'),seed=0;for(var i=0;i<path.length;i++)seed=(seed*31+path.charCodeAt(i))|0;
-  var fig=document.createElement('figure');fig.className='eyepiece';fig.setAttribute('aria-hidden','true');
-  fig.innerHTML='<canvas data-micro-field data-seed="'+Math.abs(seed)+'"></canvas><figcaption>Illustrative field</figcaption>';
-  hero.classList.add('has-eyepiece');hero.appendChild(fig);
-  if(window.BioNucleiField){window.BioNucleiField.boot();return}
-  var s=document.createElement('script');s.src='assets/field.js';s.defer=true;document.body.appendChild(s);
+// Site behaviour for the content pages: the mobile menu, the menu groups and the year in the
+// footer. The navigation itself is written into each page by scripts/site_chrome.py.
+document.addEventListener('DOMContentLoaded', function () {
+  'use strict';
+  var links = document.querySelector('.nav-links');
+  var toggle = document.querySelector('.nav-toggle');
+  var groups = Array.prototype.slice.call(document.querySelectorAll('.nav-group'));
+
+  function closeGroups(except) {
+    groups.forEach(function (g) {
+      if (g === except) return;
+      g.classList.remove('open');
+      var b = g.querySelector('.nav-group-label'); if (b) b.setAttribute('aria-expanded', 'false');
+    });
+  }
+  groups.forEach(function (g) {
+    var b = g.querySelector('.nav-group-label'); if (!b) return;
+    b.addEventListener('click', function (ev) {
+      ev.stopPropagation();
+      var open = !g.classList.contains('open');
+      closeGroups(g);
+      g.classList.toggle('open', open);
+      b.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+  });
+  document.addEventListener('click', function (ev) { if (!ev.target.closest('.nav-group')) closeGroups(null); });
+  document.addEventListener('keydown', function (ev) {
+    if (ev.key !== 'Escape') return;
+    var open = document.querySelector('.nav-group.open');
+    if (open) { closeGroups(null); var b = open.querySelector('.nav-group-label'); if (b) b.focus(); }
+    else if (links && links.classList.contains('open') && toggle) { toggle.click(); toggle.focus(); }
+  });
+  if (toggle && links) toggle.addEventListener('click', function () {
+    var open = links.classList.toggle('open');
+    toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    toggle.setAttribute('aria-label', open ? 'Close navigation' : 'Open navigation');
+    toggle.textContent = open ? 'Close' : 'Menu';
+  });
+  document.querySelectorAll('[data-year]').forEach(function (e) { e.textContent = new Date().getFullYear(); });
 });

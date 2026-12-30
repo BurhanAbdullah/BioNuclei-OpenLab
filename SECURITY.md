@@ -10,7 +10,7 @@ You should get a first reply within 7 days. We will agree a disclosure date with
 
 ## Scope
 
-- The Image Studio and site at `burhanabdullah.github.io/BioNuclei-DomainRobust`
+- The Image Studio and site at `burhanabdullah.github.io/BioNuclei-OpenLab`
 - The analysis API on Render
 - The `bionuclei` Python package, CLI and released checkpoints
 - This repository's CI workflows

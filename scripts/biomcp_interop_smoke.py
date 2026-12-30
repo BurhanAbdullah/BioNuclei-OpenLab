@@ -13,7 +13,9 @@ from biomcp.mcp_client import call_tool, discover_tools
 
 
 def main() -> None:
-    with tempfile.TemporaryDirectory(prefix="bionuclei-biomcp-") as tmp:
+    # The server only reads inside the folder it starts in (BIOMCP_ALLOWED_ROOTS default,
+    # docs/SECURITY_BASELINE.md SEC-001), so the test files live under the working directory.
+    with tempfile.TemporaryDirectory(prefix="bionuclei-biomcp-", dir=Path.cwd()) as tmp:
         root = Path(tmp)
         image = np.full((512, 512), 512, dtype=np.uint16)
         image[0, 0] = 0
@@ -35,10 +37,20 @@ def main() -> None:
         measured = inspected.get("structured_content")
         if not isinstance(measured, dict):
             raise AssertionError("inspect_image did not return structured scientific measurements")
+        if str(root) in json.dumps(measured):
+            raise AssertionError("inspect_image must not reveal the full server path")
         if measured.get("shape") != [512, 512] or measured.get("dtype") != "uint16":
             raise AssertionError(f"Image shape/dtype changed across BioMCP: {measured}")
         if float(measured.get("min", -1)) != 0.0 or float(measured.get("max", -1)) != 65535.0:
             raise AssertionError(f"Full uint16 dynamic range did not survive BioMCP: {measured}")
+
+        # The same call on a file outside the allowed folder must be refused.
+        with tempfile.TemporaryDirectory(prefix="bionuclei-outside-") as outside:
+            outside_path = Path(outside) / "outside.tif"
+            tifffile.imwrite(outside_path, image)
+            refused = call_tool("bionuclei", "inspect_image", {"input_path": str(outside_path)})
+            if not refused.get("is_error"):
+                raise AssertionError("inspect_image read a file outside the allowed folder")
 
         prediction = np.zeros((64, 64), dtype=np.uint16)
         prediction[8:32, 11:40] = 7

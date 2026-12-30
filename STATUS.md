@@ -2,7 +2,7 @@
 
 Baseline before Image Studio: commit `c0583a6`, 243 Python tests passed, 1 skipped, no JavaScript tests.
 
-Image Studio is live at https://burhanabdullah.github.io/BioNuclei-DomainRobust/bionuclei-studio.html. Every merge below was checked by comparing each live studio file byte for byte with the merge commit, and by all CI checks on main passing.
+Image Studio is live at https://burhanabdullah.github.io/BioNuclei-OpenLab/bionuclei-studio.html. Every merge below was checked by comparing each live studio file byte for byte with the merge commit, and by all CI checks on main passing.
 
 | PR | Adds | Merge commit |
 |---|---|---|
@@ -29,7 +29,7 @@ Test totals on main: `pytest` 299 passed, 1 skipped (`tests/test_mcp_server.py`:
 | Background: rolling ball, ball erosion, square opening, local mean (Gaussian), preview, compare | Yes (#197, #198) | Node | Reference: equal to scikit-image and scipy | Chrome, owner's Chrome | Not applicable | Tested |
 | Z projections: max, min, mean, sum over a Z range, per channel | Yes (#197) | Node | Reference: equal to numpy | Chrome | Not applicable | Tested |
 | History, undo, redo, reset, provenance JSON | Yes (#197, #198) | Node | Browser | Chrome | Not applicable | Tested |
-| Foci: LoG, DoG, threshold, adaptive, blob, watershed, 2-D | Yes (#197, #199) | Node, 14 synthetic scenarios | Reference filters and watershed vs scipy and scikit-image | Chrome | Synthetic only, `docs/validation/foci_synthetic.json` | Tested |
+| Foci: LoG, DoG, threshold, adaptive, blob, watershed, 2-D | Yes (#197, #199) | Node, 14 synthetic scenarios | Reference filters and watershed vs scipy and scikit-image | Chrome | Synthetic, `docs/validation/foci_synthetic.json`; dose response on 20 real gamma-H2AX crops (`results/browser/real_data.json`) | Tested |
 | Foci: 3-D LoG | Yes (#199) | Node (synthetic volume) | Reference 3-D filter vs scipy, browser exact voxels | Chrome | Synthetic only | Tested |
 | Foci: per-nucleus counts, radial position, inspector, add, remove, reassign, exports | Yes (#197, #199) | Node | Browser (known counts, every export opened) | Chrome | Synthetic only | Tested |
 | Real smFISH counting | No real data yet | | | | Pending: needs a real annotated smFISH TIFF | Blocked |
@@ -43,6 +43,11 @@ Test totals on main: `pytest` 299 passed, 1 skipped (`tests/test_mcp_server.py`:
 | 3-D view: ray-cast MIP, volume rendering, isosurface, slices, crop | Yes (#202) | Node | GPU MIP equals CPU projection on every pixel | Chrome (software GPU), owner's Chrome (Intel UHD 770, also exact) | Not applicable | Tested |
 | Animation: rotation X, Y, Z, Z sweep, time, keyframes | Yes (#202) | Node (interpolation) | Browser | Chrome | Not applicable | Tested |
 | Recording: MP4, WebM, GIF, screenshots, details JSON | Yes (#202) | Reference: GIF decodes exactly | MP4 and WebM decoded with ffprobe | Chrome | Not applicable | Tested |
+| Layers panel, label painting, command finder, playback | Yes | Node (`paint.test.mjs`) | Browser | Chrome | Not applicable | Tested |
+| Nucleus tracking: segmentation, linking, division candidates, lineage, exports | Yes | Node (`nuclei-track.test.mjs`) | Browser (known tracks, every export opened) | Chrome | Synthetic only, with failure cases (a real-movie check is withdrawn until the data owners allow it), `docs/validation/nuclei_tracking_synthetic.json` | Experimental |
+| Live folder: track nuclei while acquisition software saves frames | Yes | Node (`live.test.mjs`) | Browser (half-written file, name order, live equals offline), movies written into a folder | Chrome | Not run beside a microscope | Experimental |
+| Assistant in the page: plan, approval, run, summary | Yes | Node (`assistant.test.mjs`) | Browser (counts match the table, no request leaves the page) | Chrome | 47 of 48 requests written in advance planned right; 176,400 random requests never crashed or uploaded (`tests/js/assistant_requests.json`) | Tested |
+| BioMCP workflow through the local runtime | Yes | pytest | Real runtime, MCP server and model, `docs/validation/biomcp_workflow_e2e.json` | Chrome | One public image | Experimental |
 | Firefox and Safari | | | | Not run: Playwright cannot download Firefox or WebKit in this environment | | Blocked |
 | Heavy operations in a background worker | No | | | | | Not started |
 | Saving and reopening a whole analysis session | Partly: chromatin comparisons and 3-D views save and load | | | | | In progress |
@@ -95,3 +100,22 @@ Main CI after the merges: every workflow green, including Live public agent E2E 
 | PyPI-ready package `bionuclei`, release workflow | Yes (#236) | Wheel install and demo in a clean environment | Not published (D10) | Not applicable | Tested |
 
 Milestone progress (10 December 2026): M0, M1, M1b and M2 done, except publishing to PyPI (waits on decision D10) and ONNX or quantised CPU inference (needs a frozen-split accuracy comparison, moved to M3). M3 to M6 not started.
+
+Studio workstation layout (16 December 2026, branch `premium-redesign`, not merged):
+
+| Feature | In the branch | Automated test | Live | Real data | Status |
+|---|---|---|---|---|---|
+| One tool at a time, presets, Object and Project tabs, small map, image only | Yes | Browser tests | Not live | Not applicable | Tested |
+| Phenotype gates | Yes | Checked against NumPy, browser test on the sample | Not live | No annotated classes | Experimental |
+| Spatial statistics | Yes | Checked against SciPy, browser test on the sample | Not live | No reference data | Experimental |
+| Single-molecule tracking | Yes | SciPy and NumPy on random inputs, movies drawn by separate code, browser test, one real recording of beads against trackpy and Stokes-Einstein | 17 Dec 2026 | Not checked on single molecules in cells | Experimental |
+| Regions, line profiles, image quality | Yes | NumPy and SciPy on random inputs, browser tests | Not live | Arithmetic only | Tested |
+| Align, colocalisation, kymograph | Yes | Known shifts, SciPy, scikit-image, NumPy, browser tests | Not live | Arithmetic only | Tested |
+| Teach by painting | Yes | Compared with scikit-learn on 40 drawn images, browser test | Not live | 45 real images, strokes by a program: median Dice 0.92 | Experimental |
+| Small network in the page (E11) | Yes | 50 held-out real images, equal to PyTorch to 0.0033, browser test | Not live | F1 0.87, classical 0.73 | Experimental |
+| Ring around nuclei, pipeline | Yes | scikit-image on 600 random cases, browser test | Not live | Arithmetic only | Tested |
+| Batch and two-group comparison | Yes | Browser test with six files and one broken file | Not live | Uses Experimental tools | Experimental |
+| Batch by biological replicate (design, replicate means, tests on replicates, SuperPlot), several files at once | Yes | 100 synthetic images with known truth in Node; a folder of 100 TIFFs in Chrome | Not live | Statistics checked against SciPy; the tools it runs are Experimental | Tested (software) |
+| Segmentation methods: 7 global and 4 local thresholds, 3 ways to split, cell territories | Yes | Matches scikit-image and SciPy on random images; scored on 50 real BBBC038 test images | Not live | `results/browser/segmentation_methods.json` | Tested |
+| Assistant in the page (rules) | Yes | 4,000 random requests, unit and browser tests | Live (#296) | Not applicable | Tested |
+| TIFF reading | Yes | 1,500 random files against tifffile, 3,000 damaged files | Not live | Not applicable | Tested |

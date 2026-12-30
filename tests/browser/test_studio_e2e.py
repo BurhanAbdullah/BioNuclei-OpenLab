@@ -61,7 +61,11 @@ class _CspBypass:
         self.raw = browser
 
     def new_page(self, **kw):
-        return self.raw.new_page(bypass_csp=True, **kw)
+        page = self.raw.new_page(bypass_csp=True, **kw)
+        # These tests use several panels at once, so they run with "All tools" shown.
+        # test_studio_shell.py covers the default, one tool at a time.
+        page.add_init_script("try { localStorage.getItem('bionuclei.studio.tools.v1') || localStorage.setItem('bionuclei.studio.tools.v1', '\"all\"'); } catch {}")
+        return page
 
     def __getattr__(self, name):
         return getattr(self.raw, name)
@@ -197,6 +201,8 @@ def test_studio_sample_and_mobile_layout(server, browser):
 
     overflow = page.evaluate("document.documentElement.scrollWidth - document.documentElement.clientWidth")
     assert overflow <= 1, f"page scrolls sideways by {overflow}px on a phone"
+    # The spot panel loads after the image appears; give it time on a busy machine, then check as before.
+    page.wait_for_selector("#fociChannelWarn", state="visible", timeout=10000)
     assert page.is_visible("#fociChannelWarn"), "no warning for a one-channel nuclear image"
     page.click("#fociRun")
     page.wait_for_selector("#fociResults:not([hidden])")
@@ -397,7 +403,8 @@ def test_morphology_workflow(server, browser, tmp_path):
     page.wait_for_function("document.getElementById('channelList').children.length === 2")
     page.wait_for_selector("#morphBody:not([hidden])")
     assert page.input_value("#morphModel") == "classical"
-    assert page.is_disabled("#morphModel option[value=cellpose]")
+    # The DOM property, not is_disabled: Playwright 1.63 stopped reporting <option> elements as disabled.
+    assert page.eval_on_selector("#morphModel option[value=cellpose]", "o => o.disabled")
 
     # Without splitting the two touching pairs merge, with splitting all 7 are found.
     page.uncheck("#morphSplit"); page.click("#morphRun")
@@ -411,7 +418,8 @@ def test_morphology_workflow(server, browser, tmp_path):
     assert all(abs(a - e) / e < 0.12 for a, e in zip(areas, expected)), (areas, expected)
 
     # The objects become the nuclei for foci counting: 2 spots per nucleus.
-    page.wait_for_function("document.getElementById('nucSource').value === 'morph'")
+    # The Foci panel mounts on its own schedule; wait for it to exist before reading it.
+    page.wait_for_function("document.getElementById('nucSource')?.value === 'morph'")
     page.click("#fociRun")
     page.wait_for_selector("#fociResults:not([hidden])")
     counts = page.eval_on_selector_all("#nucTable tbody tr", "rs => rs.map(r => +r.children[2].textContent)")
@@ -509,7 +517,9 @@ def test_trained_model_client_sends_one_plane_only_after_consent(server, browser
             return route.fulfill(json={"deleted": True}, headers=cors)
         return route.fulfill(status=404, headers=cors)
 
-    page = browser.new_page(viewport={"width": 1280, "height": 900})
+    # page.route misses requests that pass through the site service worker, and the
+    # request then reaches the real server (CI, Dec 2026). Block it so the mock holds.
+    page = browser.new_page(viewport={"width": 1280, "height": 900}, service_workers="block")
     page.route(f"{api}/**", handle)
     page.goto(f"{server}/bionuclei-studio.html")
     page.set_input_files("#studioFile", str(img))
@@ -668,7 +678,7 @@ def test_view3d_animation_and_recording(server, browser, tmp_path):
     page.wait_for_selector("#v3Body:not([hidden])")
     page.click("#v3Build")
     page.wait_for_function("/3-D view ready/.test(document.getElementById('studioMsg').textContent)")
-    assert "96 x 80 x 9 voxels, 2 channel(s)" in page.inner_text("#v3Info") and "full resolution" in page.inner_text("#v3Info")
+    assert "96 × 80 × 9 voxels, 2 channels" in page.inner_text("#v3Info") and "full resolution" in page.inner_text("#v3Info")
 
     def lit():
         return page.evaluate("""() => { window.BioNucleiStudio.view3d.redraw(); const c = document.getElementById('v3View'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;

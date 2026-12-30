@@ -193,7 +193,7 @@
       item.kind = kind.accepted ? kind.label : '';
       if (!kind.accepted) { item.verdict = 'rejected'; item.reason = kind.message; return; }
     } else if (!/\.(tiff?|nd2)$/.test(lower)) { item.verdict = 'rejected'; item.reason = 'Unsupported format. Use TIFF/TIF or Nikon ND2.'; return; }
-    const limit = window.__BIONUCLEI_MAX_UPLOAD || 64 * 1048576;
+    const limit = window.__BIONUCLEI_MAX_UPLOAD || 25 * 1048576; // the server's default (webapp/community.py) until /health answers
     if (f.size > limit) { item.verdict = 'rejected'; item.reason = `Larger than the ${Math.round(limit / 1048576)} MiB upload limit.`; return; }
     const buf = await f.arrayBuffer();
     const digest = await crypto.subtle.digest('SHA-256', buf);
@@ -367,7 +367,7 @@
   }
 
   /* ---------- Summary export ---------- */
-  function csvCell(v) { const s = String(v ?? ''); return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; }
+  function csvCell(v) { const s = String(v ?? ''); return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; }
   function downloadCsv() {
     const head = ['image_number', 'file_name', 'condition', 'replicate', 'sha256', 'recognized_in_browser', 'server_recognized_as', 'channel', 'z', 'time', 'status', 'nuclei_count', 'mean_area_px', 'median_area_px', 'mean_circularity', 'mean_nuclear_intensity', 'quality_gate', 'job_id', 'error', 'server_notes'];
     const rows = items.map(i => [i.n, i.file.name, i.condition, i.replicate, i.sha256 || '', [i.kind, i.dims].filter(Boolean).join(' '), i.job.recognized || '', i.plane.channel, i.plane.z, i.plane.time, i.job.status || i.verdict, i.job.nuclei ?? '', i.job.meanArea ?? '', i.job.medianArea ?? '', i.job.meanCircularity ?? '', i.job.meanIntensity ?? '', i.job.gate || '', i.job.id || '', i.job.error || (runnable(i) ? '' : i.reason), i.job.notes || '']);

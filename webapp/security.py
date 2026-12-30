@@ -175,8 +175,127 @@ class BodySizeLimitMiddleware(BaseHTTPMiddleware):
         return await call_next(request)
 
 
-def harden(app, max_body_bytes: int) -> None:
+class _BodyRefused(Exception):
+    def __init__(self, status: int, detail: str) -> None:
+        super().__init__(detail)
+        self.status, self.detail = status, detail
+
+
+class BodyStreamGuardMiddleware:
+    """Count the body as it arrives and stop it at the limit or the deadline.
+
+    BodySizeLimitMiddleware only sees the size a client declares. A body sent without Content-Length
+    (chunked) would otherwise be parsed, and its file part written to disk, without a limit; and a body
+    sent very slowly would hold an upload slot as long as the client liked. This guard answers 413 as soon
+    as more than max_bytes arrive, and 408 when the body is not complete within deadline_s. FastAPI turns
+    errors raised while it parses a form into a 400, so the guard replaces whatever the app answers.
+    """
+
+    def __init__(self, app, max_bytes: int, deadline_s: float) -> None:
+        self.app = app
+        self.max_bytes = max_bytes
+        self.deadline_s = deadline_s
+
+    async def __call__(self, scope, receive, send):
+        """Pass the request on with a receive that counts bytes and keeps the deadline."""
+        if scope.get("type") != "http" or scope.get("method") not in {"POST", "PUT", "PATCH"}:
+            return await self.app(scope, receive, send)
+        import asyncio
+
+        loop = asyncio.get_running_loop()
+        end = loop.time() + self.deadline_s
+        state = {"seen": 0, "refused": None, "started": False, "done": False}
+
+        async def guarded_receive():
+            if state["refused"] is not None:
+                raise state["refused"]
+            if state["done"]:
+                return await receive()
+            left = end - loop.time()
+            try:
+                if left <= 0:
+                    raise asyncio.TimeoutError
+                message = await asyncio.wait_for(receive(), left)
+            except asyncio.TimeoutError:
+                state["refused"] = _BodyRefused(408, f"The upload did not arrive within {int(self.deadline_s)} s. Check the connection and try again.")
+                raise state["refused"] from None
+            if message.get("type") == "http.request":
+                state["seen"] += len(message.get("body", b""))
+                if state["seen"] > self.max_bytes:
+                    state["refused"] = _BodyRefused(413, f"The upload is larger than this server accepts ({self.max_bytes // 2**20} MiB).")
+                    raise state["refused"]
+                if not message.get("more_body", False):
+                    state["done"] = True
+            return message
+
+        async def guarded_send(message):
+            if state["refused"] is not None:
+                return  # the app's own answer (often a 400 from form parsing) is replaced below
+            if message.get("type") == "http.response.start":
+                state["started"] = True
+            await send(message)
+
+        try:
+            await self.app(scope, guarded_receive, guarded_send)
+        except _BodyRefused:
+            pass
+        except Exception:
+            if state["refused"] is None:
+                raise
+        refused = state["refused"]
+        if refused is not None and not state["started"]:
+            response = JSONResponse({"detail": refused.detail}, status_code=refused.status, headers={"Connection": "close"})
+            await response(scope, receive, send)
+
+
+class UploadGateMiddleware:
+    """Refuse uploads before their body is read when the server cannot take them.
+
+    Two rules protect memory under a burst of simultaneous uploads:
+    1. When `server_full()` says the job queue is full, answer 429 at once.
+    2. At most `max_inflight` upload bodies are received at the same time.
+       Any further upload gets 429 at once instead of waiting with its body buffered.
+    Both answers carry Retry-After, so browsers and scripts know when to try again.
+    """
+
+    def __init__(self, app, paths: tuple[str, ...], max_inflight: int, server_full=None) -> None:
+        self.app = app
+        self.paths = paths
+        self.max_inflight = max(1, max_inflight)
+        self.server_full = server_full
+        self.inflight = 0
+
+    async def __call__(self, scope, receive, send):
+        """Pass the request on, or answer 429 before its body is read."""
+        if scope.get("type") != "http" or scope.get("method") != "POST" or scope.get("path") not in self.paths:
+            return await self.app(scope, receive, send)
+        reason = None
+        if self.server_full is not None:
+            try:
+                if self.server_full():
+                    reason = "The server is busy with other analyses. Try again in a minute."
+            except Exception:  # a failed check must not open the gate
+                reason = "The server is busy. Try again in a minute."
+        if reason is None and self.inflight >= self.max_inflight:
+            reason = "Too many uploads are arriving at once. Try again in a minute."
+        if reason is not None:
+            response = JSONResponse({"detail": reason}, status_code=429, headers={"Retry-After": "60"})
+            return await response(scope, receive, send)
+        self.inflight += 1
+        try:
+            return await self.app(scope, receive, send)
+        finally:
+            self.inflight -= 1
+
+
+def harden(app, max_body_bytes: int, upload_paths: tuple[str, ...] = (), server_full=None) -> None:
     """Install the middlewares. Starlette runs the last added first, so size and rate checks run before the app."""
+    if upload_paths:  # added first, so it runs inside the security headers and its 429 carries them
+        app.add_middleware(UploadGateMiddleware, paths=upload_paths,
+                           max_inflight=_env_int("BIONUCLEI_MAX_INFLIGHT_UPLOADS", 4), server_full=server_full)
     app.add_middleware(SecurityHeadersMiddleware)
     app.add_middleware(BodySizeLimitMiddleware, max_bytes=max_body_bytes)
     app.add_middleware(RateLimitMiddleware)
+    # Outermost: counts the bytes that actually arrive, which also covers bodies without Content-Length.
+    app.add_middleware(BodyStreamGuardMiddleware, max_bytes=max_body_bytes,
+                       deadline_s=float(_env_int("BIONUCLEI_UPLOAD_DEADLINE_SECONDS", 120)))

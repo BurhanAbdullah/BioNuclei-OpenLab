@@ -1,12 +1,13 @@
 // Foci and puncta panel for Image Studio. Detection, nucleus assignment,
 // manual review and export. Everything runs in this browser tab.
 
-import { detect3d, measureSpot3d } from './foci3d.js?v=20d452474d';
-import { FOCI_METHODS, detect, measureSpot, assign, perNucleus, summarize } from './foci.js?v=314a84fdf4';
+import { detect3d, measureSpot3d } from './foci3d.js?v=3e6e2e22eb';
+import { FOCI_METHODS, detect, measureSpot, assign, perNucleus, summarize } from './foci.js?v=0464e292fc';
 import { label, otsu, cleanMask } from './labels.js?v=069e3be880';
-import { readTiff } from './tiff.js?v=ac117b5aeb';
-import { getPlane, SOFTWARE, StudioError } from './stack.js?v=6bec6dc6d3';
-import { toCsv } from './export.js?v=94da9264b0';
+import { readTiff } from './tiff.js?v=bbf7f2ae5c';
+import { getPlane, SOFTWARE, StudioError } from './stack.js?v=d332d25910';
+import { toCsv } from './export.js?v=4455f3011c';
+import { FACTORS, summariseSweep } from './foci-sensitivity.js?v=5b259d05ad';
 
 const SPOT_COLUMNS = ['id', 'source', 'x', 'y', 'z', 'x_um', 'y_um', 'z_um', 'peak_x', 'peak_y', 'peak_z', 'nucleus_id', 'assignment', 'radial_position', 'volume_voxels', 'volume_um3', 'scale_diameter_px', 'area_px', 'area_um2', 'equivalent_diameter_px', 'equivalent_diameter_um', 'mean_intensity', 'max_intensity', 'integrated_intensity', 'integrated_intensity_bg_corrected', 'local_background', 'signal_to_noise', 'eccentricity', 'response'];
 const NUCLEUS_COLUMNS = ['nucleus_id', 'centroid_x', 'centroid_y', 'nucleus_area_px', 'nucleus_area_um2', 'spot_count', 'spots_per_100_px2', 'spots_per_um2', 'mean_spot_intensity', 'total_spot_integrated_intensity_bg_corrected', 'mean_spot_radial_position'];
@@ -58,7 +59,7 @@ export function mount(studio, root) {
           <div class="st-row">
             <label>Source <select id="nucSource">
               <option value="none">No nuclei, count over the whole image</option>
-              <option value="morph" disabled>Objects from the Morphology step</option>
+              <option value="morph" disabled>Objects from Segmentation</option>
               <option value="threshold">Simple threshold of a nuclear channel</option>
               <option value="file">Load a label or mask TIFF (for example from the Lab)</option>
             </select></label>
@@ -68,7 +69,7 @@ export function mount(studio, root) {
             <label>Min nucleus area (px) <input id="nucMinArea" type="number" min="1" step="10" value="150"></label>
             <button class="ws-btn ghost small" type="button" id="nucMake">Make mask</button>
           </div>
-          <p class="st-note" id="nucThresholdNote" hidden>This is an Otsu threshold with holes filled and small objects removed. It is not the trained segmentation model and touching nuclei stay merged. For accurate nuclei, segment in the Lab and load segmentation_mask.tif here.</p>
+          <p class="st-note" id="nucThresholdNote" hidden>This is an Otsu threshold with holes filled and small objects removed. It is not the trained segmentation model and touching nuclei stay merged. To split touching nuclei, use Segmentation first and choose its objects here.</p>
           <div class="st-row" id="nucFileRow" hidden>
             <label class="ws-btn ghost small st-file">Choose mask TIFF <input id="nucFile" type="file" accept=".tif,.tiff,image/tiff"></label>
           </div>
@@ -90,7 +91,7 @@ export function mount(studio, root) {
           <span class="ws-muted">Every add, remove and reassignment is listed in the results file.</span>
         </div>
         <div class="st-op" id="spotInspector" hidden>
-          <h3 id="inspTitle">Spot</h3>
+          <h3 id="spotTitle">Spot</h3>
           <dl class="st-meta" id="inspList"></dl>
           <div class="st-row">
             <label>Nucleus <input id="inspNucleus" type="number" min="0" step="1" title="0 means outside any nucleus"></label>
@@ -102,9 +103,19 @@ export function mount(studio, root) {
         <h3>Summary</h3>
         <dl class="st-meta" id="fociSummary"></dl>
         <p class="ws-muted">A detected spot is a local intensity peak. It is not assumed to be one molecule or one particle.</p>
+        <details class="fs" id="fsBox"><summary>How sensitive is the count to the threshold?</summary>
+          <p class="ws-muted">Detects again with sensitivity two thirds of yours and one and a half times yours, all other settings unchanged, and compares the foci per nucleus. Counts always move with the threshold; this shows how much, and whether nuclei keep their order.</p>
+          <div class="st-row"><button class="ws-btn small" type="button" id="fsRun">Test lower and higher thresholds</button></div>
+          <div id="fsOut" hidden>
+            <div class="st-table-wrap" tabindex="0" role="region" aria-label="Foci counts at three thresholds"><table class="st-table" id="fsTable"></table></div>
+            <p id="fsSay" role="status"></p>
+            <p class="ws-fine" id="fsConv"></p>
+            <div class="st-row"><button class="ws-btn ghost small" type="button" id="fsCsv">Per-nucleus counts CSV</button><button class="ws-btn ghost small" type="button" id="fsJson">Sensitivity (JSON)</button></div>
+          </div>
+        </details>
         <div id="nucTableWrap" hidden>
           <h3>Per nucleus</h3>
-          <div class="st-table-wrap"><table class="st-table" id="nucTable"></table></div>
+          <div class="st-table-wrap" tabindex="0" role="region" aria-label="Foci per nucleus"><table class="st-table" id="nucTable"></table></div>
         </div>
         <div class="st-row">
           <button class="ws-btn small" type="button" id="fociCsv">Spots CSV</button>
@@ -195,11 +206,14 @@ export function mount(studio, root) {
   }
 
   // ---------- detection ----------
+  const options = () => ({ method: q('#fociMethod').value, diameter: num('#fociDiam', 3.5), sensitivity: num('#fociSens', 5), minDistance: num('#fociDist'), minArea: num('#fociMinA', 1), maxArea: num('#fociMaxA', Infinity), calibration: cal(),
+    split: q('#fociSplit').checked, minDiameter: num('#fociDmin', 2), maxDiameter: num('#fociDmax', 8) });
+
   async function run() {
     const s = studio.stack; if (!s) return;
-    const c = +q('#fociChannel').value, method = q('#fociMethod').value;
-    const opts = { method, diameter: num('#fociDiam', 3.5), sensitivity: num('#fociSens', 5), minDistance: num('#fociDist'), minArea: num('#fociMinA', 1), maxArea: num('#fociMaxA', Infinity), calibration: cal(),
-      split: q('#fociSplit').checked, minDiameter: num('#fociDmin', 2), maxDiameter: num('#fociDmax', 8) };
+    const c = +q('#fociChannel').value;
+    const opts = options();
+    q('#fsOut').hidden = true; sweep = null; // a new detection makes the old threshold test out of date
     const is3d = use3d();
     if (!(opts.diameter > 0) || !(opts.sensitivity > 0)) { studio.message('Spot diameter and sensitivity must be positive numbers.', 'error'); return; }
     const t0 = performance.now();
@@ -216,7 +230,7 @@ export function mount(studio, root) {
         st.selected = null; showInspector();
         st.edits = []; st.stale = false;
         recompute();
-        const warn = channelWarning();
+        const warn = [...(out.warnings || []), channelWarning()].filter(Boolean).join(' ');
         studio.message(`Found ${out.spots.length} spots in ${ms.toFixed(0)} ms. ${warn || 'Review them on the image, then export.'}`, warn ? 'warn' : '');
         root.closest('section')?.scrollIntoView({ block: 'nearest' });
       } catch (e) {
@@ -225,27 +239,81 @@ export function mount(studio, root) {
     }
   }
 
+  // ---------- threshold sensitivity ----------
+  let sweep = null;
+  async function sweepRun() {
+    const s = studio.stack, r = st.result;
+    if (!s || !r || st.stale) { studio.message('Detect spots on this plane first.', 'error'); return null; }
+    if (r.is3d) { studio.message('The threshold test works on one plane for now. Untick 3-D, detect, then test.', 'error'); return null; }
+    const opts = options(), plane = getPlane(s, { c: r.channel, z: r.z, t: r.t }), levels = [];
+    for (const f of FACTORS) {
+      const o = { ...opts, sensitivity: opts.sensitivity * f };
+      const out = await studio.task(`Detecting at sensitivity ${+o.sensitivity.toPrecision(3)}…`, 'detect', [plane, s.width, s.height, o]);
+      if (!out) return null;
+      levels.push({ sensitivity: +o.sensitivity.toPrecision(4), spots: out.spots });
+    }
+    sweep = { ...summariseSweep(levels, st.nuclei?.labels || null, s.width, s.height, cal()), settings: { ...opts, calibration: undefined }, channel: r.channel, channel_name: s.channels[r.channel].name, z: r.z, t: r.t };
+    const L = sweep.levels, n = v => (v == null ? 'n/a' : fmt(v));
+    q('#fsTable').innerHTML = `<thead><tr><th>Threshold</th><th>Sensitivity</th><th>Spots</th><th>Foci per nucleus, mean</th><th>median</th><th>Nuclei with foci</th></tr></thead><tbody>${L.map((l, i) => `<tr${i === 1 ? ' class="is-chosen"' : ''}><td>${['Lower', 'Yours', 'Higher'][i]}</td><td>${l.sensitivity}</td><td>${l.spots}</td><td>${n(l.foci_per_nucleus_mean)}</td><td>${n(l.foci_per_nucleus_median)}</td><td>${l.nuclei_with_foci_percent == null ? 'n/a' : `${fmt(l.nuclei_with_foci_percent)}%`}</td></tr>`).join('')}</tbody>`;
+    q('#fsSay').textContent = `${sweep.verdict === 'unknown' ? '' : `Sensitivity index ${fmt(sweep.sensitivity_index)}: ${sweep.verdict}. `}${sweep.message}${st.nuclei ? '' : ' Load nuclei to compare counts per nucleus; without them the index uses the total spots.'} Spots added or removed by hand are not included.`;
+    q('#fsSay').className = sweep.verdict === 'sensitive' ? 'st-warn' : '';
+    q('#fsConv').textContent = `The index is (lower − higher) / yours, in foci per nucleus. Labels: ${sweep.convention}`;
+    q('#fsOut').hidden = false;
+    studio.message(`Threshold test: ${sweep.verdict}.`, sweep.verdict === 'sensitive' ? 'warn' : '');
+    return sweep;
+  }
+  q('#fsRun').addEventListener('click', sweepRun);
+  q('#fsCsv').addEventListener('click', () => {
+    if (!sweep) return; const [lo, mid, hi] = sweep.counts;
+    const rows = Object.keys(mid).map(id => ({ nucleus_id: +id, [`foci_at_${sweep.levels[0].sensitivity}`]: lo[id] ?? 0, [`foci_at_${sweep.levels[1].sensitivity}`]: mid[id], [`foci_at_${sweep.levels[2].sensitivity}`]: hi[id] ?? 0 }));
+    studio.download(`${(studio.stack.source?.name || 'image').replace(/\.[^.]+$/, '')}_foci_threshold_test.csv`, toCsv(rows, Object.keys(rows[0] || { nucleus_id: 0 })), 'text/csv');
+  });
+  q('#fsJson').addEventListener('click', () => {
+    if (!sweep) return; const s = studio.stack; const { counts, ...rest } = sweep;
+    studio.download(`${(s.source?.name || 'image').replace(/\.[^.]+$/, '')}_foci_threshold_test.json`, JSON.stringify({ software: SOFTWARE, kind: 'Foci threshold sensitivity', created: new Date().toISOString(),
+      image: { name: s.source?.name, sha256: s.source?.sha256 || null }, ...rest }, null, 2) + '\n', 'application/json');
+  });
+
+  // For the assistant (Studio 2.0): the same controls, then the same run.
+  studio.fociTool = {
+    thresholdTest: sweepRun,
+    get result() { return st.result && !st.stale ? st.result : null; },
+    async run({ channel = null, diameter = null, sensitivity = null } = {}) {
+      if (channel != null) { q('#fociChannel').value = String(channel); q('#fociChannel').dataset.touched = '1'; }
+      if (diameter != null) q('#fociDiam').value = String(diameter);
+      if (sensitivity != null) q('#fociSens').value = String(sensitivity);
+      if (studio.objects) { q('#nucSource').value = 'morph'; useMorphObjects(); }
+      showChannelWarning();
+      const before = st.result; await run();
+      return st.result !== before ? st.result : null;
+    },
+  };
+
   // ---------- nuclei ----------
   function setNuclei(labels, count, source) {
     st.nuclei = labels ? { labels, count } : null;
     st.nucleiSource = source;
     q('#nucStatus').textContent = labels ? `${count} nuclei from ${source}.` : 'No nuclei loaded.';
-    if (st.result) recompute(); else studio.redraw();
+    // Spots found on another image are never matched to these nuclei.
+    if (st.result && st.result.stackId === studio.stack) recompute(); else studio.redraw();
   }
 
   // Objects segmented in the Morphology step, kept in step when they are edited there.
   function useMorphObjects() {
     const o = studio.objects, s = studio.stack;
-    if (!o || o.width !== s.width || o.height !== s.height) { setNuclei(null, 0, null); q('#nucStatus').textContent = 'Segment objects in the Morphology step first.'; return; }
-    setNuclei(o.labels, o.count, `the Morphology step (${o.source})`);
+    if (!o || o.width !== s.width || o.height !== s.height) { setNuclei(null, 0, null); q('#nucStatus').textContent = 'Outline the nuclei in Segmentation first.'; return; }
+    setNuclei(o.labels, o.count, `Segmentation, by ${o.source}`);
+    const open = s.source?.name;
+    if (o.image && open && o.image !== open) q('#nucStatus').textContent += ` They were outlined on ${o.image}, not on this file. Use them only if both files show the same field of view.`;
   }
-  studio.onObjects(o => {
+  const objectsChanged = o => {
     const opt = q('#nucSource option[value=morph]');
     opt.disabled = !o;
-    opt.textContent = o ? `Objects from the Morphology step (${o.count})` : 'Objects from the Morphology step';
+    opt.textContent = o ? `Objects from Segmentation (${o.count})` : 'Objects from Segmentation';
     if (q('#nucSource').value === 'morph') useMorphObjects();
     else if (o && q('#nucSource').value === 'none' && !st.nuclei) { q('#nucSource').value = 'morph'; useMorphObjects(); }
-  });
+  };
+  studio.onObjects(objectsChanged);
 
   function makeThresholdMask() {
     const s = studio.stack, c = +q('#nucChannel').value, p = plane(c);
@@ -262,7 +330,7 @@ export function mount(studio, root) {
     try {
       const UTIF = window.UTIF;
       const m = await readTiff(await file.arrayBuffer(), { UTIF, name: file.name });
-      if (m.width !== s.width || m.height !== s.height) throw new StudioError(`The mask is ${m.width} x ${m.height} but the image is ${s.width} x ${s.height}.`, 'Load the mask made from this image, before any crop.');
+      if (m.width !== s.width || m.height !== s.height) throw new StudioError(`The mask is ${m.width} × ${m.height} but the image is ${s.width} × ${s.height}.`, 'Load the mask made from this image, before any crop.');
       const p = getPlane(m, { c: 0, z: 0, t: 0 });
       const values = new Set(); for (let i = 0; i < p.length && values.size < 3; i++) values.add(p[i]);
       let labels, count;
@@ -319,7 +387,7 @@ export function mount(studio, root) {
     const sp = st.selected, box = q('#spotInspector');
     box.hidden = !sp;
     if (!sp) return;
-    q('#inspTitle').textContent = `Spot ${sp.id}`;
+    q('#spotTitle').textContent = `Spot ${sp.id}`;
     q('#inspList').innerHTML = INSPECT_FIELDS.filter(([k]) => sp[k] != null).map(([k, l]) => `<dt>${l}</dt><dd>${escapeHtml(fmt(sp[k]))}</dd>`).join('');
     q('#inspNucleus').value = sp.nucleus_id ?? 0;
     q('#inspAssign').disabled = !st.nuclei;
@@ -329,7 +397,7 @@ export function mount(studio, root) {
   studio.overlay = ctx => {
     const s = studio.stack; if (!s) return;
     const lw = Math.max(1, s.width / 500);
-    // Objects from the Morphology step are drawn by that step, in their own colours.
+    // Objects from Segmentation are drawn by that step, in their own colours.
     if (st.showNuclei && st.nuclei && q('#nucSource').value !== 'morph') {
       const { labels } = st.nuclei, w = s.width, h = s.height;
       const img = ctx.createImageData(w, h), d = img.data;
@@ -342,7 +410,7 @@ export function mount(studio, root) {
       const tmp = new OffscreenCanvas(w, h); tmp.getContext('2d').putImageData(img, 0, 0); ctx.drawImage(tmp, 0, 0);
     }
     const r = st.result;
-    if (st.showSpots && r && studio.t === r.t && (r.is3d || studio.z === r.z)) {
+    if (st.showSpots && r && r.stackId === s && studio.t === r.t && (r.is3d || studio.z === r.z)) {
       const rad = Math.max(2.5, r.parameters.diameter_px * 0.9);
       ctx.save(); ctx.lineWidth = lw;
       for (const sp of r.spots) {
@@ -449,6 +517,9 @@ export function mount(studio, root) {
     }
   });
   if (studio.stack) { q('#fociEmpty').hidden = true; q('#fociBody').hidden = false; fillChannels(); showChannelWarning(); lastStack = studio.stack; }
+  // This panel may load after nuclei were outlined (slow devices). Pick those up last, once the
+  // image is recorded, so the first-image handling above cannot clear them again.
+  if (studio.objects) objectsChanged(studio.objects);
 }
 
 function escapeHtml(s) { return s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]); }

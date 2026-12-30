@@ -4,7 +4,7 @@ A release is a git tag `vMAJOR.MINOR.PATCH` (semantic versioning). The package v
 
 ## One-time setup (maintainer)
 
-1. On pypi.org, under your account, add a **pending trusted publisher** for project `bionuclei`: owner `BurhanAbdullah`, repository `BioNuclei-DomainRobust`, workflow `release.yml`, environment `pypi`. No token is created or stored.
+1. On pypi.org, under your account, add a **pending trusted publisher** for project `bionuclei`: owner `BurhanAbdullah`, repository `BioNuclei-OpenLab` (renamed from BioNuclei-DomainRobust in December 2026), workflow `release.yml`, environment `pypi`. No token is created or stored.
 2. On GitHub, create the environment `pypi` (Settings, Environments). Adding yourself as a required reviewer makes every PyPI upload wait for your click.
 
 ## Each release
@@ -17,7 +17,7 @@ A release is a git tag `vMAJOR.MINOR.PATCH` (semantic versioning). The package v
 
 ```bash
 sha256sum -c SHA256SUMS.txt
-gh attestation verify bionuclei-0.1.0-py3-none-any.whl --repo BurhanAbdullah/BioNuclei-DomainRobust
+gh attestation verify bionuclei-0.1.0-py3-none-any.whl --repo BurhanAbdullah/BioNuclei-OpenLab
 ```
 
 ## conda-forge

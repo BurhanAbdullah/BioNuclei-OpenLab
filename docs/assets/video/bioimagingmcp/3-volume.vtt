@@ -1,0 +1,14 @@
+WEBVTT
+
+00:00:00.013 --> 00:00:07.706
+First look at the dimensions: 24 planes in Z.
+
+00:00:07.706 --> 00:00:15.969
+Segment in 3D and split touching objects. A new mask file is written.
+
+00:00:15.969 --> 00:00:24.315
+Measure every object and save a table. This demo file has no physical pixel size.
+
+00:00:24.315 --> 00:00:26.821
+Full guide: burhanabdullah.github.io/Bioimaging-MCP
+

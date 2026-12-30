@@ -6,8 +6,9 @@
 // checked against the pixel digest recorded when it was first applied. A session whose replay
 // does not reproduce the same pixels is refused, not shown.
 
-import { SOFTWARE, StudioError, pixelId } from './stack.js?v=6bec6dc6d3';
-import { crop, cropZT, splitChannel, reinterpretPages, project, subtractBackground } from './ops.js?v=3511a9de80';
+import { SOFTWARE, StudioError, pixelId } from './stack.js?v=d332d25910';
+import { crop, cropZT, splitChannel, reinterpretPages, planesAsTime, project, subtractBackground, align } from './ops.js?v=f2ec1e681d';
+import { renameChannels } from './channels.js?v=089ddd369c';
 
 export const SESSION_FORMAT = 'bionuclei-studio-session/1';
 const MAX_SESSION_BYTES = 5 * 1024 * 1024;
@@ -28,7 +29,20 @@ const REPLAY = {
   }]),
 };
 
+REPLAY.align = (s, p, run) => run('align', [s, { what: p.what, reference: p.reference_channel, maxShift: p.max_shift_px }]);
+REPLAY.planes_as_time = s => planesAsTime(s);
+REPLAY.rename_channels = (s, p) => renameChannels(s, (p.names || []).map((name, i) => ({ name, color: p.colors?.[i] })));
+REPLAY.transmitted_adjustment = (s, p, run) => run('adjustTransmitted', [s, {
+  channels: p.channels,
+  flatten: p.flat_field ? (p.flat_field_sigma ?? 1) : 0,
+  flattenMethod: /surface/.test(p.flat_field || '') ? 'surface' : 'gaussian',
+  invert: !!p.invert,
+  localContrast: p.local_contrast_sigma ?? 0,
+}]);
+
 export const REPLAYABLE = Object.keys(REPLAY);
+
+function startsWith(a, b) { return b.length <= a.length && b.every((e, i) => a[i]?.output_id === e.output_id); }
 
 export function buildSession({ original, current, display = [], z = 0, t = 0 }) {
   if (!original || !current) throw new StudioError('Open an image before saving a session.');
@@ -36,9 +50,12 @@ export function buildSession({ original, current, display = [], z = 0, t = 0 }) 
     format: SESSION_FORMAT,
     software: SOFTWARE,
     saved_at: new Date().toISOString(),
-    source: { name: original.source?.name, sha256: original.source?.sha256, bytes: original.source?.bytes },
+    source: { name: original.source?.name, sha256: original.source?.sha256, bytes: original.source?.bytes,
+      // Files with several series (LIF) or scenes (CZI) share one SHA-256; record which one was open.
+      ...(original.source?.seriesIndex != null ? { series: original.source.seriesIndex, series_name: original.source.seriesName } : {}) },
     image: { width: current.width, height: current.height, sizeZ: current.sizeZ, sizeC: current.sizeC, sizeT: current.sizeT, dtype: current.dtype },
-    history: current.history,
+    // Steps after the starting image. An image opened from several channel files starts with its merge.
+    history: current.history.slice(startsWith(current.history, original.history) ? original.history.length : 0),
     display: display.map(d => ({ visible: d.visible, color: d.color, min: d.min, max: d.max, gamma: d.gamma, opacity: d.opacity })),
     view: { z, t },
     not_included: 'Image pixels, and results of the analysis panels (segmentation, spots, chromatin). Run those again after reopening.',
@@ -66,6 +83,9 @@ export async function replaySession(original, session, { run = defaultRun, onSte
   if (original.source?.sha256 !== session.source.sha256) {
     throw new StudioError(`This image is not the one the session was saved from. Open "${session.source.name}" (SHA-256 ${session.source.sha256.slice(0, 12)}…).`);
   }
+  if (session.source.series != null && session.source.series !== (original.source?.seriesIndex ?? 0)) {
+    throw new StudioError(`The session was saved from series ${session.source.series + 1}${session.source.series_name ? ` ("${session.source.series_name}")` : ''} of this file, but another series is open.`, 'Choose that series under Image details, then reopen the session.');
+  }
   const versions = [original];
   let stack = original;
   for (let i = 0; i < session.history.length; i++) {
@@ -86,6 +106,6 @@ export async function replaySession(original, session, { run = defaultRun, onSte
 }
 
 async function defaultRun(op, args) {
-  const { TASKS } = await import('./tasks.js?v=d3e112ad4d');
+  const { TASKS } = await import('./tasks.js?v=b433d1b816');
   return TASKS[op](...args);
 }

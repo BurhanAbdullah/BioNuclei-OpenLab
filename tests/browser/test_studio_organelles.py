@@ -232,7 +232,7 @@ def test_batch_of_25_files_with_one_bad_file(server, browser, tmp_path):
     page.click("#orgRun")
     page.wait_for_function("document.querySelector('#orgSummary dd') && document.querySelector('#orgSummary dd').textContent.includes('of 26')", timeout=300000)
     s = summary(page)
-    assert s["Batch"] == "25 of 26 file(s) analysed", s
+    assert s["Batch"] == "25 of 26 files analysed", s
     tabs = page.locator("#orgTabs [data-tab]").all_inner_texts()
     assert tabs == ["Lysosomes", "Mitochondria", "Proximity", "Problems (1)"], tabs
     rows = list(csv.DictReader(io.StringIO(download(page, "[data-csv=per_file]"))))

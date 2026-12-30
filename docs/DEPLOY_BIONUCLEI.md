@@ -4,7 +4,7 @@ This deploys the **BioNuclei Web API** used by the public website. It does not d
 
 ## One-click Render deployment
 
-[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/BurhanAbdullah/BioNuclei-DomainRobust)
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/BurhanAbdullah/BioNuclei-OpenLab)
 
 Render reads the repository Blueprint and creates the `bionuclei-api` Docker web service.
 

@@ -1,0 +1,88 @@
+{
+ "validation": {
+  "n_volumes": 22,
+  "n_groups": 2,
+  "iterations": 2000,
+  "seed": 42,
+  "resampling_unit": "group (embryo or sample)",
+  "pooled_f1": 0.40707964601769914,
+  "total_gt": 286,
+  "total_pred": 166,
+  "f1": {
+   "mean": 0.5615134305812272,
+   "lower_95": 0.4858974358974359,
+   "upper_95": 0.6371294252650185
+  },
+  "precision": {
+   "mean": 0.605277398040556,
+   "lower_95": 0.5269138755980861,
+   "upper_95": 0.6836409204830258
+  },
+  "recall": {
+   "mean": 0.5375376927345046,
+   "lower_95": 0.45873637856396476,
+   "upper_95": 0.6163390069050445
+  },
+  "mean_matched_iou": {
+   "mean": 0.5336253689658629,
+   "lower_95": 0.4891484290973137,
+   "upper_95": 0.5781023088344118
+  },
+  "count_rel_error": {
+   "mean": 0.16169965363198935,
+   "lower_95": 0.12365307648326515,
+   "upper_95": 0.19974623078071352
+  },
+  "foreground_dice": {
+   "mean": 0.6627535962074242,
+   "lower_95": 0.6112428922639754,
+   "upper_95": 0.7142643001508729
+  }
+ },
+ "test": {
+  "n_volumes": 44,
+  "n_groups": 4,
+  "iterations": 2000,
+  "seed": 42,
+  "resampling_unit": "group (embryo or sample)",
+  "pooled_f1": 0.40238450074515647,
+  "total_gt": 437,
+  "total_pred": 234,
+  "f1": {
+   "mean": 0.5332106619995376,
+   "lower_95": 0.38462624235650544,
+   "upper_95": 0.6820534448883732
+  },
+  "precision": {
+   "mean": 0.5956193427784336,
+   "lower_95": 0.45156680440771346,
+   "upper_95": 0.7234897678079496
+  },
+  "recall": {
+   "mean": 0.5094192382295326,
+   "lower_95": 0.3623917401996289,
+   "upper_95": 0.66504329004329
+  },
+  "mean_matched_iou": {
+   "mean": 0.5372174603873459,
+   "lower_95": 0.49454541665768353,
+   "upper_95": 0.566680885063912
+  },
+  "count_rel_error": {
+   "mean": 0.1875261355815354,
+   "lower_95": 0.10985573891047028,
+   "upper_95": 0.24008485444431715
+  },
+  "foreground_dice": {
+   "mean": 0.6934436166705823,
+   "lower_95": 0.6696703916829819,
+   "upper_95": 0.7139446912938404
+  }
+ },
+ "provenance": {
+  "source": "GitHub Actions run 51028114801, job log, branch e8-3d at commit 26e7c9bd877bbfe41c9ca5aa2a112a1cba436441",
+  "url": "https://github.com/BurhanAbdullah/BioNuclei-OpenLab/actions/runs/51028114801",
+  "artifact": "e9-results (90-day retention) holds the same files and the checkpoint",
+  "transcribed": "2026-12-22, parsed from the log, values unchanged"
+ }
+}

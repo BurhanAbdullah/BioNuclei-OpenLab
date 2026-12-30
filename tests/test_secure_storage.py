@@ -208,3 +208,19 @@ def test_pull_backup_script_end_to_end_against_live_server(tmp_path):
     finally:
         server.terminate()
         server.wait(timeout=10)
+
+
+def test_backup_endpoint_refuses_unencrypted_storage(tmp_path, monkeypatch):
+    """Unencrypted storage is allowed for local testing only; its backup would be plaintext, so none is served."""
+    from fastapi.testclient import TestClient
+    import webapp.community_app as app_module
+
+    token = "u" * 48
+    monkeypatch.setenv("BIONUCLEI_DATA_ROOT", str(tmp_path / "plain"))
+    monkeypatch.delenv("BIONUCLEI_DATA_KEY", raising=False)
+    monkeypatch.setenv("BIONUCLEI_ALLOW_UNENCRYPTED_STORAGE", "1")
+    monkeypatch.setenv("BIONUCLEI_BACKUP_TOKEN_SHA256", hashlib.sha256(token.encode()).hexdigest())
+    SecureStore.from_env().write_bytes(ALICE, "reports", "r.json", SECRET)
+    r = TestClient(app_module.app).get("/admin/backup", headers={"X-BioNuclei-Backup-Token": token})
+    assert r.status_code == 503 and "encrypted storage" in r.json()["detail"]
+    assert SECRET not in r.content

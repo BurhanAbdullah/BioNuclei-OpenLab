@@ -1,0 +1,74 @@
+{
+ "foci": {
+  "data": {
+   "images": "FociRad test crops, gamma-H2AX, green channel",
+   "from": "github.com/Khaisang/FociRad, no licence stated",
+   "per_dose": {
+    "0": 10,
+    "2": 5,
+    "6": 5
+   },
+   "sha256": "0d9f6094c1f358fcbced24e7ad00b3ea943639cd8dd4f84ee68e17820ed8b81b"
+  },
+  "rule": "smallest Sensitivity in the grid whose mean count on the 0 Gy controls is at most 1",
+  "diameter_16_px": {
+   "default_sensitivity_5": {
+    "0 Gy": 123.7,
+    "2 Gy": 115.2,
+    "6 Gy": 169.2
+   },
+   "default_warned_images": 20,
+   "chosen_on_controls": 17.5,
+   "with_chosen": {
+    "0 Gy": 0.6,
+    "2 Gy": 16.0,
+    "6 Gy": 34.4
+   },
+   "range_with_chosen": {
+    "0 Gy": [
+     0,
+     3
+    ],
+    "2 Gy": [
+     9,
+     20
+    ],
+    "6 Gy": [
+     15,
+     56
+    ]
+   },
+   "spearman_dose_vs_count": 0.907
+  },
+  "diameter_24_px": {
+   "default_sensitivity_5": {
+    "0 Gy": 52.0,
+    "2 Gy": 40.0,
+    "6 Gy": 55.0
+   },
+   "default_warned_images": 20,
+   "chosen_on_controls": 15,
+   "with_chosen": {
+    "0 Gy": 0.9,
+    "2 Gy": 10.8,
+    "6 Gy": 26.4
+   },
+   "range_with_chosen": {
+    "0 Gy": [
+     0,
+     3
+    ],
+    "2 Gy": [
+     8,
+     15
+    ],
+    "6 Gy": [
+     18,
+     36
+    ]
+   },
+   "spearman_dose_vs_count": 0.927
+  }
+ },
+ "tracking_withdrawn": "Run on Cell Tracking Challenge data on 21 December 2026. Its conditions require permission for public scientific use outside the challenge, so the numbers are not kept here until permission is given (docs/DECISIONS_NEEDED.md, D16)."
+}

@@ -3,7 +3,7 @@
 // metadata, and builds a Stack with X, Y, Z, C and T axes. Every assumption the
 // reader has to make is written to stack.notes.
 
-import { makeStack, sha256, StudioError, LIMITS, DEFAULT_COLORS } from './stack.js?v=6bec6dc6d3';
+import { makeStack, sha256, StudioError, LIMITS, DEFAULT_COLORS } from './stack.js?v=d332d25910';
 
 const UNIT_ALIASES = { micron: 'µm', microns: 'µm', um: 'µm', 'µm': 'µm', 'μm': 'µm', nm: 'nm', mm: 'mm', cm: 'cm', m: 'm' };
 const TO_MICRON = { 'µm': 1, nm: 1e-3, mm: 1e3, cm: 1e4, m: 1e6 };
@@ -116,6 +116,7 @@ function pageFormat(page) {
   const spp = first(page, 277, 1);
   const fmt = first(page, 339, 1);
   const photometric = first(page, 262, 1);
+  if (!(spp >= 1)) throw new StudioError('The TIFF declares no samples per pixel. The file is corrupt.');
   if (photometric === 3) throw new StudioError('Palette (indexed colour) TIFFs are display images, not measurement data.', 'Export the raw channels from your acquisition software.');
   if (bits === 1) throw new StudioError('1-bit TIFFs hold masks, not fluorescence intensities.');
   if (first(page, 284, 1) === 2 && spp > 1) throw new StudioError('Planar-configuration TIFFs with several samples per pixel are not supported.', 'Re-save the file in Fiji as a standard TIFF.');
@@ -160,7 +161,7 @@ export async function readTiff(buffer, { UTIF, name = 'image.tif' } = {}) {
   // Keep full-resolution image pages; skip thumbnails and reduced-resolution pages (NewSubfileType bit 0).
   const pages = ifds.filter(p => tag(p, 256) && (first(p, 254, 0) & 1) === 0);
   if (!pages.length) throw new StudioError('The TIFF contains no image pages.');
-  if (pages.length < ifds.length) notes.push(`${ifds.length - pages.length} thumbnail or reduced-resolution page(s) were skipped.`);
+  if (pages.length < ifds.length) notes.push(`Skipped ${ifds.length - pages.length} thumbnail or reduced-resolution pages.`);
   // UTIF fills missing bytes instead of failing, so check that every strip or tile lies inside the file.
   for (const p of pages) {
     const offsets = tag(p, 273) || tag(p, 324) || [];
@@ -169,6 +170,27 @@ export async function readTiff(buffer, { UTIF, name = 'image.tif' } = {}) {
       if (offsets[i] + (counts[i] || 0) > bytes) throw new StudioError('The TIFF is incomplete: image data runs past the end of the file. The file may be truncated or corrupt.', 'Copy the original file again and retry.');
     }
   }
+  // Check the declared sizes before decoding, so a corrupt header cannot use up the memory of the tab.
+  let total = 0;
+  for (const p of pages) {
+    const w = first(p, 256, 0), h = first(p, 257, 0), bits = (tag(p, 258) || [1]), perPixel = bits[0] * Math.max(bits.length, first(p, 277, 1)) / 8;
+    if (!(w > 0 && h > 0)) throw new StudioError('The TIFF declares an image without width or height. The file is corrupt.');
+    total += w * h * Math.max(1, first(p, 277, 1)); // every sample becomes a channel plane, so count samples, not pixels
+    if (w * h > LIMITS.maxPlanePixels || total > LIMITS.maxTotalPixels) throw new StudioError(`The TIFF declares ${total.toLocaleString('en')} pixels, above what this browser tab can open.`, 'Open a smaller region or fewer planes. If the image is not that large, the file is corrupt.');
+    const tiled = tag(p, 324), counts = tag(p, 279), rows = Math.min(first(p, 278, h) || h, h);
+    if (tiled) {
+      const tw = first(p, 322, 0), th = first(p, 323, 0);
+      if (!(tw > 0 && th > 0) || tw * th > LIMITS.maxPlanePixels || tiled.length < Math.ceil(w / tw) * Math.ceil(h / th)) throw new StudioError('The TIFF is incomplete: some image tiles are missing. The file may be corrupt.');
+    } else {
+      const strips = tag(p, 273);
+      if (!strips || strips.length < Math.ceil(h / rows)) throw new StudioError('The TIFF is incomplete: some rows are missing. The file may be corrupt.');
+      const need = Math.ceil(w * perPixel) * h;
+      if (first(p, 259, 1) === 1 && (strips.length === 1 ? strips[0] + need > bytes : counts && counts.reduce((a, b) => a + b, 0) < need)) throw new StudioError('The TIFF is incomplete: image data is missing. The file may be truncated or corrupt.', 'Copy the original file again and retry.');
+    }
+  }
+  // Refuse pages that disagree before decoding any of them: a damaged header can declare hundreds of samples per pixel.
+  const shape = p => [first(p, 256, 0), first(p, 257, 0), (tag(p, 258) || [1])[0], first(p, 277, 1)].join();
+  if (pages.some(p => shape(p) !== shape(pages[0]))) throw new StudioError('The pages in this TIFF have different sizes or pixel types.', 'Image Studio needs every page to have the same size and type.');
   for (const p of pages) {
     try { UTIF.decodeImage(buffer, p, ifds); } catch (e) { throw new StudioError('A TIFF page could not be decoded. The file may be corrupt or use unsupported compression.'); }
   }

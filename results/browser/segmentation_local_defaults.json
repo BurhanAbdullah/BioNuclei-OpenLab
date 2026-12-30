@@ -1,0 +1,51 @@
+{
+ "what": "choice of the local-threshold defaults, on 80 BBBC038 training images (never the test split), seed 20261223, distance splitting, block 51",
+ "mean_f1": {
+  "gaussian": {
+   "noiseK=0": 0.3624,
+   "noiseK=1": 0.6853,
+   "noiseK=2": 0.6573,
+   "noiseK=3": 0.6245,
+   "noiseK=4": 0.5861,
+   "noiseK=6": 0.5199
+  },
+  "mean": {
+   "noiseK=0": 0.4257,
+   "noiseK=1": 0.6641,
+   "noiseK=2": 0.6916,
+   "noiseK=3": 0.6793,
+   "noiseK=4": 0.6638,
+   "noiseK=6": 0.6096
+  },
+  "sauvola": {
+   "k=0.05": 0.4539,
+   "k=0.1": 0.4497,
+   "k=0.2": 0.4119,
+   "k=0.3": 0.3701,
+   "k=0.5": 0.2789
+  },
+  "niblack": {
+   "k=-1.0": 0.5367,
+   "k=-0.5": 0.5359,
+   "k=-0.2": 0.4894,
+   "k=0.0": 0.426,
+   "k=0.2": 0.3127
+  },
+  "otsu_distance_reference": 0.8249
+ },
+ "chosen": {
+  "gaussian": {
+   "noiseK": 1
+  },
+  "mean": {
+   "noiseK": 2
+  },
+  "sauvola": {
+   "k": 0.05
+  },
+  "niblack": {
+   "k": -1.0
+  }
+ },
+ "note": "Chosen on training images only. Sauvola and Niblack picked the edge of their grid, so a wider search might do slightly better. Even at their best, local thresholds trail Otsu (0.825) on these evenly lit images."
+}

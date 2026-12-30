@@ -26,7 +26,7 @@ jobs:
       contents: read
       security-events: write
     steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Build
         run: docker build -f docker/Dockerfile.cpu -t bionuclei:cpu .
       - name: Image size and no CUDA libraries
@@ -50,7 +50,7 @@ jobs:
           test -f out/demo/results/segmentation_mask.tif
           test -f out/demo/results/measurements.csv
       - name: Scan the image for known vulnerabilities
-        uses: aquasecurity/trivy-action@a9c7b0f06e461e9d4b4d1711f154ee024b8d7ab8 # v0.36.0
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           image-ref: bionuclei:cpu
           severity: CRITICAL,HIGH

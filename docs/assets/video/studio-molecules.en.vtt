@@ -1,0 +1,25 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:04.160
+1. Open Molecules. Try the simulated movie, or use your own time-lapse.
+
+00:00:04.160 --> 00:00:09.000
+2. Set the spot width and sensitivity, then preview one frame.
+
+00:00:09.000 --> 00:00:14.000
+3. Check the pixel size, frame interval and furthest jump.
+
+00:00:14.000 --> 00:00:18.040
+4. Track. Each molecule is fitted to a fraction of a pixel, then linked.
+
+00:00:18.040 --> 00:00:23.640
+5. Play the movie to see each track.
+
+00:00:23.640 --> 00:00:28.000
+6. Two populations: 0.056 and 1.0 µm²/s. It was drawn with 0.05 and 1.
+
+00:00:28.000 --> 00:00:31.800
+7. The jump lengths, and the fit that gives these numbers.
+
+00:00:31.800 --> 00:00:37.280
+8. Save positions, tracks and settings. Read the limits before you report.

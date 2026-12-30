@@ -1,0 +1,98 @@
+{
+  "attributes": {
+    "ome": {
+      "version": "0.5",
+      "multiscales": [
+        {
+          "axes": [
+            {
+              "name": "c",
+              "type": "channel"
+            },
+            {
+              "name": "y",
+              "type": "space"
+            },
+            {
+              "name": "x",
+              "type": "space"
+            }
+          ],
+          "datasets": [
+            {
+              "path": "s0",
+              "coordinateTransformations": [
+                {
+                  "type": "scale",
+                  "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                  ]
+                },
+                {
+                  "type": "translation",
+                  "translation": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ]
+                }
+              ]
+            },
+            {
+              "path": "s1",
+              "coordinateTransformations": [
+                {
+                  "type": "scale",
+                  "scale": [
+                    1.0,
+                    2.0,
+                    2.0
+                  ]
+                },
+                {
+                  "type": "translation",
+                  "translation": [
+                    0.0,
+                    0.5,
+                    0.5
+                  ]
+                }
+              ]
+            }
+          ],
+          "name": "image"
+        }
+      ],
+      "omero": {
+        "channels": [
+          {
+            "label": "A",
+            "color": "FFFFFF",
+            "active": true,
+            "window": {
+              "start": 0,
+              "end": 1000,
+              "min": 0,
+              "max": 65535
+            }
+          },
+          {
+            "label": "B",
+            "color": "FFFFFF",
+            "active": true,
+            "window": {
+              "start": 0,
+              "end": 1000,
+              "min": 0,
+              "max": 65535
+            }
+          }
+        ]
+      }
+    }
+  },
+  "zarr_format": 3,
+  "node_type": "group"
+}

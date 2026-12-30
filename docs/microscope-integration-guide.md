@@ -39,7 +39,7 @@ Official software resources:
 3. Export as TIFF/TIF without lossy compression. Preserve native bit depth where the software allows it.
 4. Record pixel size (µm/pixel), Z spacing, time interval, channel identity, objective, exposure and acquisition software/version in your experiment notes.
 5. Do not apply display contrast changes to the quantitative source unless that transformation is part of a documented analysis protocol.
-6. Open https://burhanabdullah.github.io/BioNuclei-DomainRobust/bionuclei-lab.html and upload the TIFF/TIF or supported ND2 file.
+6. Open https://burhanabdullah.github.io/BioNuclei-OpenLab/bionuclei-lab.html and upload the TIFF/TIF or supported ND2 file.
 7. Inspect the selected plane and returned evidence. Keep a copy of the source and record the BioNuclei analysis output/provenance with the experiment.
 
 ## 4. BioNuclei Live design and safety requirements
@@ -69,7 +69,7 @@ When requesting support, include:
 - Available export formats and whether the acquisition software supports Micro-Manager.
 - Whether the desired workflow is file hand-off, live display, or live analysis.
 
-Open an adapter request: https://github.com/BurhanAbdullah/BioNuclei-DomainRobust/issues/new/choose
+Open an adapter request: https://github.com/BurhanAbdullah/BioNuclei-OpenLab/issues/new/choose
 
 
 ## 6. Direct live camera streaming

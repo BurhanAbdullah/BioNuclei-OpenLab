@@ -10,7 +10,8 @@ User images and results, the released checkpoint and its integrity, the server's
 
 | Threat | Control | Test |
 |---|---|---|
-| Huge file | 25 MiB upload limit (live value). `Content-Length` checked before reading, 413 | `tests/test_security_hardening.py` |
+| Huge file | 25 MiB upload limit (live value). `Content-Length` checked before reading, 413. The bytes that actually arrive are also counted, so a body without `Content-Length` (chunked) is stopped at the limit, 413, before the form is parsed | `tests/test_security_hardening.py`, `tests/test_upload_stream_guard.py` |
+| Very slow upload holding a slot (slowloris) | Each body must arrive within 120 s (`BIONUCLEI_UPLOAD_DEADLINE_SECONDS`), or 408; at most 4 bodies are received at once | `tests/test_upload_stream_guard.py`, `tests/test_upload_gate.py` |
 | Decompression bomb: small compressed TIFF that decodes to gigabytes | Decoded size of every series read from the header, refused above 512 MiB before any pixel is decoded | `tests/test_community_limits.py` |
 | TIFF with thousands of pages or one gigantic plane | Page limit (2000) and plane limit (100 million pixels) from the header | `tests/test_security_hardening.py` |
 | Malformed TIFF, ND2 or OME header | Content sniffing (`src/bionuclei/file_types.py`), extension must match content, parser errors turned into a plain 400 message | 44 truncated and corrupted TIFFs in `tests/test_security_hardening.py` |

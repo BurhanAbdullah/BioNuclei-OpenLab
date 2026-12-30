@@ -7,9 +7,9 @@
 // marker and the experiment, and is the researcher's interpretation.
 
 import { label, otsu, regions, watershed } from './labels.js?v=069e3be880';
-import { gaussianFilter, localMaxima } from './foci.js?v=314a84fdf4';
-import { distanceTransform } from './morphology.js?v=fd35a9071b';
-import { SOFTWARE } from './stack.js?v=6bec6dc6d3';
+import { gaussianFilter, localMaxima } from './foci.js?v=0464e292fc';
+import { distanceTransform } from './morphology.js?v=ad3f06b0dc';
+import { SOFTWARE } from './stack.js?v=d332d25910';
 
 export const DOMAIN_METHODS = {
   zscore: { label: 'Per-nucleus z-score', help: 'A pixel is in a domain when it is brighter than the nucleus mean by more than k standard deviations of that nucleus. Simple and comparable between nuclei with different total brightness.' },
@@ -36,10 +36,14 @@ const OFFSETS = [[1, 0], [1, -1], [0, -1], [-1, -1]]; // 0, 45, 90, 135 degrees 
 
 // GLCM properties as skimage.feature.graycoprops on graycomatrix(img, [1], angles, levels, symmetric=True, normed=True),
 // counting only pairs where both pixels are inside the mask.
-export function glcmFeatures(q, mask, w, h, levels = 32) {
+// `distance` > 1 gives the offsets graycomatrix(img, [distance], angles) uses: row round(sin a * d),
+// column round(cos a * d), so the 45 degree offset at distance 2 is one pixel each way, as in skimage.
+const ANGLES = [0, Math.PI / 4, Math.PI / 2, 3 * Math.PI / 4];
+export function glcmFeatures(q, mask, w, h, levels = 32, distance = 1) {
   const props = { contrast: 0, dissimilarity: 0, homogeneity: 0, energy: 0, correlation: 0, ASM: 0, entropy: 0 };
   let used = 0;
-  for (const [dx, dy] of OFFSETS) {
+  const offsets = distance === 1 ? OFFSETS : ANGLES.map(a => [Math.round(Math.cos(a) * distance), -Math.round(Math.sin(a) * distance)]);
+  for (const [dx, dy] of offsets) {
     const P = new Float64Array(levels * levels); let n = 0;
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
       const i = y * w + x; if (!mask[i]) continue;

@@ -1,0 +1,247 @@
+{
+ "experiment": "E12",
+ "smoke_test_only": false,
+ "config": "configs/tracking/e12.json",
+ "data": {
+  "train": {
+   "frames": 270,
+   "nuclei": 52132,
+   "z_max_px": 180.0
+  },
+  "validation": {
+   "frames": 270,
+   "nuclei": 51058,
+   "z_max_px": 185.0
+  },
+  "test": {
+   "frames": 270,
+   "nuclei": 51337,
+   "z_max_px": 190.0
+  }
+ },
+ "baselines": {
+  "B1_nearest": {
+   "val_f1": 0.9984135067376998,
+   "d_max": 5.0,
+   "d_div": 6.0
+  },
+  "B2_velocity": {
+   "val_f1": 0.9970424631776873,
+   "d_max": 6.0,
+   "d_div": 8.0
+  }
+ },
+ "model": {
+  "epoch": 1,
+  "tau": 0.8,
+  "val_f1_by_tau": {
+   "0.3": 0.9983253518230162,
+   "0.4": 0.9983253518230162,
+   "0.5": 0.9983253518230162,
+   "0.6": 0.9983253518230162,
+   "0.7": 0.9983253518230162,
+   "0.8": 0.9983351287826854,
+   "0.9": 0.9983351287826854
+  },
+  "parameters": 35009,
+  "positives": 52130.0,
+  "negatives": 358854.0
+ },
+ "test": {
+  "clean": {
+   "B1_nearest": {
+    "link_f1": 0.9984610889256842,
+    "division_f1": 0.8894783377541998,
+    "link_tp_fp_fn": [
+     51256,
+     79,
+     79
+    ],
+    "division_tp_fp_fn": [
+     503,
+     61,
+     64
+    ]
+   },
+   "B2_velocity": {
+    "link_f1": 0.9972922957046849,
+    "division_f1": 0.8116710875331565,
+    "link_tp_fp_fn": [
+     51196,
+     139,
+     139
+    ],
+    "division_tp_fp_fn": [
+     459,
+     105,
+     108
+    ]
+   },
+   "TrackGNN_small": {
+    "link_f1": 0.998275946038085,
+    "division_f1": 0.875219683655536,
+    "link_tp_fp_fn": [
+     51244,
+     86,
+     91
+    ],
+    "division_tp_fp_fn": [
+     498,
+     73,
+     69
+    ]
+   },
+   "comparison": {
+    "against": "B1_nearest",
+    "f1_difference": -0.00018514288759918784,
+    "ci95": [
+     -0.00021857016288779062,
+     0.0
+    ],
+    "model_better": false
+   }
+  },
+  "drop_5pct": {
+   "B1_nearest": {
+    "link_f1": 0.913587786259542,
+    "division_f1": 0.2573099415204678,
+    "link_tp_fp_fn": [
+     43384,
+     5264,
+     2943
+    ],
+    "division_tp_fp_fn": [
+     176,
+     708,
+     308
+    ]
+   },
+   "B2_velocity": {
+    "link_f1": 0.6844192872999674,
+    "division_f1": 0.09870740305522914,
+    "link_tp_fp_fn": [
+     32526,
+     16194,
+     13801
+    ],
+    "division_tp_fp_fn": [
+     84,
+     1134,
+     400
+    ]
+   },
+   "TrackGNN_small": {
+    "link_f1": 0.9009771005509641,
+    "division_f1": 0.16893732970027248,
+    "link_tp_fp_fn": [
+     41863,
+     4738,
+     4464
+    ],
+    "division_tp_fp_fn": [
+     279,
+     2540,
+     205
+    ]
+   },
+   "comparison": {
+    "against": "B1_nearest",
+    "f1_difference": -0.012610685708577818,
+    "ci95": [
+     -0.02228727641518461,
+     0.0025651967867358887
+    ],
+    "model_better": false
+   }
+  },
+  "jitter_0p5um": {
+   "B1_nearest": {
+    "link_f1": 0.9898702614251763,
+    "division_f1": 0.6525198938992043,
+    "link_tp_fp_fn": [
+     50814,
+     519,
+     521
+    ],
+    "division_tp_fp_fn": [
+     369,
+     195,
+     198
+    ]
+   },
+   "B2_velocity": {
+    "link_f1": 0.4686906466411478,
+    "division_f1": 0.15906288532675708,
+    "link_tp_fp_fn": [
+     24060,
+     27274,
+     27275
+    ],
+    "division_tp_fp_fn": [
+     129,
+     926,
+     438
+    ]
+   },
+   "TrackGNN_small": {
+    "link_f1": 0.978978978978979,
+    "division_f1": 0.4891304347826087,
+    "link_tp_fp_fn": [
+     50204,
+     1025,
+     1131
+    ],
+    "division_tp_fp_fn": [
+     360,
+     545,
+     207
+    ]
+   },
+   "comparison": {
+    "against": "B1_nearest",
+    "f1_difference": -0.010891282446197303,
+    "ci95": [
+     -0.01475581071126934,
+     -0.002133171523134323
+    ],
+    "model_better": false
+   }
+  },
+  "clean_by_stage": {
+   "under 100": {
+    "B1_nearest": 0.9995812395309883,
+    "B2_velocity": 0.9993718592964824,
+    "TrackGNN_small": 0.9995812395309883
+   },
+   "100 to 349": {
+    "B1_nearest": 0.9989011699308383,
+    "B2_velocity": 0.9973498804214337,
+    "TrackGNN_small": 0.9989011699308383
+   },
+   "350 or more": {
+    "B1_nearest": 0.9980699948533196,
+    "B2_velocity": 0.9969441585177561,
+    "TrackGNN_small": 0.9977642309115182
+   }
+  }
+ },
+ "compute": {
+  "wall_s": 258.7,
+  "train_s": 137.7,
+  "peak_rss_mb": 541.8,
+  "threads": 2,
+  "torch": "2.16.0+cpu",
+  "python": "3.11.18",
+  "cpu": "x86_64"
+ },
+ "provenance": {
+  "source": "GitHub Actions run 51052083098, job log, branch e12-gnn",
+  "url": "https://github.com/BurhanAbdullah/BioNuclei-OpenLab/actions/runs/51052083098",
+  "artifact": "e12-results (90-day retention) holds per_pair_test.csv and the weights",
+  "transcribed": "2026-12-22, parsed from the log, values unchanged",
+  "time_v": {
+   "wall": "4:20.52",
+   "max_rss_kb": 554848
+  }
+ }
+}

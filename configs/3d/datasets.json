@@ -1,0 +1,24 @@
+{
+ "BBBC050": {
+  "role": "training domain, with the official test embryos as a held-out shift",
+  "licence": "CC BY 3.0 Unported (licensor Akira Funahashi), commercial use allowed",
+  "citation": "Tokuoka Y. et al. (2020) npj Systems Biology and Applications 6:32. Broad Bioimage Benchmark Collection BBBC050.",
+  "page": "https://bbbc.broadinstitute.org/BBBC050",
+  "files": {
+   "Images.zip": {"url": "https://data.broadinstitute.org/bbbc/BBBC050/Images.zip", "md5": "e5a359fe8e3714b146832c5edc52b75c", "bytes": 134087127},
+   "GroundTruth.zip": {"url": "https://data.broadinstitute.org/bbbc/BBBC050/GroundTruth.zip", "md5": "daae7e2319f244119377550e9195358e", "bytes": 2103460}
+  },
+  "voxel_um_zyx": {"train": [1.75, 0.8, 0.8], "test": [2.0, 0.8, 0.8]}
+ },
+ "NIS3D": {
+  "role": "unseen test domain only, never used for training or tuning",
+  "licence": "CC BY 4.0 (Zenodo record). The code repository is MIT",
+  "citation": "Zheng W. et al. (2023) NIS3D: A Completely Annotated Benchmark for Dense 3D Nuclei Image Segmentation. NeurIPS Datasets and Benchmarks.",
+  "page": "https://zenodo.org/records/11456029",
+  "files": {
+   "NIS3D.zip": {"url": "https://zenodo.org/records/11456029/files/NIS3D.zip?download=1", "md5": "f229013526645c79d31bc58ba7f12be7"}
+  },
+  "voxel_um_zyx_note": "Read from each sample's Info.txt at download time and recorded with the results. Not assumed.",
+  "undefined_rule": "ConfidenceScore.tif value 1 marks undefined regions. Ground truth there is not counted. A prediction with more than half its voxels there counts as neither TP nor FP."
+ }
+}

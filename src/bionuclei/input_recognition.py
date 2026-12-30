@@ -247,5 +247,22 @@ def recognize_tiff(source: Path, destination: Path, *, channel: int = 0, time: i
         described = ", ".join(f"{k} {v}" for k, v in selected.items())
         record["notes"].append(f"Multi-dimensional TIFF ({axes}). Analyzed {described}.")
     _channel_notes(record, selected.get("channel", 0 if "C" in axes else None))
-    tifffile.imwrite(destination, np.ascontiguousarray(plane))
+    _write_plane(source, destination, plane)
     return record
+
+
+def _write_plane(source: Path, destination: Path, plane: np.ndarray) -> None:
+    """Write the analysed plane and carry the source pixel size over.
+
+    Inference reads calibration from this plane, not from the upload, so the
+    pixel size is stored as TIFF resolution in pixels per centimetre. Pixel
+    values are written unchanged. Without a physical calibration none is added.
+    """
+    from .spatial_calibration import read_spatial_calibration
+
+    calibration = read_spatial_calibration(source)
+    if calibration is None:
+        tifffile.imwrite(destination, np.ascontiguousarray(plane))
+        return
+    tifffile.imwrite(destination, np.ascontiguousarray(plane),
+                     resolution=(1e4 / calibration.x_um, 1e4 / calibration.y_um), resolutionunit="CENTIMETER")

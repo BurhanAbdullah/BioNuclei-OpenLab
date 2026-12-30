@@ -8,8 +8,8 @@
 // and the reference tests check them against scikit-image.
 
 import { label, otsu, cleanMask, watershed, regions } from './labels.js?v=069e3be880';
-import { gaussianFilter, localMaxima } from './foci.js?v=314a84fdf4';
-import { SOFTWARE } from './stack.js?v=6bec6dc6d3';
+import { gaussianFilter, localMaxima } from './foci.js?v=0464e292fc';
+import { SOFTWARE } from './stack.js?v=d332d25910';
 
 // ---------- Euclidean distance transform (Felzenszwalb and Huttenlocher 2012) ----------
 
