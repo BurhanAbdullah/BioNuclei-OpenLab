@@ -1,86 +1,86 @@
 [
   {
     "title": "BioNuclei Image Studio 2",
-    "start": 0.66
+    "start": 0.37
   },
   {
     "title": "Processing",
-    "start": 6.67
+    "start": 6.37
   },
   {
     "title": "Inspect",
-    "start": 13.67
+    "start": 13.38
   },
   {
     "title": "Layout",
-    "start": 21.67
+    "start": 38.38
   },
   {
     "title": "Preprocess",
-    "start": 44.68
+    "start": 61.4
   },
   {
     "title": "Open",
-    "start": 80.7
+    "start": 97.4
   },
   {
     "title": "Organelles",
-    "start": 88.7
+    "start": 105.41
   },
   {
     "title": "Segmentation",
-    "start": 103.71
+    "start": 127.42
   },
   {
     "title": "Foci",
-    "start": 142.72
+    "start": 175.43
   },
   {
     "title": "Chromatin",
-    "start": 150.72
+    "start": 192.44
   },
   {
     "title": "Phenotype",
-    "start": 158.72
+    "start": 209.44
   },
   {
     "title": "Spatial",
-    "start": 166.72
+    "start": 226.47
   },
   {
     "title": "Batch",
-    "start": 174.73
+    "start": 243.48
   },
   {
     "title": "Tracking",
-    "start": 213.25
+    "start": 272.87
   },
   {
     "title": "Molecules",
-    "start": 234.91
+    "start": 299.87
   },
   {
     "title": "Assistant",
-    "start": 249.91
+    "start": 314.87
   },
   {
     "title": "3-D",
-    "start": 294.82
+    "start": 357.88
   },
   {
     "title": "Channels",
-    "start": 313.25
+    "start": 376.07
   },
   {
     "title": "Export",
-    "start": 320.25
+    "start": 383.07
   },
   {
     "title": "Updates",
-    "start": 327.26
+    "start": 397.08
   },
   {
     "title": "Session",
-    "start": 334.26
+    "start": 404.08
   }
 ]
