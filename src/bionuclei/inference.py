@@ -451,6 +451,12 @@ def _write_provenance(
     calibration: SpatialCalibration | None = None,
 ) -> None:
     provenance = {
+        "project": "BioNuclei-OpenLab",
+        "project_url": "https://burhanabdullah.github.io/BioNuclei-OpenLab/",
+        "repository_url": "https://github.com/BurhanAbdullah/BioNuclei-OpenLab",
+        "copyright": "Copyright (c) 2026 Burhan Abdullah",
+        "license": "MIT",
+        "citation_file": "CITATION.cff",
         "command": command,
         "input": str(input_path.resolve()),
         "checkpoint": str(checkpoint.resolve()),
