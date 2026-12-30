@@ -25,8 +25,10 @@ jobs:
           python -m pip install --upgrade pip setuptools
           python -m pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
           python -m pip install -e '.[web,mcp]' pip-audit
-      - name: Fail on any known vulnerability
-        run: pip-audit --progress-spinner off --skip-editable
+      - name: Fail on any known vulnerability (except an unfixable one listed with its reason)
+        # Every advisory fails, except one in docs/security/audit-exceptions.json that has no fixed release yet;
+        # it fails again by itself once a fix is published. See tests/test_audit_gate.py.
+        run: python scripts/audit_gate.py --skip-editable
       - name: Audit the CPU PyTorch builds by their PyPI version
         # pip-audit cannot look up local versions such as 2.15.0+cpu, so check the same versions as published on PyPI.
         run: |
@@ -61,7 +63,7 @@ jobs:
     continue-on-error: true
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/dependency-review-action@2031cfc080254a8a887f58cffee85186f0e49e48 # v4.9.0
+      - uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
         with:
           fail-on-severity: high
 

@@ -552,6 +552,10 @@ body.studio.ly-compact #studioMain .st-row{margin:4px 0;gap:6px}
 .qs-not-suitable .qs-badge{background:#fde2e1;color:#8c1d18}
 .qs-checks li{font-size:.88rem;padding-left:.8rem;border-left:3px solid #c9c9d1}
 .qs-checks li.qs-caution{border-left-color:#d98200}
+/* Segmentation review queue */
+.rv{margin-top:.6rem}
+.rv-badge{font-size:.75rem;font-weight:700;margin-left:.4rem;padding:.1rem .45rem;border-radius:999px;background:#fff1d6;color:#7a4a00}
+.rv-item{border-left:3px solid #d98200;padding:.3rem .7rem;margin:.5rem 0;background:rgba(217,130,0,.06);border-radius:4px}
 /* Foci threshold test */
 .fs .is-chosen td{font-weight:600}
 .st-warn{color:#8a4b00;background:#fff4e0;border-left:3px solid #d98200;padding:.4rem .6rem;border-radius:4px}

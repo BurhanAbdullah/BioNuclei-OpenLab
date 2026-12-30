@@ -9,6 +9,14 @@ Notable changes to the website, Image Studio and the Lab. Science results are re
 - Image details: a **Quality scorecard** says, for each analysis, whether this image is ready, needs care or is not suitable, and why. It covers saturation, signal to noise, uneven background, focus, crowding and missing or implausible metadata, and reads objective and NA from OME-XML. Experimental; cut-offs are stated conventions.
 - **Pixel size and steps**: set the pixel size, Z step and time step by hand when the file lacks them. A recorded step, replayed by sessions.
 
+### Dependency audit gate (30 December 2026)
+
+- The vulnerability check fails on every advisory except one listed in `docs/security/audit-exceptions.json` with no fixed release yet. The listed exception (Pillow CVE-2026-137940, `ImageMath`, which BioNuclei never uses) ends automatically once a fix is published. Decision D15, option C.
+
+### Review flagged nuclei (29 December 2026)
+
+- Segmentation panel: Studio flags outlines that may be merged, fragments, cut by the edge, irregular or with a weak boundary. You step through only those (Next, Looks right, or correct with Split, Merge or Delete), and the record compares the statistics before and after the corrections. Experimental; the cut-offs are stated conventions.
+
 ### Foci: threshold-sensitivity test (29 December 2026)
 
 - Foci panel: **Test lower and higher thresholds** repeats detection at ×⅔ and ×1.5 sensitivity and reports foci per nucleus at each, a sensitivity index, whether nuclei keep their order, and a warning when counts depend strongly on the threshold. Experimental.
