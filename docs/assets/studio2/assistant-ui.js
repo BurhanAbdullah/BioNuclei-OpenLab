@@ -165,7 +165,7 @@ export async function mountAssistant(mount) {
     results: async () => current(),
     chromatinmap: async a => { await tool(studio, 'chromatinTool'); const c = document.getElementById('chChannel'); if (a.channel != null && c) c.value = String(a.channel); return studio.chromatinMapTool.run(); },
     fociSensitivity: async () => (await tool(studio, 'fociTool')).thresholdTest(),
-    review: async () => { await tool(studio, 'nucleiTool'); return studio.reviewTool?.queue || null; },
+    review: async () => { await tool(studio, 'nucleiTool'); return (await tool(studio, 'reviewTool')).refresh(); },
     ripley: async () => { await tool(studio, 'spatialTool'); return studio.ripleyTool.run(); },
   };
   async function run() {

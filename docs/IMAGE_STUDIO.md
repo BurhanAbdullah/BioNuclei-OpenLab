@@ -192,6 +192,34 @@ Objects CSV with every measurement, the label image as a 16-bit TIFF with calibr
 
 These checks use synthetic images. Accuracy on real tissue or cell images is not measured here.
 
+### Review flagged nuclei
+
+Status: **Experimental**. Checked on synthetic outlines and in the browser.
+
+After outlining, **Review flagged nuclei** (in the segmentation panel) lists the outlines most likely to be wrong, so you look at those instead of every nucleus. Classical outlining gives no model probability, so the flags come from independent checks:
+
+| Flag | Rule (a convention chosen for this tool, not a validated standard) |
+|---|---|
+| Possibly merged | area above 1.8× the median, or solidity below 0.9 and area above 1.4× the median |
+| Possible fragment | area below 0.35× the median |
+| Cut by the edge | touches the image border |
+| Irregular | circularity below 0.6 |
+| Weak boundary | edge contrast below 0.35. Edge contrast is (mean just inside − mean just outside) ÷ (mean of the interior − mean just outside): about 1 for a sharp edge |
+
+How it works:
+- **Next flagged nucleus** selects it, zooms to 100% or more, centres it and says why it was flagged. Merged and fragment flags come first, because they change counts.
+- Correct it with **Split**, **Merge** or **Delete** above, or mark it **Looks right**.
+- The table compares the outlines when first made with now: nuclei, median and mean area, flagged, hand edits, marked right.
+- **Review record (JSON)** keeps the before and after figures, the nuclei marked right, those still flagged and the cut-offs.
+
+Learning from your corrections (active learning) is not built.
+
+Checks (`tests/test_review_queue.py`):
+- One synthetic outline for each flag is found, and plain discs are not flagged.
+- Edge contrast matches its definition.
+- A first rule for merges used solidity alone and missed two overlapping discs (solidity 0.917), so the area rule was added.
+- Browser test in Studio 1.x and 2.0 on the sample.
+
 ## Live: follow a folder
 
 Status: **Experimental**. On the opening screen, or in Tracking, choose **Follow a live folder** and pick the folder your acquisition software saves to, one TIFF per time point (Micro-Manager, NIS-Elements, ZEN, LAS X and others can all do this). Studio looks every few seconds, reads new files in name order once their size has stopped changing, outlines the nuclei with the classical method and extends the tracks. It shows the newest frame. A file that cannot be read yet is tried again, up to five looks. It stops at 1,000 frames.
@@ -263,6 +291,40 @@ Synthetic nuclei with known structure: five domains are counted with the right a
 Speed (Node 22, one thread): 0.2 s for 100 nuclei at 512 × 512, 1.3 s for 1600 nuclei at 2048 × 2048 with the z-score rule, 4.5 s with the local rule.
 
 Limitations: 2-D, on one plane. Results depend on segmentation and on the domain rule and k. Accuracy on real chromatin images is not measured here.
+
+### ChromatinMap: texture at several scales
+
+Status: **Experimental**. Checked against skimage and scipy and on synthetic nuclei. There is no annotated real data, so this makes no claim about biology.
+
+**ChromatinMap** (in the Chromatin panel) profiles the marker's texture in every outlined nucleus at several spatial scales s: 1, 2, 4 and 8 px by default, and 16 px optionally. For each nucleus and scale it gives:
+
+- **Texture energy (band-pass):** the standard deviation of a difference of Gaussians, G(s/2) − G(s), over the nucleus, divided by the nucleus mean. It shows how much of the variation sits in structures about s pixels across.
+- **Local heterogeneity:** the mean local coefficient of variation in a Gaussian window of σ = s.
+- **GLCM texture at distance s:** contrast, homogeneity, entropy and correlation, as skimage `graycomatrix(distances=[s])`.
+- **Dominant scale:** the scale with the largest texture energy.
+
+How it's shown and saved:
+- a spectrum chart: the median and interquartile range of texture energy at each scale, over nuclei
+- a table per scale, and the values of the nucleus selected on the image
+- maps on the image, at each scale, of band-pass texture or local heterogeneity, inside the nuclei only, with a legend and an opacity control
+- a per-nucleus CSV (the multi-scale feature vector) and a JSON record with the definitions, the image SHA-256 and the interpretation note
+
+Every Gaussian is a normalised convolution inside the nuclei, G(I·M) / G(M) (Knutsson and Westin 1993). The dark background and the nucleus outline therefore never count as texture: a uniform nucleus has zero texture at every scale. A first version that only left out pixels near the edge failed that test, with 0.047 at 1 px. A scale larger than a nucleus's inner radius is not measured for that nucleus.
+
+What it is not: these are image-derived features. They depend on the stain, the optics, the noise and the outlines, and are not by themselves measurements of chromatin compaction or epigenetic state. Compare conditions imaged the same way, with biological replicates, for example with **Compare groups** above.
+
+Limits:
+- Touching nuclei share the filter mask, so texture near a shared border mixes the two.
+- The scales are in pixels, so compare images with the same pixel size.
+- Missed or merged nuclei change every value.
+
+Checks (`tests/test_chromatinmap.py`):
+- GLCM at distances 2, 4 and 8 matches skimage.
+- The maps and every per-nucleus value match a scipy normalised convolution.
+- A uniform nucleus has zero texture at every scale.
+- Fine (σ 1) and coarse (σ 4) synthetic textures peak at 1–2 px and at 4 px or more.
+- A nucleus too small for a scale reports nothing there.
+- Browser test in Studio 1.x and 2.0 on the sample.
 
 ## Single molecules
 
@@ -513,6 +575,31 @@ In 3-D a solid ring marks a spot centred on the plane shown and a dashed ring on
 ### Exports
 
 Spots CSV, per-nucleus CSV, an annotated PNG and a JSON file with the image checksum, plane, parameters, nucleus source, manual edits, summary and limitations. Exports are refused if the image or plane changed after detection.
+
+### How sensitive is the count to the threshold?
+
+Status: **Experimental**. Checked on synthetic images.
+
+After detection on one plane, **Test lower and higher thresholds** detects again at two thirds and one and a half times your sensitivity, with every other setting unchanged. The panel shows a row for each threshold:
+- the spots found
+- the mean and median foci per nucleus
+- the share of nuclei with any foci
+
+It then reports:
+
+- **Sensitivity index** = (foci per nucleus at the lower threshold − at the higher) / at yours. It is labelled stable (≤ 0.25), moderate (≤ 0.5) or sensitive (above). These cut-offs are a convention chosen for this tool, not a validated standard, and the panel says so.
+- **Rank correlation** (Spearman, ties averaged) of per-nucleus counts between the lower and higher thresholds. Counts always move with the threshold; if nuclei also change order, comparisons between them are fragile.
+- When the index says sensitive: "Foci count is sensitive to the detection threshold. Interpret group differences cautiously", with advice to keep the threshold fixed across conditions and to check conclusions at both thresholds.
+
+Spots added or removed by hand are not part of the test. It works on one plane for now, not in 3-D. Per-nucleus counts at the three thresholds and a JSON record (settings, levels, index, rank correlation, image SHA-256) can be saved.
+
+Checks (`tests/test_foci_sensitivity.py`):
+- Spearman ρ matches scipy, ties included.
+- Bright foci are rated stable, with ρ above 0.9.
+- Faint foci near the noise are rated sensitive and get the cautionary message.
+- The lower threshold never finds fewer spots than the higher.
+- Without nuclei, it reports totals.
+- Browser test in Studio 1.x and 2.0 on the sample. On BBBC039's DAPI texture it gives 21.4, 20.8 and 18.7 per nucleus, index 0.13, stable, ρ 0.93.
 
 ## Organelles
 

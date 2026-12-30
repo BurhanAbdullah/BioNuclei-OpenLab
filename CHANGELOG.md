@@ -4,6 +4,19 @@ Notable changes to the website, Image Studio and the Lab. Science results are re
 
 ## Unreleased
 
+### Review flagged nuclei (29 December 2026)
+
+- Segmentation panel: Studio flags outlines that may be merged, fragments, cut by the edge, irregular or with a weak boundary. You step through only those (Next, Looks right, or correct with Split, Merge or Delete), and the record compares the statistics before and after the corrections. Experimental; the cut-offs are stated conventions.
+
+### Foci: threshold-sensitivity test (29 December 2026)
+
+- Foci panel: **Test lower and higher thresholds** repeats detection at ×⅔ and ×1.5 sensitivity and reports foci per nucleus at each, a sensitivity index, whether nuclei keep their order, and a warning when counts depend strongly on the threshold. Experimental.
+
+### ChromatinMap: chromatin texture at several scales (29 December 2026)
+
+- Chromatin panel: texture energy, local heterogeneity and GLCM texture per nucleus at 1, 2, 4, 8 (and 16) px, a spectrum chart, the dominant scale, maps on the image of where each value comes from, and a per-nucleus CSV and JSON record. Normalised convolution inside the nuclei keeps the background and outlines out of the texture. Experimental; image-derived features, not compaction or epigenetic state.
+- GLCM can now be computed at distances above 1 (as skimage); the default stays 1, so earlier chromatin results do not change.
+
 ### Security: clickjacking guard and API access tests (29 December 2026)
 
 - Every page now refuses to show inside another site's frame (GitHub Pages cannot send the header that does this). `home.html` gained a script policy.

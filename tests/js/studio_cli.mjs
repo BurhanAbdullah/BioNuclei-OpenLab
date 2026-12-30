@@ -82,9 +82,9 @@ else if (cmd === 'measure') {
   writeFileSync(path + '.out', Buffer.from(distanceTransform(new Uint8Array(readFileSync(path)), +w, +h).buffer));
 }
 else if (cmd === 'glcm') {
-  // node studio_cli.mjs glcm <levels.u8> <w> <h> <levels>  -> JSON of GLCM properties over the whole image
-  const [path, w, h, levels] = args; const q = new Uint8Array(readFileSync(path));
-  console.log(JSON.stringify(glcmFeatures(q, new Uint8Array(q.length).fill(1), +w, +h, +levels)));
+  // node studio_cli.mjs glcm <levels.u8> <w> <h> <levels> [distance]  -> JSON of GLCM properties over the whole image
+  const [path, w, h, levels, distance = '1'] = args; const q = new Uint8Array(readFileSync(path));
+  console.log(JSON.stringify(glcmFeatures(q, new Uint8Array(q.length).fill(1), +w, +h, +levels, +distance)));
 } else if (cmd === 'stats') {
   // node studio_cli.mjs stats '<json {a:[...], b:[...]}>'  -> JSON of test results
   const { a, b } = JSON.parse(args[0]);
