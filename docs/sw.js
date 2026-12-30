@@ -36,7 +36,7 @@ const PARTS = {
   ]
  },
  "studio": {
-  "version": "4f252035b8c1",
+  "version": "28c51be44b50",
   "files": [
    "assets/apple-touch-icon.png",
    "assets/banners/header-lily.webp",
@@ -147,7 +147,7 @@ const PARTS = {
   ]
  },
  "studio2": {
-  "version": "396e389a5b13",
+  "version": "e2764892a9af",
   "files": [
    "assets/apple-touch-icon.png",
    "assets/banners/header-lily.webp",
@@ -251,7 +251,7 @@ const PARTS = {
    "assets/studio2/assistant-rules.js?v=29946ef698",
    "assets/studio2/assistant-ui.js?v=31010829bd",
    "assets/studio2/runtime-client.js?v=d7427b8a4d",
-   "assets/studio2/runtime-ui.js?v=76ecdda83c",
+   "assets/studio2/runtime-ui.js?v=1dd064c95d",
    "assets/theme.css?v=cc4579ecf3",
    "assets/theme.js?v=6fa4932db6",
    "assets/updates.js?v=2d961f0cd5",
@@ -373,7 +373,7 @@ const PRECACHE = [
   "assets/studio2/assistant-rules.js?v=29946ef698",
   "assets/studio2/assistant-ui.js?v=31010829bd",
   "assets/studio2/runtime-client.js?v=d7427b8a4d",
-  "assets/studio2/runtime-ui.js?v=76ecdda83c",
+  "assets/studio2/runtime-ui.js?v=1dd064c95d",
   "assets/theme.css?v=cc4579ecf3",
   "assets/theme.js?v=6fa4932db6",
   "assets/updates.js?v=2d961f0cd5",
