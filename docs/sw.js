@@ -36,7 +36,7 @@ const PARTS = {
   ]
  },
  "studio": {
-  "version": "a9d59da69249",
+  "version": "155187562f64",
   "files": [
    "assets/apple-touch-icon.png",
    "assets/banners/header-lily.webp",
@@ -141,7 +141,7 @@ const PARTS = {
   ]
  },
  "studio2": {
-  "version": "eb780fdf6617",
+  "version": "acdb081f7ff4",
   "files": [
    "assets/apple-touch-icon.png",
    "assets/banners/header-lily.webp",

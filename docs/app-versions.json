@@ -35,7 +35,7 @@
   },
   "studio": {
    "name": "Image Studio 1.x",
-   "version": "a9d59da69249",
+   "version": "155187562f64",
    "files": [
     "assets/apple-touch-icon.png",
     "assets/banners/header-lily.webp",
@@ -141,7 +141,7 @@
   },
   "studio2": {
    "name": "Image Studio 2.0",
-   "version": "eb780fdf6617",
+   "version": "acdb081f7ff4",
    "files": [
     "assets/apple-touch-icon.png",
     "assets/banners/header-lily.webp",
