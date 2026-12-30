@@ -431,6 +431,19 @@ Sorts the outlined nuclei into four classes with two thresholds, called gates. C
 - The class names are yours. A gate does not show that a nucleus is positive, dividing or sick. Set gates from controls and keep them the same for every image.
 - **Classes CSV** is the measurement table with a class column. **Gates (JSON)** records the axes, the gates, the rule and the counts.
 
+**Technical replicates** (wells, coverslips or repeated stainings of one biological sample) are optional. There are three ways to give them:
+- **Folders:** choose **Folders: condition/replicate/technical replicate/image**.
+- **File names:** add a `(?<technical>...)` group to the pattern.
+- **Sample sheet:** add a `technical_replicate` column.
+
+How they are used:
+- Each technical replicate is reduced to its mean first, and the biological replicate's value is the mean of those, so a sample imaged in more wells does not weigh more.
+- Tests still use biological replicates only, and the panel says so.
+- The replicate table shows how many technical replicates each biological replicate has, and **Technical replicates CSV** saves the technical-level values.
+- A biological replicate with one technical replicate gets a warning.
+
+Checked in `tests/js/technical-replicates.test.mjs`, with values chosen so that pooling nuclei, averaging images and averaging technical replicates give different answers, and in the browser on a synthetic condition/biological/technical/image folder.
+
 ### Classify by example
 
 Status: **Experimental**. Tested on synthetic measurements and in the browser on the BBBC039 sample; no annotated real data yet.
