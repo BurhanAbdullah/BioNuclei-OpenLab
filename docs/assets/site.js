@@ -38,3 +38,16 @@ document.addEventListener('DOMContentLoaded', function () {
   });
   document.querySelectorAll('[data-year]').forEach(function (e) { e.textContent = new Date().getFullYear(); });
 });
+
+// GoatCounter page-view analytics. This contains only the public site endpoint;
+// never place dashboard credentials or API keys in client-side code.
+(function () {
+  'use strict';
+  if (window.__goatCounterLoaded) return;
+  window.__goatCounterLoaded = true;
+  var script = document.createElement('script');
+  script.async = true;
+  script.src = 'https://gc.zgo.at/count.js';
+  script.dataset.goatcounter = 'https://burhansbionucli.goatcounter.com/count';
+  document.head.appendChild(script);
+})();
