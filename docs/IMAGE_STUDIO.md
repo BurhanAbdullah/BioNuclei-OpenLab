@@ -192,6 +192,34 @@ Objects CSV with every measurement, the label image as a 16-bit TIFF with calibr
 
 These checks use synthetic images. Accuracy on real tissue or cell images is not measured here.
 
+### Review flagged nuclei
+
+Status: **Experimental**. Checked on synthetic outlines and in the browser.
+
+After outlining, **Review flagged nuclei** (in the segmentation panel) lists the outlines most likely to be wrong, so you look at those instead of every nucleus. Classical outlining gives no model probability, so the flags come from independent checks:
+
+| Flag | Rule (a convention chosen for this tool, not a validated standard) |
+|---|---|
+| Possibly merged | area above 1.8× the median, or solidity below 0.9 and area above 1.4× the median |
+| Possible fragment | area below 0.35× the median |
+| Cut by the edge | touches the image border |
+| Irregular | circularity below 0.6 |
+| Weak boundary | edge contrast below 0.35. Edge contrast is (mean just inside − mean just outside) ÷ (mean of the interior − mean just outside): about 1 for a sharp edge |
+
+How it works:
+- **Next flagged nucleus** selects it, zooms to 100% or more, centres it and says why it was flagged. Merged and fragment flags come first, because they change counts.
+- Correct it with **Split**, **Merge** or **Delete** above, or mark it **Looks right**.
+- The table compares the outlines when first made with now: nuclei, median and mean area, flagged, hand edits, marked right.
+- **Review record (JSON)** keeps the before and after figures, the nuclei marked right, those still flagged and the cut-offs.
+
+Learning from your corrections (active learning) is not built.
+
+Checks (`tests/test_review_queue.py`):
+- One synthetic outline for each flag is found, and plain discs are not flagged.
+- Edge contrast matches its definition.
+- A first rule for merges used solidity alone and missed two overlapping discs (solidity 0.917), so the area rule was added.
+- Browser test in Studio 1.x and 2.0 on the sample.
+
 ## Live: follow a folder
 
 Status: **Experimental**. On the opening screen, or in Tracking, choose **Follow a live folder** and pick the folder your acquisition software saves to, one TIFF per time point (Micro-Manager, NIS-Elements, ZEN, LAS X and others can all do this). Studio looks every few seconds, reads new files in name order once their size has stopped changing, outlines the nuclei with the classical method and extends the tracks. It shows the newest frame. A file that cannot be read yet is tried again, up to five looks. It stops at 1,000 frames.

@@ -35,6 +35,14 @@ export const studio = {
   setZoom(z) { state.zoom = z; applyZoom(); },
   zoomListeners: [],
   onZoom(fn) { this.zoomListeners.push(fn); },
+  // Scroll the viewer so image pixel (x, y) is in the middle, zooming in first if the view is smaller than minScale.
+  centreOn(x, y, minScale = null) {
+    if (!state.current) return;
+    if (minScale && currentScale() < minScale) { state.zoom = minScale; applyZoom(); }
+    const wrap = $('canvasWrap'), canvas = $('studioCanvas'), sc = currentScale();
+    wrap.scrollTo({ left: canvas.offsetLeft + x * sc - wrap.clientWidth / 2, top: canvas.offsetTop + y * sc - wrap.clientHeight / 2 });
+    syncOverlay();
+  },
   // Apply a recorded operation to the current image, with undo, history and status messages.
   apply: (label, fn, options) => applyOp(label, fn, options),
   // Run a heavy task from tasks.js in a Web Worker with a Cancel button. Resolves to the
@@ -792,7 +800,7 @@ wire();
 setStep('open');
 document.documentElement.dataset.studio = SOFTWARE;
 // Morphology mounts first so that its objects can feed the foci panel.
-import('./morph-ui.js?v=a821f0e004').then(m => m.mount(studio, $('morphMount'))).catch(e => {
+import('./morph-ui.js?v=e37e670c7f').then(m => m.mount(studio, $('morphMount'))).catch(e => {
   $('morphMount').innerHTML = '<p class="st-note">The morphology module could not be loaded. Reload the page to try again.</p>';
   console.error(e);
 }).finally(() => import('./foci-ui.js?v=964e249e29').then(m => m.mount(studio, $('fociMount'))).catch(e => {
